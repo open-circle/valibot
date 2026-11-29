@@ -4,6 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Fix empty `enum` and `picklist` schemas to convert to an impossible schema instead of an empty enum (pull request #1772)
 - Fix `typeMode: 'input'` to stop the conversion before `parseBoolean` and `mapItems` actions (pull request #1751)
 
 ## v1.8.0 (September 11, 2026)
