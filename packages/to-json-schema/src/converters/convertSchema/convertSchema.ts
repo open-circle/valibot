@@ -447,12 +447,15 @@ export function convertSchema(
 
       // propertyNames is not supported in OpenAPI 3.0
       if (config?.target !== 'openapi-3.0') {
-        jsonSchema.propertyNames = convertSchema(
-          {},
-          keySchema,
-          config,
-          context
-        );
+        const propertyNames = convertSchema({}, keySchema, config, context);
+        if (propertyNames.enum?.length) {
+          propertyNames.enum = [...new Set(propertyNames.enum)];
+        } else if (propertyNames.enum) {
+          // An empty enum is invalid, so reject every key with "not".
+          delete propertyNames.enum;
+          propertyNames.not = {};
+        }
+        jsonSchema.propertyNames = propertyNames;
       }
 
       jsonSchema.additionalProperties = convertSchema(

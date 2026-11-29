@@ -698,6 +698,85 @@ describe('convertSchema', () => {
       });
     });
 
+    test.each(['draft-07', 'draft-2020-12'] as const)(
+      'should convert record schema with empty picklist keys for %s',
+      (target) => {
+        expect(
+          convertSchema(
+            {},
+            v.record(v.picklist([]), v.number()),
+            { target },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'object',
+          propertyNames: { type: 'string', not: {} },
+          additionalProperties: { type: 'number' },
+        });
+      }
+    );
+
+    test.each(['draft-07', 'draft-2020-12'] as const)(
+      'should convert record schema with repeated picklist keys for %s',
+      (target) => {
+        expect(
+          convertSchema(
+            {},
+            v.record(v.picklist(['foo', 'bar', 'foo']), v.number()),
+            { target },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'object',
+          propertyNames: { type: 'string', enum: ['foo', 'bar'] },
+          additionalProperties: { type: 'number' },
+        });
+      }
+    );
+
+    test.each(['draft-07', 'draft-2020-12'] as const)(
+      'should convert record schema with piped empty picklist keys for %s',
+      (target) => {
+        expect(
+          convertSchema(
+            {},
+            v.record(v.pipe(v.picklist([]), v.startsWith('f')), v.number()),
+            { target },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'object',
+          propertyNames: { type: 'string', pattern: '^f', not: {} },
+          additionalProperties: { type: 'number' },
+        });
+      }
+    );
+
+    test.each(['draft-07', 'draft-2020-12'] as const)(
+      'should convert record schema with piped repeated picklist keys for %s',
+      (target) => {
+        expect(
+          convertSchema(
+            {},
+            v.record(
+              v.pipe(v.picklist(['foo', 'bar', 'foo']), v.startsWith('f')),
+              v.number()
+            ),
+            { target },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'object',
+          propertyNames: {
+            type: 'string',
+            enum: ['foo', 'bar'],
+            pattern: '^f',
+          },
+          additionalProperties: { type: 'number' },
+        });
+      }
+    );
+
     test('should reject record picklist keys for openapi-3.0', () => {
       expect(() =>
         convertSchema(
