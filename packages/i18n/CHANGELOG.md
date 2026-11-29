@@ -6,6 +6,7 @@ All notable changes to the library will be documented in this file.
 
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)
 - Add Tajik (tg) translations (pull request #1754)
+- Add translations for `trimmed` and `nonTrimmed` actions (pull request #1761)
 
 ## v1.3.0 (September 13, 2026)
 
