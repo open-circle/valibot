@@ -145,7 +145,9 @@ for (const language of languages) {
     },
   };
 
-  // Add subpath pattern to exports
+  // Add subpath pattern for schema and specific message files to exports
+  // Hint: A pattern is used instead of an entry for each file to keep the
+  // package.json small, as its size affects the module resolution time
   exports[`./${language.code}/*`] = {
     import: {
       types: `./${language.code}/*.d.mts`,
