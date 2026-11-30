@@ -64,6 +64,43 @@ v.safeParse(Password, 'abc'); // German length message
 v.safeParse(Password, 'abc', { lang: 'en' });
 ```
 
+### Load the active language on demand
+
+If your site supports several languages, map each language code to a function that imports its translations. With code splitting enabled, the bundler can create separate locale chunks. Only the loader you call runs. English uses Valibot's built-in messages and needs no translation download.
+
+```ts
+import { registerLocale } from '@valibot/i18n';
+import * as v from 'valibot';
+
+const loaders = {
+  de: () => import('@valibot/i18n/de'),
+  es: () => import('@valibot/i18n/es'),
+  fr: () => import('@valibot/i18n/fr'),
+  it: () => import('@valibot/i18n/it'),
+  ja: () => import('@valibot/i18n/ja'),
+  ko: () => import('@valibot/i18n/ko'),
+  pl: () => import('@valibot/i18n/pl'),
+  pt: () => import('@valibot/i18n/pt'),
+  ru: () => import('@valibot/i18n/ru'),
+};
+
+type Language = 'en' | keyof typeof loaders;
+
+async function prepareLanguage(lang: Language) {
+  if (lang !== 'en') {
+    registerLocale(await loaders[lang]());
+  }
+  return { lang };
+}
+
+// Use the active language from your router or language picker.
+const config = await prepareLanguage('ru');
+const Email = v.pipe(v.string(), v.email());
+v.safeParse(Email, 'invalid', config);
+```
+
+Call `prepareLanguage` when entering a route or switching languages, then reuse the returned config for validations. Passing it to each parse also lets concurrent server requests choose their languages independently.
+
 ## Custom translations
 
 You can use the same APIs as [`@valibot/i18n`](https://github.com/open-circle/valibot/tree/main/packages/i18n) to add your own translations to the global storage. Alternatively, you can also pass them directly to a specific schema or validation function as the optional message argument. This can be useful if you want to customize an existing language or define a completely custom language yourself.
