@@ -145,7 +145,37 @@ describe('getDotPath', () => {
     ).toBe('');
   });
 
-  test('should return the dot path with leading empty keys', () => {
+  test('should return the dot path with a leading empty key', () => {
+    const input = { '': { key: 123 } };
+    expect(
+      getDotPath({
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: '',
+            value: input[''],
+          },
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''],
+            key: 'key',
+            value: input[''].key,
+          },
+        ],
+      })
+    ).toBe('.key');
+  });
+
+  test('should return the dot path with multiple leading empty keys', () => {
     const input = { '': { '': { key: 123 } } };
     expect(
       getDotPath({
