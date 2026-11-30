@@ -81,7 +81,7 @@ export const notCodePoints: Message = (issue) =>
 export const notEntries: Message = (issue) => `Neveljavno število vnosov: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
 export const notGraphemes: Message = (issue) => `Neveljavni grafemi: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
 export const notLength: Message = (issue) => `Neveljavna dolžina: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
-export const notSize: Message = (issue) => `Neveljaven si: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
+export const notSize: Message = (issue) => `Neveljavna velikost: Pričakovana ${issue.expected}, vendar prejeta ${issue.received}`;
 export const notValue: Message = (issue) => `Neveljavna vrednost: Pričakovana ${issue.expected}, vendar prejeta ${issue.received}`;
 export const notValues: Message = (issue) => `Neveljavna vrednost: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
 export const notWords: Message = (issue) => `Neveljavna besede: Pričakovana ${issue.expected}, vendar prejeta ${issue.received}`;
@@ -98,7 +98,7 @@ export const regex: Message = (issue) => `Neveljaven format: Pričakovan ${issue
 export const rfcEmail: Message = (issue) => `Neveljaven e-poštni naslov: Prejet ${issue.received}`;
 export const safeInteger: Message = (issue) => `Neveljavno varno celo število: Prejeto ${issue.received}`;
 export const schema: Message = (issue) => `Neveljaven tip: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
-export const size: Message = (issue) => `Neveljaven velikost: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;
+export const size: Message = (issue) => `Neveljavna velikost: Pričakovana ${issue.expected}, vendar prejeta ${issue.received}`;
 export const slug: Message = (issue) => `Neveljaven slug: Prejet ${issue.received}`;
 export const someItem: Message = (issue) => `Neveljaven element: Prejet ${issue.received}`;
 export const startsWith: Message = (issue) => `Neveljaven začetek: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`;

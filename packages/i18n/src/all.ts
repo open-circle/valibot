@@ -14,7 +14,6 @@ import { registerLocale } from './index.ts';
 import * as it from './it.ts';
 import * as ja from './ja.ts';
 import * as ko from './ko.ts';
-import * as kr from './kr.ts';
 import * as mn from './mn.ts';
 import * as nb from './nb.ts';
 import * as nl from './nl.ts';
@@ -51,7 +50,6 @@ export function registerAll(): void {
   registerLocale(it);
   registerLocale(ja);
   registerLocale(ko);
-  registerLocale(kr);
   registerLocale(mn);
   registerLocale(nb);
   registerLocale(nl);

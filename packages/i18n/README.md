@@ -73,7 +73,7 @@ registerLocale(en);
 | Uzbek (uz)             | [#1452][pr-1452-url] | ✅     |
 | Vietnamese (vi)        | [#951][pr-951-url]   | ✅     |
 
-The deprecated `kr` submodule remains available as an alias of `ko` for compatibility, but new integrations should use `ko`.
+When migrating from the deprecated Korean alias `kr`, import `@valibot/i18n/ko` and use `ko` as the `lang` value.
 
 [pr-397-url]: https://github.com/open-circle/valibot/pull/397
 [pr-418-url]: https://github.com/open-circle/valibot/pull/418

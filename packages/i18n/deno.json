@@ -20,7 +20,6 @@
     "./it": "./src/it.ts",
     "./ja": "./src/ja.ts",
     "./ko": "./src/ko.ts",
-    "./kr": "./src/kr.ts",
     "./mn": "./src/mn.ts",
     "./nb": "./src/nb.ts",
     "./nl": "./src/nl.ts",

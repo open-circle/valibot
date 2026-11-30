@@ -85,7 +85,7 @@ export const notSize: Message = (issue) => `Неправильный разме�
 export const notValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
 export const notValues: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
 export const notWords: Message = (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`;
-export const octal: Message = (issue) => `Неправильный восьмеричное значение: получено ${issue.received}`;
+export const octal: Message = (issue) => `Неправильное восьмеричное значение: получено ${issue.received}`;
 export const parseBoolean: Message = (issue) => `Неправильное логическое значение: получено ${issue.received}`;
 export const parseJson: Message = (issue) => `Неправильный JSON: получено ${issue.received}`;
 export const partialCheck: Message = (issue) => `Неправильные данные: получено ${issue.received}`;

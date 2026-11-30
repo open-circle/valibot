@@ -4,6 +4,8 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Remove the deprecated Korean locale alias `kr`. Use `ko` for imports and language selection.
+
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)
 - Add translations for `trimmed` and `nonTrimmed` actions (pull request #1761)
 - Change `exports` of `package.json` to use a subpath pattern for each language to reduce its size and improve the module resolution time (pull request #1770)

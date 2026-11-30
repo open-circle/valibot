@@ -19,7 +19,8 @@ export const domain: Message = (issue) => `Tên miền không hợp lệ: Nhận
 export const email: Message = (issue) => `Email không hợp lệ: Nhận được ${issue.received}`;
 export const emoji: Message = (issue) => `Emoji không hợp lệ: Nhận được ${issue.received}`;
 export const empty: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
-export const endsWith: Message = (issue) => `Các ký tự thúc không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const endsWith: Message = (issue) =>
+  `Các ký tự kết thúc không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const entries: Message = (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const everyItem: Message = (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`;
 export const excludes: Message = (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;

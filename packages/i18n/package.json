@@ -146,12 +146,6 @@
         "default": "./dist/ko.js"
       }
     },
-    "./kr": {
-      "import": {
-        "types": "./dist/kr.d.ts",
-        "default": "./dist/kr.js"
-      }
-    },
     "./mn": {
       "import": {
         "types": "./dist/mn.d.ts",
