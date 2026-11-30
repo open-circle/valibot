@@ -431,4 +431,59 @@ describe('pick', () => {
       });
     });
   });
+
+  describe('objectWithRestAsync with async rest', () => {
+    type Schema = SchemaWithPick<
+      ObjectWithRestSchemaAsync<
+        {
+          readonly key1: StringSchema<undefined>;
+          readonly key2: NumberSchema<undefined>;
+          readonly key3: StringSchema<undefined>;
+          readonly key4: NumberSchema<undefined>;
+        },
+        ObjectSchemaAsync<
+          { readonly key: BooleanSchema<undefined> },
+          undefined
+        >,
+        undefined
+      >,
+      ['key2', 'key3']
+    >;
+
+    test('should return schema object', () => {
+      expectTypeOf(
+        pick(
+          objectWithRestAsync(
+            { key1: string(), key2: number(), key3: string(), key4: number() },
+            objectAsync({ key: boolean() })
+          ),
+          ['key2', 'key3']
+        )
+      ).toEqualTypeOf<Schema>();
+    });
+
+    describe('should infer correct types', () => {
+      test('of input', () => {
+        expectTypeOf<InferInput<Schema>>().toEqualTypeOf<
+          { key2: number; key3: string } & { [key: string]: { key: boolean } }
+        >();
+      });
+
+      test('of output', () => {
+        expectTypeOf<InferOutput<Schema>>().toEqualTypeOf<
+          { key2: number; key3: string } & { [key: string]: { key: boolean } }
+        >();
+      });
+
+      test('of issue', () => {
+        expectTypeOf<InferIssue<Schema>>().toEqualTypeOf<
+          | ObjectWithRestIssue
+          | NumberIssue
+          | StringIssue
+          | ObjectIssue
+          | BooleanIssue
+        >();
+      });
+    });
+  });
 });

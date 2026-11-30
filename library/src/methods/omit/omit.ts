@@ -388,7 +388,9 @@ export type SchemaWithOmit<
                 readonly type: 'object_with_rest';
                 readonly async: true;
                 readonly entries: infer TEntries extends ObjectEntriesAsync;
-                readonly rest: BaseSchema<unknown, unknown, BaseIssue<unknown>>;
+                readonly rest:
+                  | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+                  | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>;
               }
             ? Omit<TSchema, 'entries' | '~standard' | '~run' | '~types'> & {
                 /**
