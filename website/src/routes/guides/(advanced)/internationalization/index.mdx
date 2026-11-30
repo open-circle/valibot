@@ -105,6 +105,8 @@ v.safeParse(Email, 'invalid'); // Russian error message
 
 In a client-side app, call `setLanguage` at startup and whenever the user switches languages. The request check keeps a slower import from overriding a newer selection. Call `await setLanguage('en')` to switch back to English immediately.
 
+If you use `v.cache`, await registration before the first validation in that language. If a cached schema has already returned issues in that language, call `cachedSchema.cache.clear()` after registration so the next validation uses the new messages.
+
 ## Custom translations
 
 You can use the same APIs as [`@valibot/i18n`](https://github.com/open-circle/valibot/tree/main/packages/i18n) to add your own translations to the global storage. Alternatively, you can also pass them directly to a specific schema or validation function as the optional message argument. This can be useful if you want to customize an existing language or define a completely custom language yourself.

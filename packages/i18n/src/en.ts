@@ -93,7 +93,8 @@ export const rawTransformAsync: Message = (issue) => `Invalid input: Received ${
 export const regex: Message = (issue) => `Invalid format: Expected ${issue.expected} but received ${issue.received}`;
 export const rfcEmail: Message = (issue) => `Invalid email: Received ${issue.received}`;
 export const safeInteger: Message = (issue) => `Invalid safe integer: Received ${issue.received}`;
-export const schema: Message = (issue) => `Invalid type: Expected ${issue.expected} but received ${issue.received}`;
+/** Preserve the English diagnostic supplied by the schema, including key errors. */
+export const schema: Message = (issue) => issue.message;
 export const size: Message = (issue) => `Invalid size: Expected ${issue.expected} but received ${issue.received}`;
 export const slug: Message = (issue) => `Invalid slug: Received ${issue.received}`;
 export const someItem: Message = (issue) => `Invalid item: Received ${issue.received}`;

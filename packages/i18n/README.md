@@ -139,7 +139,7 @@ cp src/en.ts 'src/<code>.ts'
 
 ### 2. Translate the messages
 
-In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language.
+In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language. English uses the core-provided `issue.message` for schema errors; when adding a language, supply a localized `schema` formatter as in [src/ru.ts](./src/ru.ts).
 
 For example, the template defines `minLength` as:
 
@@ -182,4 +182,4 @@ console.log(v.safeParse(schema, 'abc', { lang: 'ru' }).issues[0].message);
 JS
 ```
 
-When adding or renaming an action message across languages, update its Valibot export name in `messageKeys` in [src/index.ts](./src/index.ts) and update every locale, including the English template.
+When adding or renaming an action message across languages, update its reference in `actions` in [src/index.ts](./src/index.ts) and update every locale, including the English template.

@@ -74,7 +74,18 @@ test('English uses built-in messages until explicitly registered', () => {
   const issue = v.safeParse(v.string(), 42, { lang }).issues[0];
   assert.equal(issue.message, 'Invalid type: Expected string but received 42');
 
+  const objectSchema = v.strictObject({ name: v.string() });
+  const inputs = [{}, 42];
+  const builtInMessages = inputs.map(
+    (input) => v.safeParse(objectSchema, input, { lang }).issues[0].message
+  );
   registerLocale(en);
+  assert.deepEqual(
+    inputs.map(
+      (input) => v.safeParse(objectSchema, input, { lang }).issues[0].message
+    ),
+    builtInMessages
+  );
   assert.equal(v.getSchemaMessage(lang), schema);
   assertRegisteredMessages(lang, messages);
 });
