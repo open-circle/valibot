@@ -23,6 +23,7 @@ All notable changes to the library will be documented in this file.
 - Fix `creditCard` action to accept Discover cards with 644 to 649 prefixes (pull request #1742)
 - Fix `ip` and `ipv6` actions to reject non-ASCII characters in zone IDs accepted by Unicode case folding (pull request #1750)
 - Fix `base64` action to not throw a `RangeError` for long strings in V8 (pull request #1733)
+- Fix `jwsCompact` action to not throw a `RangeError` for long strings in V8 (pull request #XXXX)
 
 ## v1.5.0 (September 09, 2026)
 
