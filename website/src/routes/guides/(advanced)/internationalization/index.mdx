@@ -86,20 +86,20 @@ const loaders = {
 
 type Language = 'en' | keyof typeof loaders;
 
-async function prepareLanguage(lang: Language) {
+async function setLanguage(lang: Language) {
   if (lang !== 'en') {
     registerLocale(await loaders[lang]());
   }
-  return { lang };
+  v.setGlobalConfig({ lang });
 }
 
 // Use the active language from your router or language picker.
-const config = await prepareLanguage('ru');
+await setLanguage('ru');
 const Email = v.pipe(v.string(), v.email());
-v.safeParse(Email, 'invalid', config);
+v.safeParse(Email, 'invalid'); // Russian error message
 ```
 
-Call `prepareLanguage` when entering a route or switching languages, then reuse the returned config for validations. Passing it to each parse also lets concurrent server requests choose their languages independently.
+In a client-side app, call `setLanguage` at startup and whenever the user switches languages. Once it completes, subsequent validations use that language. Call `await setLanguage('en')` to switch back to English.
 
 ## Custom translations
 
