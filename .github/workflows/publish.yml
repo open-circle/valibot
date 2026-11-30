@@ -120,8 +120,24 @@ jobs:
 
           if [[ -n "$published_at" ]]; then
             echo "Version $version was already published on $published_at"
+            exit 0
+          fi
+
+          # Stage list does not perform the trusted-publisher OIDC exchange.
+          # Let the registry distinguish a pending version from a new one.
+          if result=$(npm stage publish --ignore-scripts --json); then
+            printf '%s\n' "$result"
           else
-            npm stage publish --ignore-scripts
+            status=$?
+            if jq -ne --arg version "$version" '
+              input.error | .code == "E409" and
+              (.summary | contains("Cannot publish over previously staged version \"\($version)\""))
+            ' <<< "$result" > /dev/null; then
+              echo "Version $version is already staged"
+            else
+              printf '%s\n' "$result" >&2
+              exit "$status"
+            fi
           fi
 
   # ────────────────────────────────────────────────────────────────────────────
