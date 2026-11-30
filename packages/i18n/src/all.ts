@@ -10,7 +10,7 @@ import * as fi from './fi.ts';
 import * as fr from './fr.ts';
 import * as hu from './hu.ts';
 import * as id from './id.ts';
-import { type MessageRegistry, registerLocale } from './index.ts';
+import { registerLocale } from './index.ts';
 import * as it from './it.ts';
 import * as ja from './ja.ts';
 import * as ko from './ko.ts';
@@ -33,46 +33,39 @@ import * as vi from './vi.ts';
 import * as zhCN from './zh-CN.ts';
 import * as zhTW from './zh-TW.ts';
 
-/**
- * Register all non-English locales. Valibot provides English messages by default.
- * @param registry The Valibot instance used for validation.
- */
-export function registerAll(registry?: MessageRegistry): void {
-  for (const locale of [
-    ar,
-    az,
-    ca,
-    cs,
-    de,
-    el,
-    es,
-    fa,
-    fi,
-    fr,
-    hu,
-    id,
-    it,
-    ja,
-    ko,
-    mn,
-    nb,
-    nl,
-    nn,
-    pl,
-    pt,
-    ro,
-    ru,
-    rw,
-    sk,
-    sl,
-    sv,
-    tr,
-    uk,
-    uz,
-    vi,
-    zhCN,
-    zhTW,
-  ]) {
-    registerLocale(locale, registry);
-  }
+/** Register all non-English locales. Valibot provides English messages by default. */
+export function registerAll(): void {
+  registerLocale(ar);
+  registerLocale(az);
+  registerLocale(ca);
+  registerLocale(cs);
+  registerLocale(de);
+  registerLocale(el);
+  registerLocale(es);
+  registerLocale(fa);
+  registerLocale(fi);
+  registerLocale(fr);
+  registerLocale(hu);
+  registerLocale(id);
+  registerLocale(it);
+  registerLocale(ja);
+  registerLocale(ko);
+  registerLocale(mn);
+  registerLocale(nb);
+  registerLocale(nl);
+  registerLocale(nn);
+  registerLocale(pl);
+  registerLocale(pt);
+  registerLocale(ro);
+  registerLocale(ru);
+  registerLocale(rw);
+  registerLocale(sk);
+  registerLocale(sl);
+  registerLocale(sv);
+  registerLocale(tr);
+  registerLocale(uk);
+  registerLocale(uz);
+  registerLocale(vi);
+  registerLocale(zhCN);
+  registerLocale(zhTW);
 }

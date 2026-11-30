@@ -25,19 +25,7 @@ Passing `ruMinLength` directly to the action makes that message Russian for ever
 
 When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For all non-English locales, call `registerAll()` from `@valibot/i18n/all`.
 
-If your application uses `const v = require('valibot')`, pass that instance to `registerLocale` so the translations reach the same message store that validates your inputs:
-
-```js
-async function configureTranslations() {
-  const v = require('valibot');
-  const { registerLocale } = await import('@valibot/i18n');
-  const de = await import('@valibot/i18n/de');
-  registerLocale(de, v);
-  v.setGlobalConfig({ lang: 'de' });
-}
-```
-
-For all non-English locales, use `registerAll(v)`.
+This major version of `@valibot/i18n` supports ESM only. When migrating a CommonJS application, switch both `valibot` and `@valibot/i18n` to ESM imports.
 
 ## Current status
 

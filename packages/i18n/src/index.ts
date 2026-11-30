@@ -121,26 +121,19 @@ export interface Locale extends Record<MessageKey, Message> {
 
 type Reference = Parameters<typeof v.setSpecificMessage>[0];
 
-export interface MessageRegistry
-  extends Partial<Record<MessageKey, Reference>> {
-  setSchemaMessage: typeof v.setSchemaMessage;
-  setSpecificMessage: typeof v.setSpecificMessage;
-}
+// Older peer versions may only expose a subset of the supported actions.
+const actions: Partial<Record<MessageKey, Reference>> = v;
 
 /**
  * Register a language's schema and validation messages.
  * @param locale The translations to register.
- * @param registry The Valibot instance used for validation.
  */
-export function registerLocale(
-  locale: Locale,
-  registry: MessageRegistry = v
-): void {
-  registry.setSchemaMessage(locale.schema, locale.lang);
+export function registerLocale(locale: Locale): void {
+  v.setSchemaMessage(locale.schema, locale.lang);
   for (const key of messageKeys) {
-    const reference = registry[key];
+    const reference = actions[key];
     if (reference) {
-      registry.setSpecificMessage(reference, locale[key], locale.lang);
+      v.setSpecificMessage(reference, locale[key], locale.lang);
     }
   }
 }

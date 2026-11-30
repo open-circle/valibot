@@ -4,7 +4,6 @@ import * as de from '@valibot/i18n/de';
 import * as en from '@valibot/i18n/en';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import test from 'node:test';
 import * as v from 'valibot';
 
@@ -78,22 +77,4 @@ test('English uses built-in messages until explicitly registered', () => {
   registerLocale(en);
   assert.equal(v.getSchemaMessage(lang), schema);
   assertRegisteredMessages(lang, messages);
-});
-
-test('CommonJS callers register messages on their own Valibot instance', async () => {
-  const core = createRequire(import.meta.url)('valibot');
-  const { registerLocale } = await import('@valibot/i18n');
-  registerLocale(de, core);
-  const schemaIssue = core.safeParse(core.string(), 42, { lang: 'de' })
-    .issues[0];
-  assert.equal(schemaIssue.message, de.schema(schemaIssue));
-  const schema = core.pipe(core.string(), core.minLength(8));
-  const issue = core.safeParse(schema, 'abc', { lang: 'de' }).issues[0];
-  assert.equal(issue.message, de.minLength(issue));
-
-  const ru = await import('@valibot/i18n/ru');
-  const { registerAll } = await import('@valibot/i18n/all');
-  registerAll(core);
-  const russian = core.safeParse(schema, 'abc', { lang: 'ru' }).issues[0];
-  assert.equal(russian.message, ru.minLength(russian));
 });
