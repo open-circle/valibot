@@ -2,9 +2,11 @@
  * [Base64](https://en.wikipedia.org/wiki/Base64) regex.
  *
  * Hint: We decided against the `i` flag to avoid matching non-ASCII characters.
+ * The group is written out instead of using `{4}` because V8 otherwise throws a
+ * `RangeError` for inputs longer than a few megabytes.
  */
 export const BASE64_REGEX: RegExp =
-  /^(?:[\da-zA-Z+/]{4})*(?:[\da-zA-Z+/]{2}==|[\da-zA-Z+/]{3}=)?$/u;
+  /^(?:[\da-zA-Z+/][\da-zA-Z+/][\da-zA-Z+/][\da-zA-Z+/])*(?:[\da-zA-Z+/]{2}==|[\da-zA-Z+/]{3}=)?$/u;
 
 /**
  * [BIC](https://en.wikipedia.org/wiki/ISO_9362) regex.
@@ -148,10 +150,11 @@ export const ISO_WEEK_REGEX: RegExp = /^\d{4}-W(?:0[1-9]|[1-4]\d|5[0-3])$/u;
  *
  * Hint: Empty payload and signature segments are allowed because the
  * Base64URL-encoded representation of an empty octet sequence is an empty
- * string.
+ * string. The groups are written out instead of using `{4}` because V8
+ * otherwise throws a `RangeError` for inputs longer than a few megabytes.
  */
 export const JWS_COMPACT_REGEX: RegExp =
-  /^(?:[\w-]{2,3}|(?:[\w-]{4})+(?:[\w-]{2,3})?)\.(?:[\w-]{2,3}|(?:[\w-]{4})+(?:[\w-]{2,3})?)?\.(?:[\w-]{2,3}|(?:[\w-]{4})+(?:[\w-]{2,3})?)?$/u;
+  /^(?:[\w-]{2,3}|(?:[\w-][\w-][\w-][\w-])+(?:[\w-]{2,3})?)\.(?:[\w-]{2,3}|(?:[\w-][\w-][\w-][\w-])+(?:[\w-]{2,3})?)?\.(?:[\w-]{2,3}|(?:[\w-][\w-][\w-][\w-])+(?:[\w-]{2,3})?)?$/u;
 
 /**
  * [ISRC](https://en.wikipedia.org/wiki/International_Standard_Recording_Code) regex.

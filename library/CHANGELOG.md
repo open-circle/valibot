@@ -4,6 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
 - Add `trimmed` and `nonTrimmed` validation actions to validate whether a string has leading or trailing whitespace (pull request #1761)
 - Change internal `ReadonlyOutputKeys` type of `object` schemas and `WithReadonly` type of `record` schema to use a structural readonly action type to improve TypeScript performance (pull request #1671)
 - Change internal `InputWithQuestionMarks` and `OutputWithQuestionMarks` types of `object` schemas to skip `MarkOptional` when no entry is optional to improve TypeScript performance (pull request #1666)
@@ -22,6 +23,8 @@ All notable changes to the library will be documented in this file.
 - Fix `cache` and `cacheAsync` methods to escape strings in cache keys, preventing key collisions between string inputs and config values (pull request #1691)
 - Fix `creditCard` action to accept Discover cards with 644 to 649 prefixes (pull request #1742)
 - Fix `ip` and `ipv6` actions to reject non-ASCII characters in zone IDs accepted by Unicode case folding (pull request #1750)
+- Fix `base64` action to not throw a `RangeError` for long strings in V8 (pull request #1733)
+- Fix `jwsCompact` action to not throw a `RangeError` for long strings in V8 (pull request #1774)
 
 ## v1.5.0 (September 09, 2026)
 
