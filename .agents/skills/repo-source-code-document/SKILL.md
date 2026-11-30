@@ -51,7 +51,7 @@ export interface SuccessDataset<out TValue> {}
 **Rules:**
 
 - `out` or `in`, whichever `tsc` accepts, and `in out` only if it rejects both (give the reason in the hint)
-- Not for schema, action or method interfaces
+- Not for interfaces in `schemas/`, `actions/` or `methods/`
 
 ### Function Overloads
 
