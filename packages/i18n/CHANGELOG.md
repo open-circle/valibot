@@ -4,11 +4,17 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+### Breaking changes
+
+- Importing a locale now only loads its messages. Call `registerLocale(de)` after importing `* as de` from `@valibot/i18n/de`, or call `registerAll()` from `@valibot/i18n/all` to register every non-English locale.
+- Replace per-message import paths such as `@valibot/i18n/de/minLength` with named imports such as `import { minLength } from '@valibot/i18n/de'`. Pass the message to the action or register it with `setSpecificMessage`.
+- The package now supports ESM only.
 - Remove the deprecated Korean locale alias `kr`. Use `ko` for imports and language selection.
+
+### Translations
 
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)
 - Add translations for `trimmed` and `nonTrimmed` actions (pull request #1761)
-- Change `exports` of `package.json` to use a subpath pattern for each language to reduce its size and improve the module resolution time (pull request #1770)
 
 ## v1.3.0 (September 13, 2026)
 

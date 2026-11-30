@@ -85,10 +85,14 @@ const loaders = {
 };
 
 type Language = 'en' | keyof typeof loaders;
+let latestRequest = 0;
 
 async function setLanguage(lang: Language) {
+  const request = ++latestRequest;
   if (lang !== 'en') {
-    registerLocale(await loaders[lang]());
+    const locale = await loaders[lang]();
+    if (request !== latestRequest) return;
+    registerLocale(locale);
   }
   v.setGlobalConfig({ lang });
 }
@@ -99,7 +103,7 @@ const Email = v.pipe(v.string(), v.email());
 v.safeParse(Email, 'invalid'); // Russian error message
 ```
 
-In a client-side app, call `setLanguage` at startup and whenever the user switches languages. Once it completes, subsequent validations use that language. Call `await setLanguage('en')` to switch back to English.
+In a client-side app, call `setLanguage` at startup and whenever the user switches languages. The request check keeps a slower import from overriding a newer selection. Call `await setLanguage('en')` to switch back to English immediately.
 
 ## Custom translations
 
