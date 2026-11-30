@@ -134,6 +134,8 @@ jobs:
               (.summary | contains("Cannot publish over previously staged version \"\($version)\""))
             ' <<< "$result" > /dev/null; then
               echo "Version $version is already staged"
+            elif published_at=$(npm view . "time[$version]" --prefer-online) && [[ -n "$published_at" ]]; then
+              echo "Version $version was published on $published_at during staging"
             else
               printf '%s\n' "$result" >&2
               exit "$status"
