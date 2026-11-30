@@ -6,6 +6,7 @@ All notable changes to the library will be documented in this file.
 
 - Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
 - Add `trimmed` and `nonTrimmed` validation actions to validate whether a string has leading or trailing whitespace (pull request #1761)
+- Change `SchemaWithPartial`, `SchemaWithPartialAsync`, `SchemaWithRequired`, `SchemaWithRequiredAsync`, `SchemaWithPick` and `SchemaWithOmit` types to match object schemas structurally to improve TypeScript performance (pull request #1676)
 - Change internal `ReadonlyOutputKeys` type of `object` schemas and `WithReadonly` type of `record` schema to use a structural readonly action type to improve TypeScript performance (pull request #1671)
 - Change internal `InputWithQuestionMarks` and `OutputWithQuestionMarks` types of `object` schemas to skip `MarkOptional` when no entry is optional to improve TypeScript performance (pull request #1666)
 - Change internal `VariantObjectEntries` and `VariantObjectEntriesAsync` types of `variant` schema to only contain base schema types to improve TypeScript performance (pull request #1764)
@@ -14,6 +15,7 @@ All notable changes to the library will be documented in this file.
 - Change internal `OptionalInputKeys` and `OptionalOutputKeys` types to detect optional entries structurally to improve TypeScript performance (pull request #1667)
 - Change internal `VariantOption` and `VariantOptionAsync` types of `variant` schema to use a structural object option type to improve TypeScript performance (pull request #1670)
 - Change `isbn`, `creditCard` and `imei` actions to check digits by character code instead of splitting and parsing the input to improve performance (pull request #1634)
+- Fix `pick` and `omit` methods to return a schema type instead of `never` for `objectWithRestAsync` schemas with an async rest schema (pull request #1676)
 - Fix `uuid` action to reject UUIDs with a version outside 1 to 8 or a variant outside RFC 9562, while still accepting the Nil and Max UUIDs (pull request #1643)
 - Fix `toCamelCase`, `toKebabCase`, `toPascalCase` and `toSnakeCase` actions to detect case boundaries at supplementary-plane letters (pull request #1659)
 - Fix `checkItems` and `checkItemsAsync` actions to stop adding issues after the first invalid item when `abortEarly` is enabled (pull request #1702)
