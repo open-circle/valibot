@@ -25,7 +25,7 @@ Passing `ruMinLength` directly to the action makes that message Russian for ever
 
 When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For all non-English locales, call `registerAll()` from `@valibot/i18n/all`.
 
-This major version of `@valibot/i18n` supports ESM only. When migrating a CommonJS application, switch both `valibot` and `@valibot/i18n` to ESM imports.
+This major version of `@valibot/i18n` supports ESM only.
 
 ## Current status
 
