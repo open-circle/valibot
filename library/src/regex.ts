@@ -2,9 +2,11 @@
  * [Base64](https://en.wikipedia.org/wiki/Base64) regex.
  *
  * Hint: We decided against the `i` flag to avoid matching non-ASCII characters.
+ * The group is written out instead of using `{4}` because V8 otherwise throws a
+ * `RangeError` for inputs longer than a few megabytes.
  */
 export const BASE64_REGEX: RegExp =
-  /^(?:[\da-zA-Z+/]{4})*(?:[\da-zA-Z+/]{2}==|[\da-zA-Z+/]{3}=)?$/u;
+  /^(?:[\da-zA-Z+/][\da-zA-Z+/][\da-zA-Z+/][\da-zA-Z+/])*(?:[\da-zA-Z+/]{2}==|[\da-zA-Z+/]{3}=)?$/u;
 
 /**
  * [BIC](https://en.wikipedia.org/wiki/ISO_9362) regex.
