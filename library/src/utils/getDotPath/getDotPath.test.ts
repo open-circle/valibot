@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import type { BaseIssue } from '../../types/index.ts';
 import { getDotPath } from './getDotPath.ts';
 
 describe('getDotPath', () => {
@@ -123,28 +122,123 @@ describe('getDotPath', () => {
     ).toBe('nested.0.dot.0.path');
   });
 
-  test.each([
-    [[''], ''],
-    [['', 'leaf'], '.leaf'],
-    [['', '', 'leaf'], '..leaf'],
-    [['parent', ''], 'parent.'],
-    [[0, 'leaf'], '0.leaf'],
-  ] as const)('should preserve every segment of %j', (keys, expected) => {
-    const issue: BaseIssue<unknown> = {
-      kind: 'schema',
-      type: 'string',
-      input: 123,
-      expected: 'string',
-      received: '123',
-      message: 'Invalid type: Expected string but received 123',
-      path: keys.map((key) => ({
-        type: 'unknown',
-        origin: 'value',
-        input: {},
-        key,
-        value: 123,
-      })) as NonNullable<BaseIssue<unknown>['path']>,
-    };
-    expect(getDotPath(issue)).toBe(expected);
+  test('should return the dot path of an empty key', () => {
+    const input = { '': 123 };
+    expect(
+      getDotPath({
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: '',
+            value: input[''],
+          },
+        ],
+      })
+    ).toBe('');
+  });
+
+  test('should return the dot path with leading empty keys', () => {
+    const input = { '': { '': { key: 123 } } };
+    expect(
+      getDotPath({
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: '',
+            value: input[''],
+          },
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''],
+            key: '',
+            value: input[''][''],
+          },
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''][''],
+            key: 'key',
+            value: input[''][''].key,
+          },
+        ],
+      })
+    ).toBe('..key');
+  });
+
+  test('should return the dot path with a trailing empty key', () => {
+    const input = { key: { '': 123 } };
+    expect(
+      getDotPath({
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: 'key',
+            value: input.key,
+          },
+          {
+            type: 'object',
+            origin: 'value',
+            input: input.key,
+            key: '',
+            value: input.key[''],
+          },
+        ],
+      })
+    ).toBe('key.');
+  });
+
+  test('should return the dot path with a leading index of zero', () => {
+    const input = [{ key: 123 }];
+    expect(
+      getDotPath({
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'array',
+            origin: 'value',
+            input,
+            key: 0,
+            value: input[0],
+          },
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[0],
+            key: 'key',
+            value: input[0].key,
+          },
+        ],
+      })
+    ).toBe('0.key');
   });
 });

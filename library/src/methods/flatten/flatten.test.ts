@@ -247,82 +247,84 @@ describe('flatten', () => {
 
   test('should return nested errors with leading empty keys', () => {
     const input = { '': { key: 123, '': { key: 456 } }, key: 789 };
-    const nestedIssue1: StringIssue = {
-      ...commonIssueInfo,
-      kind: 'schema',
-      type: 'string',
-      input: 123,
-      expected: 'string',
-      received: '123',
-      message: 'Invalid type: Expected string but received 123',
-      path: [
-        {
-          type: 'object',
-          origin: 'value',
-          input,
-          key: '',
-          value: input[''],
-        } satisfies ObjectPathItem,
-        {
-          type: 'object',
-          origin: 'value',
-          input: input[''],
-          key: 'key',
-          value: 123,
-        } satisfies ObjectPathItem,
-      ],
-    };
-    const nestedIssue2: StringIssue = {
-      ...commonIssueInfo,
-      kind: 'schema',
-      type: 'string',
-      input: 456,
-      expected: 'string',
-      received: '456',
-      message: 'Invalid type: Expected string but received 456',
-      path: [
-        {
-          type: 'object',
-          origin: 'value',
-          input,
-          key: '',
-          value: input[''],
-        } satisfies ObjectPathItem,
-        {
-          type: 'object',
-          origin: 'value',
-          input: input[''],
-          key: '',
-          value: input[''][''],
-        } satisfies ObjectPathItem,
-        {
-          type: 'object',
-          origin: 'value',
-          input: input[''][''],
-          key: 'key',
-          value: 456,
-        } satisfies ObjectPathItem,
-      ],
-    };
-    const nestedIssue3: StringIssue = {
-      ...commonIssueInfo,
-      kind: 'schema',
-      type: 'string',
-      input: 789,
-      expected: 'string',
-      received: '789',
-      message: 'Invalid type: Expected string but received 789',
-      path: [
-        {
-          type: 'object',
-          origin: 'value',
-          input,
-          key: 'key',
-          value: 789,
-        } satisfies ObjectPathItem,
-      ],
-    };
-    expect(flatten([nestedIssue1, nestedIssue2, nestedIssue3])).toStrictEqual({
+    const nestedIssues: [StringIssue, StringIssue, StringIssue] = [
+      {
+        ...commonIssueInfo,
+        kind: 'schema',
+        type: 'string',
+        input: 123,
+        expected: 'string',
+        received: '123',
+        message: 'Invalid type: Expected string but received 123',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: '',
+            value: input[''],
+          } satisfies ObjectPathItem,
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''],
+            key: 'key',
+            value: input[''].key,
+          } satisfies ObjectPathItem,
+        ],
+      },
+      {
+        ...commonIssueInfo,
+        kind: 'schema',
+        type: 'string',
+        input: 456,
+        expected: 'string',
+        received: '456',
+        message: 'Invalid type: Expected string but received 456',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: '',
+            value: input[''],
+          } satisfies ObjectPathItem,
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''],
+            key: '',
+            value: input[''][''],
+          } satisfies ObjectPathItem,
+          {
+            type: 'object',
+            origin: 'value',
+            input: input[''][''],
+            key: 'key',
+            value: input[''][''].key,
+          } satisfies ObjectPathItem,
+        ],
+      },
+      {
+        ...commonIssueInfo,
+        kind: 'schema',
+        type: 'string',
+        input: 789,
+        expected: 'string',
+        received: '789',
+        message: 'Invalid type: Expected string but received 789',
+        path: [
+          {
+            type: 'object',
+            origin: 'value',
+            input,
+            key: 'key',
+            value: input.key,
+          } satisfies ObjectPathItem,
+        ],
+      },
+    ];
+    expect(flatten(nestedIssues)).toStrictEqual({
       nested: {
         '.key': ['Invalid type: Expected string but received 123'],
         '..key': ['Invalid type: Expected string but received 456'],
