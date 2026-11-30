@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'hu',
-  schema:              (issue) => `Érvénytelen típus: ${issue.expected} várt, de ${issue.received} kapott`,
-  specific: {
-    base64:            (issue) => `Érvénytelen Base64: ${issue.received} kapott`,
-    bic:               (issue) => `Érvénytelen BIC: ${issue.received} kapott`,
-    bytes:             (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`,
-    check:             (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    checkAsync:        (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    checkItems:        (issue) => `Érvénytelen elem: ${issue.received} kapott`,
-    checkItemsAsync:   (issue) => `Érvénytelen elem: ${issue.received} kapott`,
-    codePoints:        (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    creditCard:        (issue) => `Érvénytelen kártya szám: ${issue.received} kapott`,
-    cuid2:             (issue) => `Érvénytelen Cuid2: ${issue.received} kapott`,
-    decimal:           (issue) => `Érvénytelen decimális: ${issue.received} kapott`,
-    digits:            (issue) => `Érvénytelen számjegyek: ${issue.received} kapott`,
-    domain:            (issue) => `Érvénytelen tartománynév: ${issue.received} kapott`,
-    email:             (issue) => `Érvénytelen email: ${issue.received} kapott`,
-    emoji:             (issue) => `Érvénytelen emoji: ${issue.received} kapott`,
-    empty:             (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    endsWith:          (issue) => `Érvénytelen vég: ${issue.expected} várt, de ${issue.received} kapott`,
-    entries:           (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    everyItem:         (issue) => `Érvénytelen elem: ${issue.received} kapott`,
-    excludes:          (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`,
-    finite:            (issue) => `Érvénytelen véges: ${issue.received} kapott`,
-    graphemes:         (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`,
-    gtValue:           (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    guard:             (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    hash:              (issue) => `Érvénytelen hash: ${issue.received} kapott`,
-    hexadecimal:       (issue) => `Érvénytelen hexadecimális: ${issue.received} kapott`,
-    hexColor:          (issue) => `Érvénytelen hex szín: ${issue.received} kapott`,
-    imei:              (issue) => `Érvénytelen IMEI: ${issue.received} kapott`,
-    includes:          (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`,
-    integer:           (issue) => `Érvénytelen egész szám: ${issue.received} kapott`,
-    ip:                (issue) => `Érvénytelen IP: ${issue.received} kapott`,
-    ipv4:              (issue) => `Érvénytelen IPv4: ${issue.received} kapott`,
-    ipv6:              (issue) => `Érvénytelen IPv6: ${issue.received} kapott`,
-    isbn:              (issue) => `Érvénytelen ISBN: ${issue.received} kapott`,
-    isoDate:           (issue) => `Érvénytelen dátum: ${issue.received} kapott`,
-    isoDateTime:       (issue) => `Érvénytelen dátum idő: ${issue.received} kapott`,
-    isoDateTimeSecond: (issue) => `Érvénytelen dátum és idő másodpercekkel: ${issue.received} kapott`,
-    isoTime:           (issue) => `Érvénytelen idő: ${issue.received} kapott`,
-    isoTimeSecond:     (issue) => `Érvénytelen idő másodperc: ${issue.received} kapott`,
-    isoTimestamp:      (issue) => `Érvénytelen időbélyeg: ${issue.received} kapott`,
-    isoWeek:           (issue) => `Érvénytelen hét: ${issue.received} kapott`,
-    isrc:              (issue) => `Érvénytelen ISRC: ${issue.received} kapott`,
-    jwsCompact:        (issue) => `Érvénytelen tömör JWS: ${issue.received} kapott`,
-    ksuid:             (issue) => `Érvénytelen KSUID: ${issue.received} kapott`,
-    length:            (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    ltValue:           (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    mac:               (issue) => `Érvénytelen MAC: ${issue.received} kapott`,
-    mac48:             (issue) => `Érvénytelen 48 bites MAC: ${issue.received} kapott`,
-    mac64:             (issue) => `Érvénytelen 64 bites MAC: ${issue.received} kapott`,
-    maxBytes:          (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxCodePoints:     (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxEntries:        (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxGraphemes:      (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxLength:         (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxSize:           (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxValue:          (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    maxWords:          (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`,
-    mimeType:          (issue) => `Érvénytelen MIME típus: ${issue.expected} várt, de ${issue.received} kapott`,
-    minBytes:          (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`,
-    minCodePoints:     (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    minEntries:        (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    minGraphemes:      (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`,
-    minLength:         (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    minSize:           (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`,
-    minValue:          (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    minWords:          (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`,
-    multipleOf:        (issue) => `Érvénytelen többszörös: ${issue.expected} várt, de ${issue.received} kapott`,
-    nanoid:            (issue) => `Érvénytelen Nano ID: ${issue.received} kapott`,
-    nonEmpty:          (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    nonTrimmed:        (issue) => `Érvénytelen térköz: ${issue.received} kapott`,
-    notBytes:          (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`,
-    notCodePoints:     (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    notEntries:        (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`,
-    notGraphemes:      (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`,
-    notLength:         (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`,
-    notSize:           (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`,
-    notValue:          (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    notValues:         (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    notWords:          (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`,
-    octal:             (issue) => `Érvénytelen nyolcas: ${issue.received} kapott`,
-    parseBoolean:      (issue) => `Érvénytelen logikai érték: ${issue.received} kapott`,
-    parseJson:         (issue) => `Érvénytelen JSON: ${issue.received} kapott`,
-    partialCheck:      (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    partialCheckAsync: (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    rawCheck:          (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    rawCheckAsync:     (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    rawTransform:      (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    rawTransformAsync: (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
-    regex:             (issue) => `Érvénytelen formátum: ${issue.expected} várt, de ${issue.received} kapott`,
-    rfcEmail:          (issue) => `Érvénytelen email: ${issue.received} kapott`,
-    safeInteger:       (issue) => `Érvénytelen biztonságos egész szám: ${issue.received} kapott`,
-    size:              (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`,
-    slug:              (issue) => `Érvénytelen slug: ${issue.received} kapott`,
-    someItem:          (issue) => `Érvénytelen elem: ${issue.received} kapott`,
-    startsWith:        (issue) => `Érvénytelen kezdet: ${issue.expected} várt, de ${issue.received} kapott`,
-    stringifyJson:     (issue) => `Érvénytelen JSON: ${issue.received} kapott`,
-    toBigint:          (issue) => `Érvénytelen BigInt: ${issue.received} kapott`,
-    toDate:            (issue) => `Érvénytelen dátum: ${issue.received} kapott`,
-    toNumber:          (issue) => `Érvénytelen szám: ${issue.received} kapott`,
-    toString:          (issue) => `Érvénytelen karakterlánc: ${issue.received} kapott`,
-    trimmed:           (issue) => `Érvénytelen térköz: ${issue.received} kapott`,
-    ulid:              (issue) => `Érvénytelen ULID: ${issue.received} kapott`,
-    url:               (issue) => `Érvénytelen URL: ${issue.received} kapott`,
-    uuid:              (issue) => `Érvénytelen UUID: ${issue.received} kapott`,
-    value:             (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    values:            (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`,
-    words:             (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`,
-  },
-};
+export const lang = 'hu';
 
-export default language;
+export const base64: Message = (issue) => `Érvénytelen Base64: ${issue.received} kapott`;
+export const bic: Message = (issue) => `Érvénytelen BIC: ${issue.received} kapott`;
+export const bytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
+export const check: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const checkAsync: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const checkItems: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
+export const checkItemsAsync: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
+export const codePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const creditCard: Message = (issue) => `Érvénytelen kártya szám: ${issue.received} kapott`;
+export const cuid2: Message = (issue) => `Érvénytelen Cuid2: ${issue.received} kapott`;
+export const decimal: Message = (issue) => `Érvénytelen decimális: ${issue.received} kapott`;
+export const digits: Message = (issue) => `Érvénytelen számjegyek: ${issue.received} kapott`;
+export const domain: Message = (issue) => `Érvénytelen tartománynév: ${issue.received} kapott`;
+export const email: Message = (issue) => `Érvénytelen email: ${issue.received} kapott`;
+export const emoji: Message = (issue) => `Érvénytelen emoji: ${issue.received} kapott`;
+export const empty: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const endsWith: Message = (issue) => `Érvénytelen vég: ${issue.expected} várt, de ${issue.received} kapott`;
+export const entries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const everyItem: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
+export const excludes: Message = (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`;
+export const finite: Message = (issue) => `Érvénytelen véges: ${issue.received} kapott`;
+export const graphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const gtValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const guard: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const hash: Message = (issue) => `Érvénytelen hash: ${issue.received} kapott`;
+export const hexColor: Message = (issue) => `Érvénytelen hex szín: ${issue.received} kapott`;
+export const hexadecimal: Message = (issue) => `Érvénytelen hexadecimális: ${issue.received} kapott`;
+export const imei: Message = (issue) => `Érvénytelen IMEI: ${issue.received} kapott`;
+export const includes: Message = (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`;
+export const integer: Message = (issue) => `Érvénytelen egész szám: ${issue.received} kapott`;
+export const ip: Message = (issue) => `Érvénytelen IP: ${issue.received} kapott`;
+export const ipv4: Message = (issue) => `Érvénytelen IPv4: ${issue.received} kapott`;
+export const ipv6: Message = (issue) => `Érvénytelen IPv6: ${issue.received} kapott`;
+export const isbn: Message = (issue) => `Érvénytelen ISBN: ${issue.received} kapott`;
+export const isoDate: Message = (issue) => `Érvénytelen dátum: ${issue.received} kapott`;
+export const isoDateTime: Message = (issue) => `Érvénytelen dátum idő: ${issue.received} kapott`;
+export const isoDateTimeSecond: Message = (issue) => `Érvénytelen dátum és idő másodpercekkel: ${issue.received} kapott`;
+export const isoTime: Message = (issue) => `Érvénytelen idő: ${issue.received} kapott`;
+export const isoTimeSecond: Message = (issue) => `Érvénytelen idő másodperc: ${issue.received} kapott`;
+export const isoTimestamp: Message = (issue) => `Érvénytelen időbélyeg: ${issue.received} kapott`;
+export const isoWeek: Message = (issue) => `Érvénytelen hét: ${issue.received} kapott`;
+export const isrc: Message = (issue) => `Érvénytelen ISRC: ${issue.received} kapott`;
+export const jwsCompact: Message = (issue) => `Érvénytelen tömör JWS: ${issue.received} kapott`;
+export const ksuid: Message = (issue) => `Érvénytelen KSUID: ${issue.received} kapott`;
+export const length: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const ltValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const mac: Message = (issue) => `Érvénytelen MAC: ${issue.received} kapott`;
+export const mac48: Message = (issue) => `Érvénytelen 48 bites MAC: ${issue.received} kapott`;
+export const mac64: Message = (issue) => `Érvénytelen 64 bites MAC: ${issue.received} kapott`;
+export const maxBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxWords: Message = (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`;
+export const mimeType: Message = (issue) => `Érvénytelen MIME típus: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minWords: Message = (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`;
+export const multipleOf: Message = (issue) => `Érvénytelen többszörös: ${issue.expected} várt, de ${issue.received} kapott`;
+export const nanoid: Message = (issue) => `Érvénytelen Nano ID: ${issue.received} kapott`;
+export const nonEmpty: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const nonTrimmed: Message = (issue) => `Érvénytelen térköz: ${issue.received} kapott`;
+export const notBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notValues: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notWords: Message = (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`;
+export const octal: Message = (issue) => `Érvénytelen nyolcas: ${issue.received} kapott`;
+export const parseBoolean: Message = (issue) => `Érvénytelen logikai érték: ${issue.received} kapott`;
+export const parseJson: Message = (issue) => `Érvénytelen JSON: ${issue.received} kapott`;
+export const partialCheck: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const partialCheckAsync: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const rawCheck: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const rawCheckAsync: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const rawTransform: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const rawTransformAsync: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
+export const regex: Message = (issue) => `Érvénytelen formátum: ${issue.expected} várt, de ${issue.received} kapott`;
+export const rfcEmail: Message = (issue) => `Érvénytelen email: ${issue.received} kapott`;
+export const safeInteger: Message = (issue) => `Érvénytelen biztonságos egész szám: ${issue.received} kapott`;
+export const schema: Message = (issue) => `Érvénytelen típus: ${issue.expected} várt, de ${issue.received} kapott`;
+export const size: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
+export const slug: Message = (issue) => `Érvénytelen slug: ${issue.received} kapott`;
+export const someItem: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
+export const startsWith: Message = (issue) => `Érvénytelen kezdet: ${issue.expected} várt, de ${issue.received} kapott`;
+export const stringifyJson: Message = (issue) => `Érvénytelen JSON: ${issue.received} kapott`;
+export const toBigint: Message = (issue) => `Érvénytelen BigInt: ${issue.received} kapott`;
+export const toDate: Message = (issue) => `Érvénytelen dátum: ${issue.received} kapott`;
+export const toNumber: Message = (issue) => `Érvénytelen szám: ${issue.received} kapott`;
+export const toString: Message = (issue) => `Érvénytelen karakterlánc: ${issue.received} kapott`;
+export const trimmed: Message = (issue) => `Érvénytelen térköz: ${issue.received} kapott`;
+export const ulid: Message = (issue) => `Érvénytelen ULID: ${issue.received} kapott`;
+export const url: Message = (issue) => `Érvénytelen URL: ${issue.received} kapott`;
+export const uuid: Message = (issue) => `Érvénytelen UUID: ${issue.received} kapott`;
+export const value: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const values: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
+export const words: Message = (issue) => `Érvénytelen szavak: ${issue.expected} várt, de ${issue.received} kapott`;

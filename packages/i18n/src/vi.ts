@@ -1,118 +1,117 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'vi',
-  schema:              (issue) => `Loại không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 không hợp lệ: Nhận được ${issue.received}`,
-    bic:               (issue) => `BIC không hợp lệ: Nhận được ${issue.received}`,
-    bytes:             (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    check:             (issue) => `Đầu vào không hợp lệ: Nhận ${issue.received}`,
-    checkAsync:        (issue) => `Đầu vào không hợp lệ: Nhận ${issue.received}`,
-    checkItems:        (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`,
-    checkItemsAsync:   (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`,
-    codePoints:        (issue) => `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    creditCard:        (issue) => `Thẻ tín dụng không hợp lệ: Nhận được ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 không hợp lệ: Nhận được ${issue.received}`,
-    decimal:           (issue) => `Số thập phân không hợp lệ: Nhận được ${issue.received}`,
-    digits:            (issue) => `Các chữ số không hợp lệ: Nhận được ${issue.received}`,
-    domain:            (issue) => `Tên miền không hợp lệ: Nhận được ${issue.received}`,
-    email:             (issue) => `Email không hợp lệ: Nhận được ${issue.received}`,
-    emoji:             (issue) => `Emoji không hợp lệ: Nhận được ${issue.received}`,
-    empty:             (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    endsWith:          (issue) => `Các ký tự thúc không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    entries:           (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    everyItem:         (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`,
-    excludes:          (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    finite:            (issue) => `Số không hợp lệ: Nhận được ${issue.received}`,
-    graphemes:         (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    gtValue:           (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    guard:             (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    hash:              (issue) => `Mã hash không hợp lệ: Nhận được ${issue.received}`,
-    hexadecimal:       (issue) => `Số thập lục phân không hợp lệ: Nhận được ${issue.received}`,
-    hexColor:          (issue) => `Mã màu hex không hợp lệ: Nhận được ${issue.received}`,
-    imei:              (issue) => `IMEI không hợp lệ: Nhận được ${issue.received}`,
-    includes:          (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    integer:           (issue) => `Số nguyên không hợp lệ: Nhận được ${issue.received}`,
-    ip:                (issue) => `IP không hợp lệ: Nhận được ${issue.received}`,
-    ipv4:              (issue) => `IPv4 không hợp lệ: Nhận được ${issue.received}`,
-    ipv6:              (issue) => `IPv6 không hợp lệ: Nhận được ${issue.received}`,
-    isbn:              (issue) => `ISBN không hợp lệ: Nhận được ${issue.received}`,
-    isoDate:           (issue) => `Ngày không hợp lệ: Nhận được ${issue.received}`,
-    isoDateTime:       (issue) => `Ngày giờ không hợp lệ: Nhận được ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Ngày giờ có giây không hợp lệ: Nhận được ${issue.received}`,
-    isoTime:           (issue) => `Giờ không hợp lệ: Nhận được ${issue.received}`,
-    isoTimeSecond:     (issue) => `Giây không hợp lệ: Nhận được ${issue.received}`,
-    isoTimestamp:      (issue) => `Dấu thời gian không hợp lệ: Nhận được ${issue.received}`,
-    isoWeek:           (issue) => `Tuần không hợp lệ: Nhận được ${issue.received}`,
-    isrc:              (issue) => `ISRC không hợp lệ: Nhận được ${issue.received}`,
-    jwsCompact:        (issue) => `JWS dạng rút gọn không hợp lệ: Nhận được ${issue.received}`,
-    ksuid:             (issue) => `KSUID không hợp lệ: Nhận được ${issue.received}`,
-    length:            (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    ltValue:           (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    mac:               (issue) => `MAC không hợp lệ: Nhận được ${issue.received}`,
-    mac48:             (issue) => `MAC 48-bit không hợp lệ: Nhận được ${issue.received}`,
-    mac64:             (issue) => `MAC 64-bit không hợp lệ: Nhận được ${issue.received}`,
-    maxBytes:          (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxCodePoints:     (issue) => `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxEntries:        (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxGraphemes:      (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxLength:         (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxSize:           (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxValue:          (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    maxWords:          (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    mimeType:          (issue) => `Loại MIME không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minBytes:          (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minCodePoints:     (issue) => `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minEntries:        (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minGraphemes:      (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minLength:         (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minSize:           (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minValue:          (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    minWords:          (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    multipleOf:        (issue) => `Lựa chọn không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    nanoid:            (issue) => `Nano ID không hợp lệ: Nhận được ${issue.received}`,
-    nonEmpty:          (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    nonTrimmed:        (issue) => `Khoảng trắng không hợp lệ: Nhận được ${issue.received}`,
-    notBytes:          (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notCodePoints:     (issue) => `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notEntries:        (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notGraphemes:      (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notLength:         (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notSize:           (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notValue:          (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notValues:         (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    notWords:          (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    octal:             (issue) => `Hệ bát phân không hợp lệ: Nhận được ${issue.received}`,
-    parseBoolean:      (issue) => `Giá trị boolean không hợp lệ: Nhận được ${issue.received}`,
-    parseJson:         (issue) => `JSON không hợp lệ: Nhận được ${issue.received}`,
-    partialCheck:      (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    partialCheckAsync: (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    rawCheck:          (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    rawCheckAsync:     (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    rawTransform:      (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    rawTransformAsync: (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
-    regex:             (issue) => `Định dạng không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    rfcEmail:          (issue) => `Email không hợp lệ: Nhận được ${issue.received}`,
-    safeInteger:       (issue) => `Số nguyên an toàn không hợp lệ: Nhận được ${issue.received}`,
-    size:              (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    slug:              (issue) => `Slug không hợp lệ: Nhận được ${issue.received}`,
-    someItem:          (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`,
-    startsWith:        (issue) => `Các ký tự bắt đầu không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    stringifyJson:     (issue) => `JSON không hợp lệ: Nhận được ${issue.received}`,
-    toBigint:          (issue) => `BigInt không hợp lệ: Nhận được ${issue.received}`,
-    toDate:            (issue) => `Ngày không hợp lệ: Nhận được ${issue.received}`,
-    toNumber:          (issue) => `Số không hợp lệ: Nhận được ${issue.received}`,
-    toString:          (issue) => `Chuỗi không hợp lệ: Nhận được ${issue.received}`,
-    trimmed:           (issue) => `Khoảng trắng không hợp lệ: Nhận được ${issue.received}`,
-    ulid:              (issue) => `ULID không hợp lệ: Nhận được ${issue.received}`,
-    url:               (issue) => `URL không hợp lệ: Nhận được ${issue.received}`,
-    uuid:              (issue) => `UUID không hợp lệ: Nhận được ${issue.received}`,
-    value:             (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    values:            (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-    words:             (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
-  },
-};
+export const lang = 'vi';
 
-export default language;
+export const base64: Message = (issue) => `Base64 không hợp lệ: Nhận được ${issue.received}`;
+export const bic: Message = (issue) => `BIC không hợp lệ: Nhận được ${issue.received}`;
+export const bytes: Message = (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const check: Message = (issue) => `Đầu vào không hợp lệ: Nhận ${issue.received}`;
+export const checkAsync: Message = (issue) => `Đầu vào không hợp lệ: Nhận ${issue.received}`;
+export const checkItems: Message = (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const creditCard: Message = (issue) => `Thẻ tín dụng không hợp lệ: Nhận được ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 không hợp lệ: Nhận được ${issue.received}`;
+export const decimal: Message = (issue) => `Số thập phân không hợp lệ: Nhận được ${issue.received}`;
+export const digits: Message = (issue) => `Các chữ số không hợp lệ: Nhận được ${issue.received}`;
+export const domain: Message = (issue) => `Tên miền không hợp lệ: Nhận được ${issue.received}`;
+export const email: Message = (issue) => `Email không hợp lệ: Nhận được ${issue.received}`;
+export const emoji: Message = (issue) => `Emoji không hợp lệ: Nhận được ${issue.received}`;
+export const empty: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const endsWith: Message = (issue) => `Các ký tự thúc không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const entries: Message = (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const everyItem: Message = (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`;
+export const excludes: Message = (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const finite: Message = (issue) => `Số không hợp lệ: Nhận được ${issue.received}`;
+export const graphemes: Message = (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const gtValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const guard: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const hash: Message = (issue) => `Mã hash không hợp lệ: Nhận được ${issue.received}`;
+export const hexColor: Message = (issue) => `Mã màu hex không hợp lệ: Nhận được ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Số thập lục phân không hợp lệ: Nhận được ${issue.received}`;
+export const imei: Message = (issue) => `IMEI không hợp lệ: Nhận được ${issue.received}`;
+export const includes: Message = (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const integer: Message = (issue) => `Số nguyên không hợp lệ: Nhận được ${issue.received}`;
+export const ip: Message = (issue) => `IP không hợp lệ: Nhận được ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 không hợp lệ: Nhận được ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 không hợp lệ: Nhận được ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN không hợp lệ: Nhận được ${issue.received}`;
+export const isoDate: Message = (issue) => `Ngày không hợp lệ: Nhận được ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Ngày giờ không hợp lệ: Nhận được ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Ngày giờ có giây không hợp lệ: Nhận được ${issue.received}`;
+export const isoTime: Message = (issue) => `Giờ không hợp lệ: Nhận được ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Giây không hợp lệ: Nhận được ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Dấu thời gian không hợp lệ: Nhận được ${issue.received}`;
+export const isoWeek: Message = (issue) => `Tuần không hợp lệ: Nhận được ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC không hợp lệ: Nhận được ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS dạng rút gọn không hợp lệ: Nhận được ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID không hợp lệ: Nhận được ${issue.received}`;
+export const length: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const ltValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const mac: Message = (issue) => `MAC không hợp lệ: Nhận được ${issue.received}`;
+export const mac48: Message = (issue) => `MAC 48-bit không hợp lệ: Nhận được ${issue.received}`;
+export const mac64: Message = (issue) => `MAC 64-bit không hợp lệ: Nhận được ${issue.received}`;
+export const maxBytes: Message = (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxEntries: Message = (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxLength: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxSize: Message = (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const maxWords: Message = (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const mimeType: Message = (issue) => `Loại MIME không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minBytes: Message = (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minEntries: Message = (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minLength: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minSize: Message = (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const minWords: Message = (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const multipleOf: Message = (issue) => `Lựa chọn không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const nanoid: Message = (issue) => `Nano ID không hợp lệ: Nhận được ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Khoảng trắng không hợp lệ: Nhận được ${issue.received}`;
+export const notBytes: Message = (issue) => `Bytes không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Số lượng điểm mã không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notEntries: Message = (issue) => `Số mục không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Các chữ cái không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notLength: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notSize: Message = (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notValues: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const notWords: Message = (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const octal: Message = (issue) => `Hệ bát phân không hợp lệ: Nhận được ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Giá trị boolean không hợp lệ: Nhận được ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON không hợp lệ: Nhận được ${issue.received}`;
+export const partialCheck: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const rawCheck: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const rawTransform: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`;
+export const regex: Message = (issue) => `Định dạng không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Email không hợp lệ: Nhận được ${issue.received}`;
+export const safeInteger: Message = (issue) => `Số nguyên an toàn không hợp lệ: Nhận được ${issue.received}`;
+export const schema: Message = (issue) => `Loại không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const size: Message = (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const slug: Message = (issue) => `Slug không hợp lệ: Nhận được ${issue.received}`;
+export const someItem: Message = (issue) => `Mục không hợp lệ: Nhận được ${issue.received}`;
+export const startsWith: Message = (issue) =>
+  `Các ký tự bắt đầu không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON không hợp lệ: Nhận được ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt không hợp lệ: Nhận được ${issue.received}`;
+export const toDate: Message = (issue) => `Ngày không hợp lệ: Nhận được ${issue.received}`;
+export const toNumber: Message = (issue) => `Số không hợp lệ: Nhận được ${issue.received}`;
+export const toString: Message = (issue) => `Chuỗi không hợp lệ: Nhận được ${issue.received}`;
+export const trimmed: Message = (issue) => `Khoảng trắng không hợp lệ: Nhận được ${issue.received}`;
+export const ulid: Message = (issue) => `ULID không hợp lệ: Nhận được ${issue.received}`;
+export const url: Message = (issue) => `URL không hợp lệ: Nhận được ${issue.received}`;
+export const uuid: Message = (issue) => `UUID không hợp lệ: Nhận được ${issue.received}`;
+export const value: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const values: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const words: Message = (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;

@@ -1,118 +1,115 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'tr',
-  schema:              (issue) => `Geçersiz tip: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-  specific: {
-    base64:            (issue) => `Geçersiz Base64: ${issue.received} alındı`,
-    bic:               (issue) => `Geçersiz BIC: ${issue.received} alındı`,
-    bytes:             (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    check:             (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    checkAsync:        (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    checkItems:        (issue) => `Geçersiz öğe: ${issue.received} alındı`,
-    checkItemsAsync:   (issue) => `Geçersiz öğe: ${issue.received} alındı`,
-    codePoints:        (issue) => `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    creditCard:        (issue) => `Geçersiz kredi kartı: ${issue.received} alındı`,
-    cuid2:             (issue) => `Geçersiz Cuid2: ${issue.received} alındı`,
-    decimal:           (issue) => `Geçersiz kesirli sayı: ${issue.received} alındı`,
-    digits:            (issue) => `Geçersiz rakam: ${issue.received} alındı`,
-    domain:            (issue) => `Geçersiz alan adı: ${issue.received} alındı`,
-    email:             (issue) => `Geçersiz e-posta: ${issue.received} alındı`,
-    emoji:             (issue) => `Geçersiz emoji: ${issue.received} alındı`,
-    empty:             (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    endsWith:          (issue) => `Geçersiz bitiş: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    entries:           (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    everyItem:         (issue) => `Geçersiz öğe: ${issue.received} alındı`,
-    excludes:          (issue) => `Geçersiz içerik: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    finite:            (issue) => `Geçersiz sonlu sayı: ${issue.received} alındı`,
-    graphemes:         (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    gtValue:           (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    guard:             (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    hash:              (issue) => `Geçersiz hash: ${issue.received} alındı`,
-    hexadecimal:       (issue) => `Geçersiz onaltı tabanlı sayı: ${issue.received} alındı`,
-    hexColor:          (issue) => `Geçersiz hex renk kodu: ${issue.received} alındı`,
-    imei:              (issue) => `Geçersiz IMEI: ${issue.received} alındı`,
-    includes:          (issue) => `Geçersiz içerik: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    integer:           (issue) => `Geçersiz tamsayı: ${issue.received} alındı`,
-    ip:                (issue) => `Geçersiz IP: ${issue.received} alındı`,
-    ipv4:              (issue) => `Geçersiz IPv4: ${issue.received} alındı`,
-    ipv6:              (issue) => `Geçersiz IPv6: ${issue.received} alındı`,
-    isbn:              (issue) => `Geçersiz ISBN: ${issue.received} alındı`,
-    isoDate:           (issue) => `Geçersiz tarih: ${issue.received} alındı`,
-    isoDateTime:       (issue) => `Geçersiz tarih-saat: ${issue.received} alındı`,
-    isoDateTimeSecond: (issue) => `Geçersiz saniyeli tarih-saat: ${issue.received} alındı`,
-    isoTime:           (issue) => `Geçersiz saat: ${issue.received} alındı`,
-    isoTimeSecond:     (issue) => `Geçersiz saat saniye: ${issue.received} alındı`,
-    isoTimestamp:      (issue) => `Geçersiz zaman bilgisi: ${issue.received} alındı`,
-    isoWeek:           (issue) => `Geçersiz hafta: ${issue.received} alındı`,
-    isrc:              (issue) => `Geçersiz ISRC: ${issue.received} alındı`,
-    jwsCompact:        (issue) => `Geçersiz kompakt JWS: ${issue.received} alındı`,
-    ksuid:             (issue) => `Geçersiz KSUID: ${issue.received} alındı`,
-    length:            (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    ltValue:           (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    mac:               (issue) => `Geçersiz MAC: ${issue.received} alındı`,
-    mac48:             (issue) => `Geçersiz 48-bit MAC: ${issue.received} alındı`,
-    mac64:             (issue) => `Geçersiz 64-bit MAC: ${issue.received} alındı`,
-    maxBytes:          (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxCodePoints:     (issue) => `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxEntries:        (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxGraphemes:      (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxLength:         (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxSize:           (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxValue:          (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    maxWords:          (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    mimeType:          (issue) => `Geçersiz MIME tipi: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minBytes:          (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minCodePoints:     (issue) => `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minEntries:        (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minGraphemes:      (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minLength:         (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minSize:           (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minValue:          (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    minWords:          (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    multipleOf:        (issue) => `Geçersiz katsayı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    nanoid:            (issue) => `Geçersiz Nano ID: ${issue.received} alındı`,
-    nonEmpty:          (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    nonTrimmed:        (issue) => `Geçersiz boşluk: ${issue.received} alındı`,
-    notBytes:          (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notCodePoints:     (issue) => `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notEntries:        (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notGraphemes:      (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notLength:         (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notSize:           (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notValue:          (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notValues:         (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    notWords:          (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    octal:             (issue) => `Geçersiz sekiz tabanlı sayı: ${issue.received} alındı`,
-    parseBoolean:      (issue) => `Geçersiz boole değeri: ${issue.received} alındı`,
-    parseJson:         (issue) => `Geçersiz JSON: ${issue.received} alındı`,
-    partialCheck:      (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    partialCheckAsync: (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    rawCheck:          (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    rawCheckAsync:     (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    rawTransform:      (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    rawTransformAsync: (issue) => `Geçersiz girdi: ${issue.received} alındı`,
-    regex:             (issue) => `Geçersiz format: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    rfcEmail:          (issue) => `Geçersiz e-posta: ${issue.received} alındı`,
-    safeInteger:       (issue) => `Geçersiz güvenli tamsayı: ${issue.received} alındı`,
-    size:              (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    slug:              (issue) => `Geçersiz slug: ${issue.received} alındı`,
-    someItem:          (issue) => `Geçersiz öğe: ${issue.received} alındı`,
-    startsWith:        (issue) => `Geçersiz başlangıç: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    stringifyJson:     (issue) => `Geçersiz JSON: ${issue.received} alındı`,
-    toBigint:          (issue) => `Geçersiz BigInt: ${issue.received} alındı`,
-    toDate:            (issue) => `Geçersiz tarih: ${issue.received} alındı`,
-    toNumber:          (issue) => `Geçersiz sayı: ${issue.received} alındı`,
-    toString:          (issue) => `Geçersiz dize: ${issue.received} alındı`,
-    trimmed:           (issue) => `Geçersiz boşluk: ${issue.received} alındı`,
-    ulid:              (issue) => `Geçersiz ULID: ${issue.received} alındı`,
-    url:               (issue) => `Geçersiz URL: ${issue.received} alındı`,
-    uuid:              (issue) => `Geçersiz UUID: ${issue.received} alındı`,
-    value:             (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    values:            (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-    words:             (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
-  },
-};
+export const lang = 'tr';
 
-export default language;
+export const base64: Message = (issue) => `Geçersiz Base64: ${issue.received} alındı`;
+export const bic: Message = (issue) => `Geçersiz BIC: ${issue.received} alındı`;
+export const bytes: Message = (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const check: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const checkAsync: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const checkItems: Message = (issue) => `Geçersiz öğe: ${issue.received} alındı`;
+export const checkItemsAsync: Message = (issue) => `Geçersiz öğe: ${issue.received} alındı`;
+export const codePoints: Message = (issue) => `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const creditCard: Message = (issue) => `Geçersiz kredi kartı: ${issue.received} alındı`;
+export const cuid2: Message = (issue) => `Geçersiz Cuid2: ${issue.received} alındı`;
+export const decimal: Message = (issue) => `Geçersiz kesirli sayı: ${issue.received} alındı`;
+export const digits: Message = (issue) => `Geçersiz rakam: ${issue.received} alındı`;
+export const domain: Message = (issue) => `Geçersiz alan adı: ${issue.received} alındı`;
+export const email: Message = (issue) => `Geçersiz e-posta: ${issue.received} alındı`;
+export const emoji: Message = (issue) => `Geçersiz emoji: ${issue.received} alındı`;
+export const empty: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const endsWith: Message = (issue) => `Geçersiz bitiş: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const entries: Message = (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const everyItem: Message = (issue) => `Geçersiz öğe: ${issue.received} alındı`;
+export const excludes: Message = (issue) => `Geçersiz içerik: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const finite: Message = (issue) => `Geçersiz sonlu sayı: ${issue.received} alındı`;
+export const graphemes: Message = (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const gtValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const guard: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const hash: Message = (issue) => `Geçersiz hash: ${issue.received} alındı`;
+export const hexColor: Message = (issue) => `Geçersiz hex renk kodu: ${issue.received} alındı`;
+export const hexadecimal: Message = (issue) => `Geçersiz onaltı tabanlı sayı: ${issue.received} alındı`;
+export const imei: Message = (issue) => `Geçersiz IMEI: ${issue.received} alındı`;
+export const includes: Message = (issue) => `Geçersiz içerik: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const integer: Message = (issue) => `Geçersiz tamsayı: ${issue.received} alındı`;
+export const ip: Message = (issue) => `Geçersiz IP: ${issue.received} alındı`;
+export const ipv4: Message = (issue) => `Geçersiz IPv4: ${issue.received} alındı`;
+export const ipv6: Message = (issue) => `Geçersiz IPv6: ${issue.received} alındı`;
+export const isbn: Message = (issue) => `Geçersiz ISBN: ${issue.received} alındı`;
+export const isoDate: Message = (issue) => `Geçersiz tarih: ${issue.received} alındı`;
+export const isoDateTime: Message = (issue) => `Geçersiz tarih-saat: ${issue.received} alındı`;
+export const isoDateTimeSecond: Message = (issue) => `Geçersiz saniyeli tarih-saat: ${issue.received} alındı`;
+export const isoTime: Message = (issue) => `Geçersiz saat: ${issue.received} alındı`;
+export const isoTimeSecond: Message = (issue) => `Geçersiz saat saniye: ${issue.received} alındı`;
+export const isoTimestamp: Message = (issue) => `Geçersiz zaman bilgisi: ${issue.received} alındı`;
+export const isoWeek: Message = (issue) => `Geçersiz hafta: ${issue.received} alındı`;
+export const isrc: Message = (issue) => `Geçersiz ISRC: ${issue.received} alındı`;
+export const jwsCompact: Message = (issue) => `Geçersiz kompakt JWS: ${issue.received} alındı`;
+export const ksuid: Message = (issue) => `Geçersiz KSUID: ${issue.received} alındı`;
+export const length: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const ltValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const mac: Message = (issue) => `Geçersiz MAC: ${issue.received} alındı`;
+export const mac48: Message = (issue) => `Geçersiz 48-bit MAC: ${issue.received} alındı`;
+export const mac64: Message = (issue) => `Geçersiz 64-bit MAC: ${issue.received} alındı`;
+export const maxBytes: Message = (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxCodePoints: Message = (issue) =>
+  `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxEntries: Message = (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxGraphemes: Message = (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxLength: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxSize: Message = (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const maxWords: Message = (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const mimeType: Message = (issue) => `Geçersiz MIME tipi: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minBytes: Message = (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minCodePoints: Message = (issue) =>
+  `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minEntries: Message = (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minGraphemes: Message = (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minLength: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minSize: Message = (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const minWords: Message = (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const multipleOf: Message = (issue) => `Geçersiz katsayı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const nanoid: Message = (issue) => `Geçersiz Nano ID: ${issue.received} alındı`;
+export const nonEmpty: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const nonTrimmed: Message = (issue) => `Geçersiz boşluk: ${issue.received} alındı`;
+export const notBytes: Message = (issue) => `Geçersiz bayt: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notCodePoints: Message = (issue) =>
+  `Geçersiz kod noktası sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notEntries: Message = (issue) => `Geçersiz giriş sayısı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notGraphemes: Message = (issue) => `Geçersiz grafem: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notLength: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notSize: Message = (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notValues: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const notWords: Message = (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const octal: Message = (issue) => `Geçersiz sekiz tabanlı sayı: ${issue.received} alındı`;
+export const parseBoolean: Message = (issue) => `Geçersiz boole değeri: ${issue.received} alındı`;
+export const parseJson: Message = (issue) => `Geçersiz JSON: ${issue.received} alındı`;
+export const partialCheck: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const partialCheckAsync: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const rawCheck: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const rawCheckAsync: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const rawTransform: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const rawTransformAsync: Message = (issue) => `Geçersiz girdi: ${issue.received} alındı`;
+export const regex: Message = (issue) => `Geçersiz format: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const rfcEmail: Message = (issue) => `Geçersiz e-posta: ${issue.received} alındı`;
+export const safeInteger: Message = (issue) => `Geçersiz güvenli tamsayı: ${issue.received} alındı`;
+export const schema: Message = (issue) => `Geçersiz tip: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const size: Message = (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const slug: Message = (issue) => `Geçersiz slug: ${issue.received} alındı`;
+export const someItem: Message = (issue) => `Geçersiz öğe: ${issue.received} alındı`;
+export const startsWith: Message = (issue) => `Geçersiz başlangıç: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const stringifyJson: Message = (issue) => `Geçersiz JSON: ${issue.received} alındı`;
+export const toBigint: Message = (issue) => `Geçersiz BigInt: ${issue.received} alındı`;
+export const toDate: Message = (issue) => `Geçersiz tarih: ${issue.received} alındı`;
+export const toNumber: Message = (issue) => `Geçersiz sayı: ${issue.received} alındı`;
+export const toString: Message = (issue) => `Geçersiz dize: ${issue.received} alındı`;
+export const trimmed: Message = (issue) => `Geçersiz boşluk: ${issue.received} alındı`;
+export const ulid: Message = (issue) => `Geçersiz ULID: ${issue.received} alındı`;
+export const url: Message = (issue) => `Geçersiz URL: ${issue.received} alındı`;
+export const uuid: Message = (issue) => `Geçersiz UUID: ${issue.received} alındı`;
+export const value: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const values: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const words: Message = (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;

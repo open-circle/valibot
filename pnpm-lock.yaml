@@ -129,12 +129,6 @@ importers:
 
   packages/i18n:
     devDependencies:
-      '@types/node':
-        specifier: ^24.10.1
-        version: 24.10.1
-      tsm:
-        specifier: ^2.3.0
-        version: 2.3.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

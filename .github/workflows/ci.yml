@@ -21,6 +21,21 @@ jobs:
       - name: Setup environment
         uses: $/.github/actions/environment
 
+  i18n_test:
+    name: Test i18n locales
+    needs: install
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup environment
+        uses: $/.github/actions/environment
+      - name: Run i18n tests
+        run: pnpm test
+        working-directory: packages/i18n
+
   library_preview:
     name: Publish library via pkg.pr.new
     needs: install

@@ -1,118 +1,115 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'fr',
-  schema:              (issue) => `Typage invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 invalide: reçu ${issue.received}`,
-    bic:               (issue) => `BIC invalide: reçu ${issue.received}`,
-    bytes:             (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    check:             (issue) => `Valeur invalide: reçu ${issue.received}`,
-    checkAsync:        (issue) => `Valeur invalide: reçu ${issue.received}`,
-    checkItems:        (issue) => `Élément invalide: reçu ${issue.received}`,
-    checkItemsAsync:   (issue) => `Élément invalide: reçu ${issue.received}`,
-    codePoints:        (issue) => `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    creditCard:        (issue) => `Carte de crédit invalide: reçu ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 invalide: reçu ${issue.received}`,
-    decimal:           (issue) => `Décimale invalide: reçu ${issue.received}`,
-    digits:            (issue) => `Chiffres invalide: reçu ${issue.received}`,
-    domain:            (issue) => `Domaine invalide: reçu ${issue.received}`,
-    email:             (issue) => `Email invalide: reçu ${issue.received}`,
-    emoji:             (issue) => `Émoji invalide: reçu ${issue.received}`,
-    empty:             (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    endsWith:          (issue) => `Fin invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    entries:           (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    everyItem:         (issue) => `Élément invalide: reçu ${issue.received}`,
-    excludes:          (issue) => `Contenu invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    finite:            (issue) => `Entier invalide: reçu ${issue.received}`,
-    graphemes:         (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    gtValue:           (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    guard:             (issue) => `Entrée invalide: reçu ${issue.received}`,
-    hash:              (issue) => `Hash invalide: reçu ${issue.received}`,
-    hexadecimal:       (issue) => `Hexadécimal invalide: reçu ${issue.received}`,
-    hexColor:          (issue) => `Couleur hexa invalide: reçu ${issue.received}`,
-    imei:              (issue) => `IMEI invalide: reçu ${issue.received}`,
-    includes:          (issue) => `Contenu invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    integer:           (issue) => `Entier invalide: reçu ${issue.received}`,
-    ip:                (issue) => `IP invalide: reçu ${issue.received}`,
-    ipv4:              (issue) => `IPv4 invalide: reçu ${issue.received}`,
-    ipv6:              (issue) => `IPv6 invalide: reçu ${issue.received}`,
-    isbn:              (issue) => `ISBN invalide: reçu ${issue.received}`,
-    isoDate:           (issue) => `Date invalide: reçu ${issue.received}`,
-    isoDateTime:       (issue) => `Date et heure invalide: reçu ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Date et heure avec secondes invalides: reçu ${issue.received}`,
-    isoTime:           (issue) => `Temps invalide: reçu ${issue.received}`,
-    isoTimeSecond:     (issue) => `Temps invalide (secondes): reçu ${issue.received}`,
-    isoTimestamp:      (issue) => `Timestamp invalide: reçu ${issue.received}`,
-    isoWeek:           (issue) => `Semaine invalide: reçu ${issue.received}`,
-    isrc:              (issue) => `ISRC invalide: reçu ${issue.received}`,
-    jwsCompact:        (issue) => `JWS compact invalide: reçu ${issue.received}`,
-    ksuid:             (issue) => `KSUID invalide: reçu ${issue.received}`,
-    length:            (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    ltValue:           (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    mac:               (issue) => `MAC invalide: reçu ${issue.received}`,
-    mac48:             (issue) => `MAC 48-bit invalide: reçu ${issue.received}`,
-    mac64:             (issue) => `MAC 64-bit invalide: reçu ${issue.received}`,
-    maxBytes:          (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxCodePoints:     (issue) => `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxEntries:        (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxGraphemes:      (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxLength:         (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxSize:           (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxValue:          (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    maxWords:          (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    mimeType:          (issue) => `Type MIME invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minBytes:          (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minCodePoints:     (issue) => `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minEntries:        (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minGraphemes:      (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minLength:         (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minSize:           (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minValue:          (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    minWords:          (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    multipleOf:        (issue) => `Multiple invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    nanoid:            (issue) => `Nano ID invalide: reçu ${issue.received}`,
-    nonEmpty:          (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    nonTrimmed:        (issue) => `Espace blanc invalide: reçu ${issue.received}`,
-    notBytes:          (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notCodePoints:     (issue) => `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notEntries:        (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notGraphemes:      (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notLength:         (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notSize:           (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notValue:          (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notValues:         (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    notWords:          (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    octal:             (issue) => `Octet invalide: reçu ${issue.received}`,
-    parseBoolean:      (issue) => `Booléen invalide: reçu ${issue.received}`,
-    parseJson:         (issue) => `JSON invalide: reçu ${issue.received}`,
-    partialCheck:      (issue) => `Valeur invalide: reçu ${issue.received}`,
-    partialCheckAsync: (issue) => `Valeur invalide: reçu ${issue.received}`,
-    rawCheck:          (issue) => `Entrée invalide: reçu ${issue.received}`,
-    rawCheckAsync:     (issue) => `Entrée invalide: reçu ${issue.received}`,
-    rawTransform:      (issue) => `Entrée invalide: reçu ${issue.received}`,
-    rawTransformAsync: (issue) => `Entrée invalide: reçu ${issue.received}`,
-    regex:             (issue) => `Format invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    rfcEmail:          (issue) => `Email invalide: reçu ${issue.received}`,
-    safeInteger:       (issue) => `Entier sûr invalide: reçu ${issue.received}`,
-    size:              (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    slug:              (issue) => `Slug invalide: reçu ${issue.received}`,
-    someItem:          (issue) => `Élément invalide: reçu ${issue.received}`,
-    startsWith:        (issue) => `Début invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    stringifyJson:     (issue) => `JSON invalide: reçu ${issue.received}`,
-    toBigint:          (issue) => `BigInt invalide: reçu ${issue.received}`,
-    toDate:            (issue) => `Date invalide: reçu ${issue.received}`,
-    toNumber:          (issue) => `Nombre invalide: reçu ${issue.received}`,
-    toString:          (issue) => `Chaîne invalide: reçu ${issue.received}`,
-    trimmed:           (issue) => `Espace blanc invalide: reçu ${issue.received}`,
-    ulid:              (issue) => `ULID invalide: reçu ${issue.received}`,
-    url:               (issue) => `URL invalide: reçu ${issue.received}`,
-    uuid:              (issue) => `UUID invalide: reçu ${issue.received}`,
-    value:             (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    values:            (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    words:             (issue) => `Mots invalide: reçu ${issue.received}`,
-  },
-};
+export const lang = 'fr';
 
-export default language;
+export const base64: Message = (issue) => `Base64 invalide: reçu ${issue.received}`;
+export const bic: Message = (issue) => `BIC invalide: reçu ${issue.received}`;
+export const bytes: Message = (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const check: Message = (issue) => `Valeur invalide: reçu ${issue.received}`;
+export const checkAsync: Message = (issue) => `Valeur invalide: reçu ${issue.received}`;
+export const checkItems: Message = (issue) => `Élément invalide: reçu ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Élément invalide: reçu ${issue.received}`;
+export const codePoints: Message = (issue) => `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const creditCard: Message = (issue) => `Carte de crédit invalide: reçu ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 invalide: reçu ${issue.received}`;
+export const decimal: Message = (issue) => `Décimale invalide: reçu ${issue.received}`;
+export const digits: Message = (issue) => `Chiffres invalide: reçu ${issue.received}`;
+export const domain: Message = (issue) => `Domaine invalide: reçu ${issue.received}`;
+export const email: Message = (issue) => `Email invalide: reçu ${issue.received}`;
+export const emoji: Message = (issue) => `Émoji invalide: reçu ${issue.received}`;
+export const empty: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const endsWith: Message = (issue) => `Fin invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const entries: Message = (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const everyItem: Message = (issue) => `Élément invalide: reçu ${issue.received}`;
+export const excludes: Message = (issue) => `Contenu invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const finite: Message = (issue) => `Entier invalide: reçu ${issue.received}`;
+export const graphemes: Message = (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const gtValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const guard: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;
+export const hash: Message = (issue) => `Hash invalide: reçu ${issue.received}`;
+export const hexColor: Message = (issue) => `Couleur hexa invalide: reçu ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Hexadécimal invalide: reçu ${issue.received}`;
+export const imei: Message = (issue) => `IMEI invalide: reçu ${issue.received}`;
+export const includes: Message = (issue) => `Contenu invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const integer: Message = (issue) => `Entier invalide: reçu ${issue.received}`;
+export const ip: Message = (issue) => `IP invalide: reçu ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 invalide: reçu ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 invalide: reçu ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN invalide: reçu ${issue.received}`;
+export const isoDate: Message = (issue) => `Date invalide: reçu ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Date et heure invalide: reçu ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Date et heure avec secondes invalides: reçu ${issue.received}`;
+export const isoTime: Message = (issue) => `Temps invalide: reçu ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Temps invalide (secondes): reçu ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Timestamp invalide: reçu ${issue.received}`;
+export const isoWeek: Message = (issue) => `Semaine invalide: reçu ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC invalide: reçu ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS compact invalide: reçu ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID invalide: reçu ${issue.received}`;
+export const length: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const ltValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const mac: Message = (issue) => `MAC invalide: reçu ${issue.received}`;
+export const mac48: Message = (issue) => `MAC 48-bit invalide: reçu ${issue.received}`;
+export const mac64: Message = (issue) => `MAC 64-bit invalide: reçu ${issue.received}`;
+export const maxBytes: Message = (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxEntries: Message = (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxLength: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxSize: Message = (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const maxWords: Message = (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const mimeType: Message = (issue) => `Type MIME invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minBytes: Message = (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minEntries: Message = (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minLength: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minSize: Message = (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const minWords: Message = (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const multipleOf: Message = (issue) => `Multiple invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const nanoid: Message = (issue) => `Nano ID invalide: reçu ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Espace blanc invalide: reçu ${issue.received}`;
+export const notBytes: Message = (issue) => `Octet invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Nombre de points de code invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notEntries: Message = (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notLength: Message = (issue) => `Longueur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notSize: Message = (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notValues: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const notWords: Message = (issue) => `Mots invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const octal: Message = (issue) => `Octet invalide: reçu ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Booléen invalide: reçu ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON invalide: reçu ${issue.received}`;
+export const partialCheck: Message = (issue) => `Valeur invalide: reçu ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Valeur invalide: reçu ${issue.received}`;
+export const rawCheck: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;
+export const rawTransform: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;
+export const regex: Message = (issue) => `Format invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Email invalide: reçu ${issue.received}`;
+export const safeInteger: Message = (issue) => `Entier sûr invalide: reçu ${issue.received}`;
+export const schema: Message = (issue) => `Typage invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const size: Message = (issue) => `Taille invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const slug: Message = (issue) => `Slug invalide: reçu ${issue.received}`;
+export const someItem: Message = (issue) => `Élément invalide: reçu ${issue.received}`;
+export const startsWith: Message = (issue) => `Début invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON invalide: reçu ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt invalide: reçu ${issue.received}`;
+export const toDate: Message = (issue) => `Date invalide: reçu ${issue.received}`;
+export const toNumber: Message = (issue) => `Nombre invalide: reçu ${issue.received}`;
+export const toString: Message = (issue) => `Chaîne invalide: reçu ${issue.received}`;
+export const trimmed: Message = (issue) => `Espace blanc invalide: reçu ${issue.received}`;
+export const ulid: Message = (issue) => `ULID invalide: reçu ${issue.received}`;
+export const url: Message = (issue) => `URL invalide: reçu ${issue.received}`;
+export const uuid: Message = (issue) => `UUID invalide: reçu ${issue.received}`;
+export const value: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const values: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
+export const words: Message = (issue) => `Mots invalide: reçu ${issue.received}`;

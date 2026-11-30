@@ -1,118 +1,116 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'ja',
-  schema:              (issue) => `無効な型: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-  specific: {
-    base64:            (issue) => `無効なBase64: ${issue.received} を受け取りました`,
-    bic:               (issue) => `無効なBIC: ${issue.received} を受け取りました`,
-    bytes:             (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    check:             (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    checkAsync:        (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    checkItems:        (issue) => `無効な項目: ${issue.received} を受け取りました`,
-    checkItemsAsync:   (issue) => `無効な項目: ${issue.received} を受け取りました`,
-    codePoints:        (issue) => `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    creditCard:        (issue) => `無効なクレジットカード: ${issue.received} を受け取りました`,
-    cuid2:             (issue) => `無効なCuid2: ${issue.received} を受け取りました`,
-    decimal:           (issue) => `無効な10進数: ${issue.received} を受け取りました`,
-    digits:            (issue) => `無効な数字: ${issue.received} を受け取りました`,
-    domain:            (issue) => `無効なドメイン: ${issue.received} を受け取りました`,
-    email:             (issue) => `無効なメールアドレス: ${issue.received} を受け取りました`,
-    emoji:             (issue) => `無効な絵文字: ${issue.received} を受け取りました`,
-    empty:             (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    endsWith:          (issue) => `無効な末尾: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    entries:           (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    everyItem:         (issue) => `無効な項目: ${issue.received} を受け取りました`,
-    excludes:          (issue) => `無効な内容: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    finite:            (issue) => `無効な有限数: ${issue.received} を受け取りました`,
-    graphemes:         (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    gtValue:           (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    guard:             (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    hash:              (issue) => `無効なハッシュ値: ${issue.received} を受け取りました`,
-    hexadecimal:       (issue) => `無効な16進数: ${issue.received} を受け取りました`,
-    hexColor:          (issue) => `無効な16進数カラーコード: ${issue.received} を受け取りました`,
-    imei:              (issue) => `無効なIMEI: ${issue.received} を受け取りました`,
-    includes:          (issue) => `無効な内容: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    integer:           (issue) => `無効な整数: ${issue.received} を受け取りました`,
-    ip:                (issue) => `無効なIP: ${issue.received} を受け取りました`,
-    ipv4:              (issue) => `無効なIPv4: ${issue.received} を受け取りました`,
-    ipv6:              (issue) => `無効なIPv6: ${issue.received} を受け取りました`,
-    isbn:              (issue) => `無効なISBN: ${issue.received} を受け取りました`,
-    isoDate:           (issue) => `無効な日付: ${issue.received} を受け取りました`,
-    isoDateTime:       (issue) => `無効な日時: ${issue.received} を受け取りました`,
-    isoDateTimeSecond: (issue) => `無効な秒付き日時: ${issue.received} を受け取りました`,
-    isoTime:           (issue) => `無効な時刻: ${issue.received} を受け取りました`,
-    isoTimeSecond:     (issue) => `無効な時刻: ${issue.received} を受け取りました`,
-    isoTimestamp:      (issue) => `無効なタイムスタンプ: ${issue.received} を受け取りました`,
-    isoWeek:           (issue) => `無効な週番号: ${issue.received} を受け取りました`,
-    isrc:              (issue) => `無効なISRC: ${issue.received} を受け取りました`,
-    jwsCompact:        (issue) => `無効なコンパクトJWS: ${issue.received} を受け取りました`,
-    ksuid:             (issue) => `無効なKSUID: ${issue.received} を受け取りました`,
-    length:            (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    ltValue:           (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    mac:               (issue) => `無効なMACアドレス: ${issue.received} を受け取りました`,
-    mac48:             (issue) => `無効な48-bit MACアドレス: ${issue.received} を受け取りました`,
-    mac64:             (issue) => `無効な64-bit MACアドレス: ${issue.received} を受け取りました`,
-    maxBytes:          (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxCodePoints:     (issue) => `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxEntries:        (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxGraphemes:      (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxLength:         (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxSize:           (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxValue:          (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    maxWords:          (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    mimeType:          (issue) => `無効なMIME type: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minBytes:          (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minCodePoints:     (issue) => `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minEntries:        (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minGraphemes:      (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minLength:         (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minSize:           (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minValue:          (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    minWords:          (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    multipleOf:        (issue) => `無効な倍数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    nanoid:            (issue) => `無効なNano ID: ${issue.received} を受け取りました`,
-    nonEmpty:          (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    nonTrimmed:        (issue) => `無効な空白: ${issue.received} を受け取りました`,
-    notBytes:          (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notCodePoints:     (issue) => `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notEntries:        (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notGraphemes:      (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notLength:         (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notSize:           (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notValue:          (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notValues:         (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    notWords:          (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    octal:             (issue) => `無効な8進数: ${issue.received} を受け取りました`,
-    parseBoolean:      (issue) => `無効な真偽値: ${issue.received} を受け取りました`,
-    parseJson:         (issue) => `無効なJSON: ${issue.received} を受け取りました`,
-    partialCheck:      (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    partialCheckAsync: (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    rawCheck:          (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    rawCheckAsync:     (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    rawTransform:      (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    rawTransformAsync: (issue) => `無効な入力: ${issue.received} を受け取りました`,
-    regex:             (issue) => `無効なフォーマット: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    rfcEmail:          (issue) => `無効なメールアドレス: ${issue.received} を受け取りました`,
-    safeInteger:       (issue) => `無効な安全な整数: ${issue.received} を受け取りました`,
-    size:              (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    slug:              (issue) => `無効なスラッグ: ${issue.received} を受け取りました`,
-    someItem:          (issue) => `無効な項目: ${issue.received} を受け取りました`,
-    startsWith:        (issue) => `無効な先頭: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    stringifyJson:     (issue) => `無効なJSON: ${issue.received} を受け取りました`,
-    toBigint:          (issue) => `無効なBigInt: ${issue.received} を受け取りました`,
-    toDate:            (issue) => `無効な日付: ${issue.received} を受け取りました`,
-    toNumber:          (issue) => `無効な数値: ${issue.received} を受け取りました`,
-    toString:          (issue) => `無効な文字列: ${issue.received} を受け取りました`,
-    trimmed:           (issue) => `無効な空白: ${issue.received} を受け取りました`,
-    ulid:              (issue) => `無効なULID: ${issue.received} を受け取りました`,
-    url:               (issue) => `無効なURL: ${issue.received} を受け取りました`,
-    uuid:              (issue) => `無効なUUID: ${issue.received} を受け取りました`,
-    value:             (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    values:            (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-    words:             (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
-  },
-};
+export const lang = 'ja';
 
-export default language;
+export const base64: Message = (issue) => `無効なBase64: ${issue.received} を受け取りました`;
+export const bic: Message = (issue) => `無効なBIC: ${issue.received} を受け取りました`;
+export const bytes: Message = (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const check: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const checkAsync: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const checkItems: Message = (issue) => `無効な項目: ${issue.received} を受け取りました`;
+export const checkItemsAsync: Message = (issue) => `無効な項目: ${issue.received} を受け取りました`;
+export const codePoints: Message = (issue) =>
+  `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const creditCard: Message = (issue) => `無効なクレジットカード: ${issue.received} を受け取りました`;
+export const cuid2: Message = (issue) => `無効なCuid2: ${issue.received} を受け取りました`;
+export const decimal: Message = (issue) => `無効な10進数: ${issue.received} を受け取りました`;
+export const digits: Message = (issue) => `無効な数字: ${issue.received} を受け取りました`;
+export const domain: Message = (issue) => `無効なドメイン: ${issue.received} を受け取りました`;
+export const email: Message = (issue) => `無効なメールアドレス: ${issue.received} を受け取りました`;
+export const emoji: Message = (issue) => `無効な絵文字: ${issue.received} を受け取りました`;
+export const empty: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const endsWith: Message = (issue) => `無効な末尾: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const entries: Message = (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const everyItem: Message = (issue) => `無効な項目: ${issue.received} を受け取りました`;
+export const excludes: Message = (issue) => `無効な内容: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const finite: Message = (issue) => `無効な有限数: ${issue.received} を受け取りました`;
+export const graphemes: Message = (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const gtValue: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const guard: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const hash: Message = (issue) => `無効なハッシュ値: ${issue.received} を受け取りました`;
+export const hexColor: Message = (issue) => `無効な16進数カラーコード: ${issue.received} を受け取りました`;
+export const hexadecimal: Message = (issue) => `無効な16進数: ${issue.received} を受け取りました`;
+export const imei: Message = (issue) => `無効なIMEI: ${issue.received} を受け取りました`;
+export const includes: Message = (issue) => `無効な内容: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const integer: Message = (issue) => `無効な整数: ${issue.received} を受け取りました`;
+export const ip: Message = (issue) => `無効なIP: ${issue.received} を受け取りました`;
+export const ipv4: Message = (issue) => `無効なIPv4: ${issue.received} を受け取りました`;
+export const ipv6: Message = (issue) => `無効なIPv6: ${issue.received} を受け取りました`;
+export const isbn: Message = (issue) => `無効なISBN: ${issue.received} を受け取りました`;
+export const isoDate: Message = (issue) => `無効な日付: ${issue.received} を受け取りました`;
+export const isoDateTime: Message = (issue) => `無効な日時: ${issue.received} を受け取りました`;
+export const isoDateTimeSecond: Message = (issue) => `無効な秒付き日時: ${issue.received} を受け取りました`;
+export const isoTime: Message = (issue) => `無効な時刻: ${issue.received} を受け取りました`;
+export const isoTimeSecond: Message = (issue) => `無効な時刻: ${issue.received} を受け取りました`;
+export const isoTimestamp: Message = (issue) => `無効なタイムスタンプ: ${issue.received} を受け取りました`;
+export const isoWeek: Message = (issue) => `無効な週番号: ${issue.received} を受け取りました`;
+export const isrc: Message = (issue) => `無効なISRC: ${issue.received} を受け取りました`;
+export const jwsCompact: Message = (issue) => `無効なコンパクトJWS: ${issue.received} を受け取りました`;
+export const ksuid: Message = (issue) => `無効なKSUID: ${issue.received} を受け取りました`;
+export const length: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const ltValue: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const mac: Message = (issue) => `無効なMACアドレス: ${issue.received} を受け取りました`;
+export const mac48: Message = (issue) => `無効な48-bit MACアドレス: ${issue.received} を受け取りました`;
+export const mac64: Message = (issue) => `無効な64-bit MACアドレス: ${issue.received} を受け取りました`;
+export const maxBytes: Message = (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxCodePoints: Message = (issue) =>
+  `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxEntries: Message = (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxGraphemes: Message = (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxLength: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxSize: Message = (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxValue: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const maxWords: Message = (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const mimeType: Message = (issue) => `無効なMIME type: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minBytes: Message = (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minCodePoints: Message = (issue) =>
+  `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minEntries: Message = (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minGraphemes: Message = (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minLength: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minSize: Message = (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minValue: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const minWords: Message = (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const multipleOf: Message = (issue) => `無効な倍数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const nanoid: Message = (issue) => `無効なNano ID: ${issue.received} を受け取りました`;
+export const nonEmpty: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const nonTrimmed: Message = (issue) => `無効な空白: ${issue.received} を受け取りました`;
+export const notBytes: Message = (issue) => `無効なバイト数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notCodePoints: Message = (issue) =>
+  `無効なコードポイント数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notEntries: Message = (issue) => `無効な項目数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notGraphemes: Message = (issue) => `無効な書記素数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notLength: Message = (issue) => `無効な長さ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notSize: Message = (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notValue: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notValues: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const notWords: Message = (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const octal: Message = (issue) => `無効な8進数: ${issue.received} を受け取りました`;
+export const parseBoolean: Message = (issue) => `無効な真偽値: ${issue.received} を受け取りました`;
+export const parseJson: Message = (issue) => `無効なJSON: ${issue.received} を受け取りました`;
+export const partialCheck: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const partialCheckAsync: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const rawCheck: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const rawCheckAsync: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const rawTransform: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const rawTransformAsync: Message = (issue) => `無効な入力: ${issue.received} を受け取りました`;
+export const regex: Message = (issue) => `無効なフォーマット: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const rfcEmail: Message = (issue) => `無効なメールアドレス: ${issue.received} を受け取りました`;
+export const safeInteger: Message = (issue) => `無効な安全な整数: ${issue.received} を受け取りました`;
+export const schema: Message = (issue) => `無効な型: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const size: Message = (issue) => `無効なサイズ: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const slug: Message = (issue) => `無効なスラッグ: ${issue.received} を受け取りました`;
+export const someItem: Message = (issue) => `無効な項目: ${issue.received} を受け取りました`;
+export const startsWith: Message = (issue) => `無効な先頭: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const stringifyJson: Message = (issue) => `無効なJSON: ${issue.received} を受け取りました`;
+export const toBigint: Message = (issue) => `無効なBigInt: ${issue.received} を受け取りました`;
+export const toDate: Message = (issue) => `無効な日付: ${issue.received} を受け取りました`;
+export const toNumber: Message = (issue) => `無効な数値: ${issue.received} を受け取りました`;
+export const toString: Message = (issue) => `無効な文字列: ${issue.received} を受け取りました`;
+export const trimmed: Message = (issue) => `無効な空白: ${issue.received} を受け取りました`;
+export const ulid: Message = (issue) => `無効なULID: ${issue.received} を受け取りました`;
+export const url: Message = (issue) => `無効なURL: ${issue.received} を受け取りました`;
+export const uuid: Message = (issue) => `無効なUUID: ${issue.received} を受け取りました`;
+export const value: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const values: Message = (issue) => `無効な値: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;
+export const words: Message = (issue) => `無効な単語数: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`;

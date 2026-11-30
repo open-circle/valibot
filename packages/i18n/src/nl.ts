@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'nl',
-  schema:              (issue) => `Ongeldig type: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-  specific: {
-    base64:            (issue) => `Ongeldige Base64: ${issue.received} ontvangen`,
-    bic:               (issue) => `Ongeldige BIC: ${issue.received} ontvangen`,
-    bytes:             (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    check:             (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    checkAsync:        (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    checkItems:        (issue) => `Ongeldige item: ${issue.received} ontvangen`,
-    checkItemsAsync:   (issue) => `Ongeldige item: ${issue.received} ontvangen`,
-    codePoints:        (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    creditCard:        (issue) => `Ongeldige creditcard: ${issue.received} ontvangen`,
-    cuid2:             (issue) => `Ongeldige Cuid2: ${issue.received} ontvangen`,
-    decimal:           (issue) => `Ongeldige decimaal: ${issue.received} ontvangen`,
-    digits:            (issue) => `Ongeldige cijfers: ${issue.received} ontvangen`,
-    domain:            (issue) => `Ongeldig domein: ${issue.received} ontvangen`,
-    email:             (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`,
-    emoji:             (issue) => `Ongeldige emoji: ${issue.received} ontvangen`,
-    empty:             (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    endsWith:          (issue) => `Ongeldig einde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    entries:           (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    everyItem:         (issue) => `Ongeldig item: ${issue.received} ontvangen`,
-    excludes:          (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    finite:            (issue) => `Ongeldige eindige: ${issue.received} ontvangen`,
-    graphemes:         (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    gtValue:           (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    guard:             (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    hash:              (issue) => `Ongeldige hash: ${issue.received} ontvangen`,
-    hexadecimal:       (issue) => `Ongeldige hexadecimaal: ${issue.received} ontvangen`,
-    hexColor:          (issue) => `Ongeldige hex kleur: ${issue.received} ontvangen`,
-    imei:              (issue) => `Ongeldige IMEI: ${issue.received} ontvangen`,
-    includes:          (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    integer:           (issue) => `Ongeldig geheel getal: ${issue.received} ontvangen`,
-    ip:                (issue) => `Ongeldige IP: ${issue.received} ontvangen`,
-    ipv4:              (issue) => `Ongeldig IPv4: ${issue.received} ontvangen`,
-    ipv6:              (issue) => `Ongeldig IPv6: ${issue.received} ontvangen`,
-    isbn:              (issue) => `Ongeldige ISBN: ${issue.received} ontvangen`,
-    isoDate:           (issue) => `Ongeldige datum: ${issue.received} ontvangen`,
-    isoDateTime:       (issue) => `Ongeldige datum-tijd: ${issue.received} ontvangen`,
-    isoDateTimeSecond: (issue) => `Ongeldige datum-tijd met seconden: ${issue.received} ontvangen`,
-    isoTime:           (issue) => `Ongeldige tijd: ${issue.received} ontvangen`,
-    isoTimeSecond:     (issue) => `Ongeldige tijd in seconden: ${issue.received} ontvangen`,
-    isoTimestamp:      (issue) => `Ongeldige tijdstempel: ${issue.received} ontvangen`,
-    isoWeek:           (issue) => `Ongeldige week: ${issue.received} ontvangen`,
-    isrc:              (issue) => `Ongeldige ISRC: ${issue.received} ontvangen`,
-    jwsCompact:        (issue) => `Ongeldige compacte JWS: ${issue.received} ontvangen`,
-    ksuid:             (issue) => `Ongeldige KSUID: ${issue.received} ontvangen`,
-    length:            (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    ltValue:           (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    mac:               (issue) => `Ongeldige MAC: ${issue.received} ontvangen`,
-    mac48:             (issue) => `Ongeldige 48-bit MAC: ${issue.received} ontvangen`,
-    mac64:             (issue) => `Ongeldige 64-bit MAC: ${issue.received} ontvangen`,
-    maxBytes:          (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxCodePoints:     (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxEntries:        (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxGraphemes:      (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxLength:         (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxSize:           (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxValue:          (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    maxWords:          (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    mimeType:          (issue) => `Ongeldig MIME-type: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minBytes:          (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minCodePoints:     (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minEntries:        (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minGraphemes:      (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minLength:         (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minSize:           (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minValue:          (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    minWords:          (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    multipleOf:        (issue) => `Ongeldige meervoudige: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    nanoid:            (issue) => `Ongeldige Nano ID: ${issue.received} ontvangen`,
-    nonEmpty:          (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    nonTrimmed:        (issue) => `Ongeldige witruimte: ${issue.received} ontvangen`,
-    notBytes:          (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notCodePoints:     (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notEntries:        (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notGraphemes:      (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notLength:         (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notSize:           (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notValue:          (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notValues:         (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    notWords:          (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    octal:             (issue) => `Ongeldige octaal: ${issue.received} ontvangen`,
-    parseBoolean:      (issue) => `Ongeldige booleaanse waarde: ${issue.received} ontvangen`,
-    parseJson:         (issue) => `Ongeldige JSON: ${issue.received} ontvangen`,
-    partialCheck:      (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    partialCheckAsync: (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    rawCheck:          (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    rawCheckAsync:     (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    rawTransform:      (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    rawTransformAsync: (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
-    regex:             (issue) => `Ongeldig formaat: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    rfcEmail:          (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`,
-    safeInteger:       (issue) => `Ongeldig veilig geheel getal: ${issue.received} ontvangen`,
-    size:              (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    slug:              (issue) => `Ongeldige slug: ${issue.received} ontvangen`,
-    someItem:          (issue) => `Ongeldig item: ${issue.received} ontvangen`,
-    startsWith:        (issue) => `Ongeldig begin: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    stringifyJson:     (issue) => `Ongeldige JSON: ${issue.received} ontvangen`,
-    toBigint:          (issue) => `Ongeldige BigInt: ${issue.received} ontvangen`,
-    toDate:            (issue) => `Ongeldige datum: ${issue.received} ontvangen`,
-    toNumber:          (issue) => `Ongeldig getal: ${issue.received} ontvangen`,
-    toString:          (issue) => `Ongeldige tekenreeks: ${issue.received} ontvangen`,
-    trimmed:           (issue) => `Ongeldige witruimte: ${issue.received} ontvangen`,
-    ulid:              (issue) => `Ongeldige ULID: ${issue.received} ontvangen`,
-    url:               (issue) => `Ongeldige URL: ${issue.received} ontvangen`,
-    uuid:              (issue) => `Ongeldige UUID: ${issue.received} ontvangen`,
-    value:             (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    values:            (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-    words:             (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
-  },
-};
+export const lang = 'nl';
 
-export default language;
+export const base64: Message = (issue) => `Ongeldige Base64: ${issue.received} ontvangen`;
+export const bic: Message = (issue) => `Ongeldige BIC: ${issue.received} ontvangen`;
+export const bytes: Message = (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const check: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const checkAsync: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const checkItems: Message = (issue) => `Ongeldige item: ${issue.received} ontvangen`;
+export const checkItemsAsync: Message = (issue) => `Ongeldige item: ${issue.received} ontvangen`;
+export const codePoints: Message = (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const creditCard: Message = (issue) => `Ongeldige creditcard: ${issue.received} ontvangen`;
+export const cuid2: Message = (issue) => `Ongeldige Cuid2: ${issue.received} ontvangen`;
+export const decimal: Message = (issue) => `Ongeldige decimaal: ${issue.received} ontvangen`;
+export const digits: Message = (issue) => `Ongeldige cijfers: ${issue.received} ontvangen`;
+export const domain: Message = (issue) => `Ongeldig domein: ${issue.received} ontvangen`;
+export const email: Message = (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`;
+export const emoji: Message = (issue) => `Ongeldige emoji: ${issue.received} ontvangen`;
+export const empty: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const endsWith: Message = (issue) => `Ongeldig einde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const entries: Message = (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const everyItem: Message = (issue) => `Ongeldig item: ${issue.received} ontvangen`;
+export const excludes: Message = (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const finite: Message = (issue) => `Ongeldige eindige: ${issue.received} ontvangen`;
+export const graphemes: Message = (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const gtValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const guard: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const hash: Message = (issue) => `Ongeldige hash: ${issue.received} ontvangen`;
+export const hexColor: Message = (issue) => `Ongeldige hex kleur: ${issue.received} ontvangen`;
+export const hexadecimal: Message = (issue) => `Ongeldige hexadecimaal: ${issue.received} ontvangen`;
+export const imei: Message = (issue) => `Ongeldige IMEI: ${issue.received} ontvangen`;
+export const includes: Message = (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const integer: Message = (issue) => `Ongeldig geheel getal: ${issue.received} ontvangen`;
+export const ip: Message = (issue) => `Ongeldige IP: ${issue.received} ontvangen`;
+export const ipv4: Message = (issue) => `Ongeldig IPv4: ${issue.received} ontvangen`;
+export const ipv6: Message = (issue) => `Ongeldig IPv6: ${issue.received} ontvangen`;
+export const isbn: Message = (issue) => `Ongeldige ISBN: ${issue.received} ontvangen`;
+export const isoDate: Message = (issue) => `Ongeldige datum: ${issue.received} ontvangen`;
+export const isoDateTime: Message = (issue) => `Ongeldige datum-tijd: ${issue.received} ontvangen`;
+export const isoDateTimeSecond: Message = (issue) => `Ongeldige datum-tijd met seconden: ${issue.received} ontvangen`;
+export const isoTime: Message = (issue) => `Ongeldige tijd: ${issue.received} ontvangen`;
+export const isoTimeSecond: Message = (issue) => `Ongeldige tijd in seconden: ${issue.received} ontvangen`;
+export const isoTimestamp: Message = (issue) => `Ongeldige tijdstempel: ${issue.received} ontvangen`;
+export const isoWeek: Message = (issue) => `Ongeldige week: ${issue.received} ontvangen`;
+export const isrc: Message = (issue) => `Ongeldige ISRC: ${issue.received} ontvangen`;
+export const jwsCompact: Message = (issue) => `Ongeldige compacte JWS: ${issue.received} ontvangen`;
+export const ksuid: Message = (issue) => `Ongeldige KSUID: ${issue.received} ontvangen`;
+export const length: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const ltValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const mac: Message = (issue) => `Ongeldige MAC: ${issue.received} ontvangen`;
+export const mac48: Message = (issue) => `Ongeldige 48-bit MAC: ${issue.received} ontvangen`;
+export const mac64: Message = (issue) => `Ongeldige 64-bit MAC: ${issue.received} ontvangen`;
+export const maxBytes: Message = (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxCodePoints: Message = (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxEntries: Message = (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxGraphemes: Message = (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxLength: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxSize: Message = (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const maxWords: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const mimeType: Message = (issue) => `Ongeldig MIME-type: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minBytes: Message = (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minCodePoints: Message = (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minEntries: Message = (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minGraphemes: Message = (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minLength: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minSize: Message = (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const minWords: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const multipleOf: Message = (issue) => `Ongeldige meervoudige: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const nanoid: Message = (issue) => `Ongeldige Nano ID: ${issue.received} ontvangen`;
+export const nonEmpty: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const nonTrimmed: Message = (issue) => `Ongeldige witruimte: ${issue.received} ontvangen`;
+export const notBytes: Message = (issue) => `Ongeldige bytes: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notCodePoints: Message = (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notEntries: Message = (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notGraphemes: Message = (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notLength: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notSize: Message = (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notValues: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const notWords: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const octal: Message = (issue) => `Ongeldige octaal: ${issue.received} ontvangen`;
+export const parseBoolean: Message = (issue) => `Ongeldige booleaanse waarde: ${issue.received} ontvangen`;
+export const parseJson: Message = (issue) => `Ongeldige JSON: ${issue.received} ontvangen`;
+export const partialCheck: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const partialCheckAsync: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const rawCheck: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const rawCheckAsync: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const rawTransform: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const rawTransformAsync: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
+export const regex: Message = (issue) => `Ongeldig formaat: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const rfcEmail: Message = (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`;
+export const safeInteger: Message = (issue) => `Ongeldig veilig geheel getal: ${issue.received} ontvangen`;
+export const schema: Message = (issue) => `Ongeldig type: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const size: Message = (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const slug: Message = (issue) => `Ongeldige slug: ${issue.received} ontvangen`;
+export const someItem: Message = (issue) => `Ongeldig item: ${issue.received} ontvangen`;
+export const startsWith: Message = (issue) => `Ongeldig begin: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const stringifyJson: Message = (issue) => `Ongeldige JSON: ${issue.received} ontvangen`;
+export const toBigint: Message = (issue) => `Ongeldige BigInt: ${issue.received} ontvangen`;
+export const toDate: Message = (issue) => `Ongeldige datum: ${issue.received} ontvangen`;
+export const toNumber: Message = (issue) => `Ongeldig getal: ${issue.received} ontvangen`;
+export const toString: Message = (issue) => `Ongeldige tekenreeks: ${issue.received} ontvangen`;
+export const trimmed: Message = (issue) => `Ongeldige witruimte: ${issue.received} ontvangen`;
+export const ulid: Message = (issue) => `Ongeldige ULID: ${issue.received} ontvangen`;
+export const url: Message = (issue) => `Ongeldige URL: ${issue.received} ontvangen`;
+export const uuid: Message = (issue) => `Ongeldige UUID: ${issue.received} ontvangen`;
+export const value: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const values: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const words: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;

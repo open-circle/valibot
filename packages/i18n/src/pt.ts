@@ -1,118 +1,116 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'pt',
-  schema:              (issue) => `Tipo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 inválido: Recebido ${issue.received}`,
-    bic:               (issue) => `BIC inválido: Recebido ${issue.received}`,
-    bytes:             (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    check:             (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    checkAsync:        (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    checkItems:        (issue) => `Item inválido: Recebido ${issue.received}`,
-    checkItemsAsync:   (issue) => `Item inválido: Recebido ${issue.received}`,
-    codePoints:        (issue) => `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    creditCard:        (issue) => `Cartão de crédito inválido: Recebido ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 inválido: Recebido ${issue.received}`,
-    decimal:           (issue) => `Decimal inválido: Recebido ${issue.received}`,
-    digits:            (issue) => `Dígitos inválidos: Recebido ${issue.received}`,
-    domain:            (issue) => `Domínio inválido: Recebido ${issue.received}`,
-    email:             (issue) => `Email inválido: Recebido ${issue.received}`,
-    emoji:             (issue) => `Emoji inválido: Recebido ${issue.received}`,
-    empty:             (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    endsWith:          (issue) => `Fim inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    entries:           (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    everyItem:         (issue) => `Item inválido: Recebido ${issue.received}`,
-    excludes:          (issue) => `Conteúdo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    finite:            (issue) => `Finito inválido: Recebido ${issue.received}`,
-    graphemes:         (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    gtValue:           (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    guard:             (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    hash:              (issue) => `Hash inválido: Recebido ${issue.received}`,
-    hexadecimal:       (issue) => `Hexadecimal inválido: Recebido ${issue.received}`,
-    hexColor:          (issue) => `Cor hexadecimal inválida: Recebido ${issue.received}`,
-    imei:              (issue) => `IMEI inválido: Recebido ${issue.received}`,
-    includes:          (issue) => `Conteúdo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    integer:           (issue) => `Inteiro inválido: Recebido ${issue.received}`,
-    ip:                (issue) => `IP inválido: Recebido ${issue.received}`,
-    ipv4:              (issue) => `IPv4 inválido: Recebido ${issue.received}`,
-    ipv6:              (issue) => `IPv6 inválido: Recebido ${issue.received}`,
-    isbn:              (issue) => `ISBN inválido: Recebido ${issue.received}`,
-    isoDate:           (issue) => `Data inválida: Recebido ${issue.received}`,
-    isoDateTime:       (issue) => `Data e hora inválidas: Recebido ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Data e hora com segundos inválidas: Recebido ${issue.received}`,
-    isoTime:           (issue) => `Hora inválida: Recebido ${issue.received}`,
-    isoTimeSecond:     (issue) => `Segundo inválido: Recebido ${issue.received}`,
-    isoTimestamp:      (issue) => `Timestamp inválido: Recebido ${issue.received}`,
-    isoWeek:           (issue) => `Semana inválida: Recebido ${issue.received}`,
-    isrc:              (issue) => `ISRC inválido: Recebido ${issue.received}`,
-    jwsCompact:        (issue) => `JWS compacto inválido: Recebido ${issue.received}`,
-    ksuid:             (issue) => `KSUID inválido: Recebido ${issue.received}`,
-    length:            (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    ltValue:           (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    mac:               (issue) => `MAC inválido: Recebido ${issue.received}`,
-    mac48:             (issue) => `MAC de 48-bits inválido: Recebido ${issue.received}`,
-    mac64:             (issue) => `MAC de 64-bits inválido: Recebido ${issue.received}`,
-    maxBytes:          (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxCodePoints:     (issue) => `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxEntries:        (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxGraphemes:      (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxLength:         (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxSize:           (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxValue:          (issue) => `Valor máximo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    maxWords:          (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    mimeType:          (issue) => `Tipo MIME inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minBytes:          (issue) => `Bytes mínimos inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minCodePoints:     (issue) => `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minEntries:        (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minGraphemes:      (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minLength:         (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minSize:           (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minValue:          (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    minWords:          (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    multipleOf:        (issue) => `Múltiplo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    nanoid:            (issue) => `ID Nano inválido: Recebido ${issue.received}`,
-    nonEmpty:          (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    nonTrimmed:        (issue) => `Espaço em branco inválido: Recebido ${issue.received}`,
-    notBytes:          (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notCodePoints:     (issue) => `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notEntries:        (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notGraphemes:      (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notLength:         (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notSize:           (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notValue:          (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notValues:         (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    notWords:          (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    octal:             (issue) => `Octal inválido: Recebido ${issue.received}`,
-    parseBoolean:      (issue) => `Booleano inválido: Recebido ${issue.received}`,
-    parseJson:         (issue) => `JSON inválido: Recebido ${issue.received}`,
-    partialCheck:      (issue) => `Valor inválido: Recebido ${issue.received}`,
-    partialCheckAsync: (issue) => `Valor inválido: Recebido ${issue.received}`,
-    rawCheck:          (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    rawCheckAsync:     (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    rawTransform:      (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    rawTransformAsync: (issue) => `Entrada inválida: Recebido ${issue.received}`,
-    regex:             (issue) => `Formato inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    rfcEmail:          (issue) => `Email inválido: Recebido ${issue.received}`,
-    safeInteger:       (issue) => `Inteiro seguro inválido: Recebido ${issue.received}`,
-    size:              (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    slug:              (issue) => `Slug inválido: Recebido ${issue.received}`,
-    someItem:          (issue) => `Item inválido: Recebido ${issue.received}`,
-    startsWith:        (issue) => `Início inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    stringifyJson:     (issue) => `JSON inválido: Recebido ${issue.received}`,
-    toBigint:          (issue) => `BigInt inválido: Recebido ${issue.received}`,
-    toDate:            (issue) => `Data inválida: Recebido ${issue.received}`,
-    toNumber:          (issue) => `Número inválido: Recebido ${issue.received}`,
-    toString:          (issue) => `String inválida: Recebido ${issue.received}`,
-    trimmed:           (issue) => `Espaço em branco inválido: Recebido ${issue.received}`,
-    ulid:              (issue) => `ULID inválido: Recebido ${issue.received}`,
-    url:               (issue) => `URL inválido: Recebido ${issue.received}`,
-    uuid:              (issue) => `UUID inválido: Recebido ${issue.received}`,
-    value:             (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    values:            (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    words:             (issue) => `Palavras inválidas: Recebido ${issue.received}`,
-  },
-};
+export const lang = 'pt';
 
-export default language;
+export const base64: Message = (issue) => `Base64 inválido: Recebido ${issue.received}`;
+export const bic: Message = (issue) => `BIC inválido: Recebido ${issue.received}`;
+export const bytes: Message = (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const check: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const checkAsync: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const checkItems: Message = (issue) => `Item inválido: Recebido ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Item inválido: Recebido ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const creditCard: Message = (issue) => `Cartão de crédito inválido: Recebido ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 inválido: Recebido ${issue.received}`;
+export const decimal: Message = (issue) => `Decimal inválido: Recebido ${issue.received}`;
+export const digits: Message = (issue) => `Dígitos inválidos: Recebido ${issue.received}`;
+export const domain: Message = (issue) => `Domínio inválido: Recebido ${issue.received}`;
+export const email: Message = (issue) => `Email inválido: Recebido ${issue.received}`;
+export const emoji: Message = (issue) => `Emoji inválido: Recebido ${issue.received}`;
+export const empty: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const endsWith: Message = (issue) => `Fim inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const entries: Message = (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const everyItem: Message = (issue) => `Item inválido: Recebido ${issue.received}`;
+export const excludes: Message = (issue) => `Conteúdo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const finite: Message = (issue) => `Finito inválido: Recebido ${issue.received}`;
+export const graphemes: Message = (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const gtValue: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const guard: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const hash: Message = (issue) => `Hash inválido: Recebido ${issue.received}`;
+export const hexColor: Message = (issue) => `Cor hexadecimal inválida: Recebido ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Hexadecimal inválido: Recebido ${issue.received}`;
+export const imei: Message = (issue) => `IMEI inválido: Recebido ${issue.received}`;
+export const includes: Message = (issue) => `Conteúdo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const integer: Message = (issue) => `Inteiro inválido: Recebido ${issue.received}`;
+export const ip: Message = (issue) => `IP inválido: Recebido ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 inválido: Recebido ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 inválido: Recebido ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN inválido: Recebido ${issue.received}`;
+export const isoDate: Message = (issue) => `Data inválida: Recebido ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Data e hora inválidas: Recebido ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Data e hora com segundos inválidas: Recebido ${issue.received}`;
+export const isoTime: Message = (issue) => `Hora inválida: Recebido ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Segundo inválido: Recebido ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Timestamp inválido: Recebido ${issue.received}`;
+export const isoWeek: Message = (issue) => `Semana inválida: Recebido ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC inválido: Recebido ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS compacto inválido: Recebido ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID inválido: Recebido ${issue.received}`;
+export const length: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const ltValue: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const mac: Message = (issue) => `MAC inválido: Recebido ${issue.received}`;
+export const mac48: Message = (issue) => `MAC de 48-bits inválido: Recebido ${issue.received}`;
+export const mac64: Message = (issue) => `MAC de 64-bits inválido: Recebido ${issue.received}`;
+export const maxBytes: Message = (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxEntries: Message = (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxLength: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxSize: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxValue: Message = (issue) => `Valor máximo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const maxWords: Message = (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const mimeType: Message = (issue) => `Tipo MIME inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minBytes: Message = (issue) => `Bytes mínimos inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minEntries: Message = (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minLength: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minSize: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minValue: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const minWords: Message = (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const multipleOf: Message = (issue) => `Múltiplo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const nanoid: Message = (issue) => `ID Nano inválido: Recebido ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Espaço em branco inválido: Recebido ${issue.received}`;
+export const notBytes: Message = (issue) => `Bytes inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Número de pontos de código inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notEntries: Message = (issue) => `Entradas inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Grafemas inválidos: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notLength: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notSize: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notValue: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notValues: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const notWords: Message = (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const octal: Message = (issue) => `Octal inválido: Recebido ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Booleano inválido: Recebido ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON inválido: Recebido ${issue.received}`;
+export const partialCheck: Message = (issue) => `Valor inválido: Recebido ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Valor inválido: Recebido ${issue.received}`;
+export const rawCheck: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const rawTransform: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Entrada inválida: Recebido ${issue.received}`;
+export const regex: Message = (issue) => `Formato inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Email inválido: Recebido ${issue.received}`;
+export const safeInteger: Message = (issue) => `Inteiro seguro inválido: Recebido ${issue.received}`;
+export const schema: Message = (issue) => `Tipo inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const size: Message = (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const slug: Message = (issue) => `Slug inválido: Recebido ${issue.received}`;
+export const someItem: Message = (issue) => `Item inválido: Recebido ${issue.received}`;
+export const startsWith: Message = (issue) => `Início inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON inválido: Recebido ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt inválido: Recebido ${issue.received}`;
+export const toDate: Message = (issue) => `Data inválida: Recebido ${issue.received}`;
+export const toNumber: Message = (issue) => `Número inválido: Recebido ${issue.received}`;
+export const toString: Message = (issue) => `String inválida: Recebido ${issue.received}`;
+export const trimmed: Message = (issue) => `Espaço em branco inválido: Recebido ${issue.received}`;
+export const ulid: Message = (issue) => `ULID inválido: Recebido ${issue.received}`;
+export const url: Message = (issue) => `URL inválido: Recebido ${issue.received}`;
+export const uuid: Message = (issue) => `UUID inválido: Recebido ${issue.received}`;
+export const value: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const values: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
+export const words: Message = (issue) => `Palavras inválidas: Recebido ${issue.received}`;

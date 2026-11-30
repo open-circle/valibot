@@ -1,118 +1,119 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'fi',
-  schema:              (issue) => `Virheellinen tyyppi: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Virheellinen Base64: saatiin ${issue.received}`,
-    bic:               (issue) => `Virheellinen BIC: saatiin ${issue.received}`,
-    bytes:             (issue) => `Virheelliset tavut: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    check:             (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    checkAsync:        (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    checkItems:        (issue) => `Virheellinen alkio: saatiin ${issue.received}`,
-    checkItemsAsync:   (issue) => `Virheellinen alkio: saatiin ${issue.received}`,
-    codePoints:        (issue) => `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    creditCard:        (issue) => `Virheellinen luottokortti: saatiin ${issue.received}`,
-    cuid2:             (issue) => `Virheellinen Cuid2: saatiin ${issue.received}`,
-    decimal:           (issue) => `Virheellinen desimaaliluku: saatiin ${issue.received}`,
-    digits:            (issue) => `Virheellinen numero: saatiin ${issue.received}`,
-    domain:            (issue) => `Virheellinen verkkotunnus: saatiin ${issue.received}`,
-    email:             (issue) => `Virheellinen sähköposti: saatiin ${issue.received}`,
-    emoji:             (issue) => `Virheellinen emoji: saatiin ${issue.received}`,
-    empty:             (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    endsWith:          (issue) => `Virheellinen loppu: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    entries:           (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    everyItem:         (issue) => `Virheellinen alkio: saatiin ${issue.received}`,
-    excludes:          (issue) => `Virheellinen sisältö: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    finite:            (issue) => `Virheellinen äärellinen luku: saatiin ${issue.received}`,
-    graphemes:         (issue) => `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    gtValue:           (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    guard:             (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    hash:              (issue) => `Virheellinen hash: saatiin ${issue.received}`,
-    hexColor:          (issue) => `Virheellinen heksaväri: saatiin ${issue.received}`,
-    hexadecimal:       (issue) => `Virheellinen heksadesimaali: saatiin ${issue.received}`,
-    imei:              (issue) => `Virheellinen IMEI: saatiin ${issue.received}`,
-    includes:          (issue) => `Virheellinen sisältö: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    integer:           (issue) => `Virheellinen kokonaisluku: saatiin ${issue.received}`,
-    ip:                (issue) => `Virheellinen IP-osoite: saatiin ${issue.received}`,
-    ipv4:              (issue) => `Virheellinen IPv4: saatiin ${issue.received}`,
-    ipv6:              (issue) => `Virheellinen IPv6: saatiin ${issue.received}`,
-    isbn:              (issue) => `Virheellinen ISBN: saatiin ${issue.received}`,
-    isoDate:           (issue) => `Virheellinen päivämäärä: saatiin ${issue.received}`,
-    isoDateTime:       (issue) => `Virheellinen ISO-päivämäärä ja -aika: saatiin ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Virheellinen ISO-päivämäärä ja -aika sekunteineen: saatiin ${issue.received}`,
-    isoTime:           (issue) => `Virheellinen aika: saatiin ${issue.received}`,
-    isoTimeSecond:     (issue) => `Virheellinen aika sekunneissa: saatiin ${issue.received}`,
-    isoTimestamp:      (issue) => `Virheellinen aikaleima: saatiin ${issue.received}`,
-    isoWeek:           (issue) => `Virheellinen viikko: saatiin ${issue.received}`,
-    isrc:              (issue) => `Virheellinen ISRC: saatiin ${issue.received}`,
-    jwsCompact:        (issue) => `Virheellinen JWS Compact: saatiin ${issue.received}`,
-    ksuid:             (issue) => `Virheellinen KSUID: saatiin ${issue.received}`,
-    length:            (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    ltValue:           (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    mac:               (issue) => `Virheellinen MAC: saatiin ${issue.received}`,
-    mac48:             (issue) => `Virheellinen 48-bit MAC: saatiin ${issue.received}`,
-    mac64:             (issue) => `Virheellinen 64-bit MAC: saatiin ${issue.received}`,
-    maxBytes:          (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxCodePoints:     (issue) => `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxEntries:        (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxGraphemes:      (issue) => `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxLength:         (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxSize:           (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxValue:          (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    maxWords:          (issue) => `Virheellinen sanamäärä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    mimeType:          (issue) => `Virheellinen MIME-tyyppi: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minBytes:          (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minCodePoints:     (issue) => `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minEntries:        (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minGraphemes:      (issue) => `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minLength:         (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minSize:           (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minValue:          (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    minWords:          (issue) => `Virheellinen sanamäärä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    multipleOf:        (issue) => `Virheellinen monikerta: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    nanoid:            (issue) => `Virheellinen Nano ID: saatiin ${issue.received}`,
-    nonEmpty:          (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    nonTrimmed:        (issue) => `Virheellinen tyhjätila: saatiin ${issue.received}`,
-    notBytes:          (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notCodePoints:     (issue) => `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notEntries:        (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notGraphemes:      (issue) => `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notLength:         (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notSize:           (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notValue:          (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notValues:         (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    notWords:          (issue) => `Virheelliset sanat: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    octal:             (issue) => `Virheellinen oktaaliluku: saatiin ${issue.received}`,
-    parseBoolean:      (issue) => `Virheellinen totuusarvo: saatiin ${issue.received}`,
-    parseJson:         (issue) => `Virheellinen JSON: saatiin ${issue.received}`,
-    partialCheck:      (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    partialCheckAsync: (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    rawCheck:          (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    rawCheckAsync:     (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    rawTransform:      (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    rawTransformAsync: (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
-    regex:             (issue) => `Virheellinen muoto: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    rfcEmail:          (issue) => `Virheellinen sähköposti: saatiin ${issue.received}`,
-    safeInteger:       (issue) => `Virheellinen turvallinen kokonaisluku: saatiin ${issue.received}`,
-    size:              (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    slug:              (issue) => `Virheellinen slug: saatiin ${issue.received}`,
-    someItem:          (issue) => `Virheellinen alkio: saatiin ${issue.received}`,
-    startsWith:        (issue) => `Virheellinen alku: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    stringifyJson:     (issue) => `Virheellinen JSON: saatiin ${issue.received}`,
-    toBigint:          (issue) => `Virheellinen BigInt: saatiin ${issue.received}`,
-    toDate:            (issue) => `Virheellinen päivämäärä: saatiin ${issue.received}`,
-    toNumber:          (issue) => `Virheellinen luku: saatiin ${issue.received}`,
-    toString:          (issue) => `Virheellinen merkkijono: saatiin ${issue.received}`,
-    trimmed:           (issue) => `Virheellinen tyhjätila: saatiin ${issue.received}`,
-    ulid:              (issue) => `Virheellinen ULID: saatiin ${issue.received}`,
-    url:               (issue) => `Virheellinen URL: saatiin ${issue.received}`,
-    uuid:              (issue) => `Virheellinen UUID: saatiin ${issue.received}`,
-    value:             (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    values:            (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-    words:             (issue) => `Virheelliset sanat: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
-  },
-};
+export const lang = 'fi';
 
-export default language;
+export const base64: Message = (issue) => `Virheellinen Base64: saatiin ${issue.received}`;
+export const bic: Message = (issue) => `Virheellinen BIC: saatiin ${issue.received}`;
+export const bytes: Message = (issue) => `Virheelliset tavut: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const check: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const checkAsync: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const checkItems: Message = (issue) => `Virheellinen alkio: saatiin ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Virheellinen alkio: saatiin ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const creditCard: Message = (issue) => `Virheellinen luottokortti: saatiin ${issue.received}`;
+export const cuid2: Message = (issue) => `Virheellinen Cuid2: saatiin ${issue.received}`;
+export const decimal: Message = (issue) => `Virheellinen desimaaliluku: saatiin ${issue.received}`;
+export const digits: Message = (issue) => `Virheellinen numero: saatiin ${issue.received}`;
+export const domain: Message = (issue) => `Virheellinen verkkotunnus: saatiin ${issue.received}`;
+export const email: Message = (issue) => `Virheellinen sähköposti: saatiin ${issue.received}`;
+export const emoji: Message = (issue) => `Virheellinen emoji: saatiin ${issue.received}`;
+export const empty: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const endsWith: Message = (issue) => `Virheellinen loppu: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const entries: Message = (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const everyItem: Message = (issue) => `Virheellinen alkio: saatiin ${issue.received}`;
+export const excludes: Message = (issue) => `Virheellinen sisältö: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const finite: Message = (issue) => `Virheellinen äärellinen luku: saatiin ${issue.received}`;
+export const graphemes: Message = (issue) => `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const gtValue: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const guard: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const hash: Message = (issue) => `Virheellinen hash: saatiin ${issue.received}`;
+export const hexColor: Message = (issue) => `Virheellinen heksaväri: saatiin ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Virheellinen heksadesimaali: saatiin ${issue.received}`;
+export const imei: Message = (issue) => `Virheellinen IMEI: saatiin ${issue.received}`;
+export const includes: Message = (issue) => `Virheellinen sisältö: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const integer: Message = (issue) => `Virheellinen kokonaisluku: saatiin ${issue.received}`;
+export const ip: Message = (issue) => `Virheellinen IP-osoite: saatiin ${issue.received}`;
+export const ipv4: Message = (issue) => `Virheellinen IPv4: saatiin ${issue.received}`;
+export const ipv6: Message = (issue) => `Virheellinen IPv6: saatiin ${issue.received}`;
+export const isbn: Message = (issue) => `Virheellinen ISBN: saatiin ${issue.received}`;
+export const isoDate: Message = (issue) => `Virheellinen päivämäärä: saatiin ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Virheellinen ISO-päivämäärä ja -aika: saatiin ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Virheellinen ISO-päivämäärä ja -aika sekunteineen: saatiin ${issue.received}`;
+export const isoTime: Message = (issue) => `Virheellinen aika: saatiin ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Virheellinen aika sekunneissa: saatiin ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Virheellinen aikaleima: saatiin ${issue.received}`;
+export const isoWeek: Message = (issue) => `Virheellinen viikko: saatiin ${issue.received}`;
+export const isrc: Message = (issue) => `Virheellinen ISRC: saatiin ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Virheellinen JWS Compact: saatiin ${issue.received}`;
+export const ksuid: Message = (issue) => `Virheellinen KSUID: saatiin ${issue.received}`;
+export const length: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const ltValue: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const mac: Message = (issue) => `Virheellinen MAC: saatiin ${issue.received}`;
+export const mac48: Message = (issue) => `Virheellinen 48-bit MAC: saatiin ${issue.received}`;
+export const mac64: Message = (issue) => `Virheellinen 64-bit MAC: saatiin ${issue.received}`;
+export const maxBytes: Message = (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxEntries: Message = (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxGraphemes: Message = (issue) =>
+  `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxLength: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxSize: Message = (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxValue: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const maxWords: Message = (issue) => `Virheellinen sanamäärä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const mimeType: Message = (issue) => `Virheellinen MIME-tyyppi: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minBytes: Message = (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minEntries: Message = (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minGraphemes: Message = (issue) =>
+  `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minLength: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minSize: Message = (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minValue: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const minWords: Message = (issue) => `Virheellinen sanamäärä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const multipleOf: Message = (issue) => `Virheellinen monikerta: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const nanoid: Message = (issue) => `Virheellinen Nano ID: saatiin ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Virheellinen tyhjätila: saatiin ${issue.received}`;
+export const notBytes: Message = (issue) => `Virheellinen määrä tavuja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Virheellinen määrä koodipisteitä: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notEntries: Message = (issue) => `Virheelliset merkinnät: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notGraphemes: Message = (issue) =>
+  `Virheellinen määrä grafeemeja: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notLength: Message = (issue) => `Virheellinen pituus: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notSize: Message = (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notValue: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notValues: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const notWords: Message = (issue) => `Virheelliset sanat: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const octal: Message = (issue) => `Virheellinen oktaaliluku: saatiin ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Virheellinen totuusarvo: saatiin ${issue.received}`;
+export const parseJson: Message = (issue) => `Virheellinen JSON: saatiin ${issue.received}`;
+export const partialCheck: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const rawCheck: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const rawTransform: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Virheellinen syöte: saatiin ${issue.received}`;
+export const regex: Message = (issue) => `Virheellinen muoto: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Virheellinen sähköposti: saatiin ${issue.received}`;
+export const safeInteger: Message = (issue) => `Virheellinen turvallinen kokonaisluku: saatiin ${issue.received}`;
+export const schema: Message = (issue) => `Virheellinen tyyppi: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const size: Message = (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const slug: Message = (issue) => `Virheellinen slug: saatiin ${issue.received}`;
+export const someItem: Message = (issue) => `Virheellinen alkio: saatiin ${issue.received}`;
+export const startsWith: Message = (issue) => `Virheellinen alku: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Virheellinen JSON: saatiin ${issue.received}`;
+export const toBigint: Message = (issue) => `Virheellinen BigInt: saatiin ${issue.received}`;
+export const toDate: Message = (issue) => `Virheellinen päivämäärä: saatiin ${issue.received}`;
+export const toNumber: Message = (issue) => `Virheellinen luku: saatiin ${issue.received}`;
+export const toString: Message = (issue) => `Virheellinen merkkijono: saatiin ${issue.received}`;
+export const trimmed: Message = (issue) => `Virheellinen tyhjätila: saatiin ${issue.received}`;
+export const ulid: Message = (issue) => `Virheellinen ULID: saatiin ${issue.received}`;
+export const url: Message = (issue) => `Virheellinen URL: saatiin ${issue.received}`;
+export const uuid: Message = (issue) => `Virheellinen UUID: saatiin ${issue.received}`;
+export const value: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const values: Message = (issue) => `Virheellinen arvo: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;
+export const words: Message = (issue) => `Virheelliset sanat: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`;

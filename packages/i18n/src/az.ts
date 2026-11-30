@@ -1,118 +1,115 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'az',
-  schema:              (issue) => `Yanlış tip: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Yanlış Base64: Alınan ${issue.received}`,
-    bic:               (issue) => `Yanlış BIC: Alınan ${issue.received}`,
-    bytes:             (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    check:             (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    checkAsync:        (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    checkItems:        (issue) => `Yanlış element: Alınan ${issue.received}`,
-    checkItemsAsync:   (issue) => `Yanlış element: Alınan ${issue.received}`,
-    codePoints:        (issue) => `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    creditCard:        (issue) => `Yanlış kredit kartı: Alınan ${issue.received}`,
-    cuid2:             (issue) => `Yanlış Cuid2: Alınan ${issue.received}`,
-    decimal:           (issue) => `Yanlış onluq ədəd: Alınan ${issue.received}`,
-    digits:            (issue) => `Yanlış rəqəmlər: Alınan ${issue.received}`,
-    domain:            (issue) => `Yanlış domen: Alınan ${issue.received}`,
-    email:             (issue) => `Yanlış e-poçt: Alınan ${issue.received}`,
-    emoji:             (issue) => `Yanlış emoji: Alınan ${issue.received}`,
-    empty:             (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    endsWith:          (issue) => `Yanlış sonluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    entries:           (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    everyItem:         (issue) => `Yanlış element: Alınan ${issue.received}`,
-    excludes:          (issue) => `Yanlış məzmun: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    finite:            (issue) => `Yanlış sonlu ədəd: Alınan ${issue.received}`,
-    graphemes:         (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    gtValue:           (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    guard:             (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    hash:              (issue) => `Yanlış hash: Alınan ${issue.received}`,
-    hexadecimal:       (issue) => `Yanlış onaltılıq: Alınan ${issue.received}`,
-    hexColor:          (issue) => `Yanlış hex rəng: Alınan ${issue.received}`,
-    imei:              (issue) => `Yanlış IMEI: Alınan ${issue.received}`,
-    includes:          (issue) => `Yanlış məzmun: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    integer:           (issue) => `Yanlış tam ədəd: Alınan ${issue.received}`,
-    ip:                (issue) => `Yanlış IP: Alınan ${issue.received}`,
-    ipv4:              (issue) => `Yanlış IPv4: Alınan ${issue.received}`,
-    ipv6:              (issue) => `Yanlış IPv6: Alınan ${issue.received}`,
-    isbn:              (issue) => `Yanlış ISBN: Alınan ${issue.received}`,
-    isoDate:           (issue) => `Yanlış tarix: Alınan ${issue.received}`,
-    isoDateTime:       (issue) => `Yanlış tarix-vaxt: Alınan ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Yanlış saniyəli tarix-vaxt: Alınan ${issue.received}`,
-    isoTime:           (issue) => `Yanlış vaxt: Alınan ${issue.received}`,
-    isoTimeSecond:     (issue) => `Yanlış saniyəli vaxt: Alınan ${issue.received}`,
-    isoTimestamp:      (issue) => `Yanlış zaman möhürü: Alınan ${issue.received}`,
-    isoWeek:           (issue) => `Yanlış həftə: Alınan ${issue.received}`,
-    isrc:              (issue) => `Yanlış ISRC: Alınan ${issue.received}`,
-    jwsCompact:        (issue) => `Yanlış kompakt JWS: Alınan ${issue.received}`,
-    ksuid:             (issue) => `Yanlış KSUID: Alınan ${issue.received}`,
-    length:            (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    ltValue:           (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    mac:               (issue) => `Yanlış MAC: Alınan ${issue.received}`,
-    mac48:             (issue) => `Yanlış 48-bit MAC: Alınan ${issue.received}`,
-    mac64:             (issue) => `Yanlış 64-bit MAC: Alınan ${issue.received}`,
-    maxBytes:          (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxCodePoints:     (issue) => `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxEntries:        (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxGraphemes:      (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxLength:         (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxSize:           (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxValue:          (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    maxWords:          (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    mimeType:          (issue) => `Yanlış MIME tipi: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minBytes:          (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minCodePoints:     (issue) => `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minEntries:        (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minGraphemes:      (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minLength:         (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minSize:           (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minValue:          (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    minWords:          (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    multipleOf:        (issue) => `Yanlış qat: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    nanoid:            (issue) => `Yanlış Nano ID: Alınan ${issue.received}`,
-    nonEmpty:          (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    nonTrimmed:        (issue) => `Yanlış boşluq: Alınan ${issue.received}`,
-    notBytes:          (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notCodePoints:     (issue) => `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notEntries:        (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notGraphemes:      (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notLength:         (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notSize:           (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notValue:          (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notValues:         (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    notWords:          (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    octal:             (issue) => `Yanlış səkkizlik: Alınan ${issue.received}`,
-    parseBoolean:      (issue) => `Yanlış boolean: Alınan ${issue.received}`,
-    parseJson:         (issue) => `Yanlış JSON: Alınan ${issue.received}`,
-    partialCheck:      (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    partialCheckAsync: (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    rawCheck:          (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    rawCheckAsync:     (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    rawTransform:      (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    rawTransformAsync: (issue) => `Yanlış giriş: Alınan ${issue.received}`,
-    regex:             (issue) => `Yanlış format: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    rfcEmail:          (issue) => `Yanlış e-poçt: Alınan ${issue.received}`,
-    safeInteger:       (issue) => `Yanlış təhlükəsiz tam ədəd: Alınan ${issue.received}`,
-    size:              (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    slug:              (issue) => `Yanlış slug: Alınan ${issue.received}`,
-    someItem:          (issue) => `Yanlış element: Alınan ${issue.received}`,
-    startsWith:        (issue) => `Yanlış başlanğıc: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    stringifyJson:     (issue) => `Yanlış JSON: Alınan ${issue.received}`,
-    toBigint:          (issue) => `Yanlış bigint: Alınan ${issue.received}`,
-    toDate:            (issue) => `Yanlış tarix: Alınan ${issue.received}`,
-    toNumber:          (issue) => `Yanlış ədəd: Alınan ${issue.received}`,
-    toString:          (issue) => `Yanlış sətir: Alınan ${issue.received}`,
-    trimmed:           (issue) => `Yanlış boşluq: Alınan ${issue.received}`,
-    ulid:              (issue) => `Yanlış ULID: Alınan ${issue.received}`,
-    url:               (issue) => `Yanlış URL: Alınan ${issue.received}`,
-    uuid:              (issue) => `Yanlış UUID: Alınan ${issue.received}`,
-    value:             (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    values:            (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-    words:             (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
-  },
-};
+export const lang = 'az';
 
-export default language;
+export const base64: Message = (issue) => `Yanlış Base64: Alınan ${issue.received}`;
+export const bic: Message = (issue) => `Yanlış BIC: Alınan ${issue.received}`;
+export const bytes: Message = (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const check: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const checkAsync: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const checkItems: Message = (issue) => `Yanlış element: Alınan ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Yanlış element: Alınan ${issue.received}`;
+export const codePoints: Message = (issue) => `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const creditCard: Message = (issue) => `Yanlış kredit kartı: Alınan ${issue.received}`;
+export const cuid2: Message = (issue) => `Yanlış Cuid2: Alınan ${issue.received}`;
+export const decimal: Message = (issue) => `Yanlış onluq ədəd: Alınan ${issue.received}`;
+export const digits: Message = (issue) => `Yanlış rəqəmlər: Alınan ${issue.received}`;
+export const domain: Message = (issue) => `Yanlış domen: Alınan ${issue.received}`;
+export const email: Message = (issue) => `Yanlış e-poçt: Alınan ${issue.received}`;
+export const emoji: Message = (issue) => `Yanlış emoji: Alınan ${issue.received}`;
+export const empty: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const endsWith: Message = (issue) => `Yanlış sonluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const entries: Message = (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const everyItem: Message = (issue) => `Yanlış element: Alınan ${issue.received}`;
+export const excludes: Message = (issue) => `Yanlış məzmun: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const finite: Message = (issue) => `Yanlış sonlu ədəd: Alınan ${issue.received}`;
+export const graphemes: Message = (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const gtValue: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const guard: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const hash: Message = (issue) => `Yanlış hash: Alınan ${issue.received}`;
+export const hexColor: Message = (issue) => `Yanlış hex rəng: Alınan ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Yanlış onaltılıq: Alınan ${issue.received}`;
+export const imei: Message = (issue) => `Yanlış IMEI: Alınan ${issue.received}`;
+export const includes: Message = (issue) => `Yanlış məzmun: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const integer: Message = (issue) => `Yanlış tam ədəd: Alınan ${issue.received}`;
+export const ip: Message = (issue) => `Yanlış IP: Alınan ${issue.received}`;
+export const ipv4: Message = (issue) => `Yanlış IPv4: Alınan ${issue.received}`;
+export const ipv6: Message = (issue) => `Yanlış IPv6: Alınan ${issue.received}`;
+export const isbn: Message = (issue) => `Yanlış ISBN: Alınan ${issue.received}`;
+export const isoDate: Message = (issue) => `Yanlış tarix: Alınan ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Yanlış tarix-vaxt: Alınan ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Yanlış saniyəli tarix-vaxt: Alınan ${issue.received}`;
+export const isoTime: Message = (issue) => `Yanlış vaxt: Alınan ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Yanlış saniyəli vaxt: Alınan ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Yanlış zaman möhürü: Alınan ${issue.received}`;
+export const isoWeek: Message = (issue) => `Yanlış həftə: Alınan ${issue.received}`;
+export const isrc: Message = (issue) => `Yanlış ISRC: Alınan ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Yanlış kompakt JWS: Alınan ${issue.received}`;
+export const ksuid: Message = (issue) => `Yanlış KSUID: Alınan ${issue.received}`;
+export const length: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const ltValue: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const mac: Message = (issue) => `Yanlış MAC: Alınan ${issue.received}`;
+export const mac48: Message = (issue) => `Yanlış 48-bit MAC: Alınan ${issue.received}`;
+export const mac64: Message = (issue) => `Yanlış 64-bit MAC: Alınan ${issue.received}`;
+export const maxBytes: Message = (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxEntries: Message = (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxLength: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxSize: Message = (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxValue: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const maxWords: Message = (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const mimeType: Message = (issue) => `Yanlış MIME tipi: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minBytes: Message = (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minEntries: Message = (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minLength: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minSize: Message = (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minValue: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const minWords: Message = (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const multipleOf: Message = (issue) => `Yanlış qat: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const nanoid: Message = (issue) => `Yanlış Nano ID: Alınan ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Yanlış boşluq: Alınan ${issue.received}`;
+export const notBytes: Message = (issue) => `Yanlış bayt: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Yanlış kod nöqtələrinin sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notEntries: Message = (issue) => `Yanlış giriş sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Yanlış qrafem: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notLength: Message = (issue) => `Yanlış uzunluq: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notSize: Message = (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notValue: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notValues: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const notWords: Message = (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const octal: Message = (issue) => `Yanlış səkkizlik: Alınan ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Yanlış boolean: Alınan ${issue.received}`;
+export const parseJson: Message = (issue) => `Yanlış JSON: Alınan ${issue.received}`;
+export const partialCheck: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const rawCheck: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const rawTransform: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Yanlış giriş: Alınan ${issue.received}`;
+export const regex: Message = (issue) => `Yanlış format: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Yanlış e-poçt: Alınan ${issue.received}`;
+export const safeInteger: Message = (issue) => `Yanlış təhlükəsiz tam ədəd: Alınan ${issue.received}`;
+export const schema: Message = (issue) => `Yanlış tip: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const size: Message = (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const slug: Message = (issue) => `Yanlış slug: Alınan ${issue.received}`;
+export const someItem: Message = (issue) => `Yanlış element: Alınan ${issue.received}`;
+export const startsWith: Message = (issue) => `Yanlış başlanğıc: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Yanlış JSON: Alınan ${issue.received}`;
+export const toBigint: Message = (issue) => `Yanlış bigint: Alınan ${issue.received}`;
+export const toDate: Message = (issue) => `Yanlış tarix: Alınan ${issue.received}`;
+export const toNumber: Message = (issue) => `Yanlış ədəd: Alınan ${issue.received}`;
+export const toString: Message = (issue) => `Yanlış sətir: Alınan ${issue.received}`;
+export const trimmed: Message = (issue) => `Yanlış boşluq: Alınan ${issue.received}`;
+export const ulid: Message = (issue) => `Yanlış ULID: Alınan ${issue.received}`;
+export const url: Message = (issue) => `Yanlış URL: Alınan ${issue.received}`;
+export const uuid: Message = (issue) => `Yanlış UUID: Alınan ${issue.received}`;
+export const value: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const values: Message = (issue) => `Yanlış dəyər: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;
+export const words: Message = (issue) => `Yanlış söz sayı: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`;

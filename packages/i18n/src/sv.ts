@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'sv',
-  schema:              (issue) => `Ogiltig typ: Förväntade ${issue.expected}, men fick ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Ogiltig Base64: Fick ${issue.received}`,
-    bic:               (issue) => `Ogiltigt BIC: Fick ${issue.received}`,
-    bytes:             (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`, 
-    check:             (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    checkAsync:        (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    checkItems:        (issue) => `Ogiltigt element: Fick ${issue.received}`,
-    checkItemsAsync:   (issue) => `Ogiltigt element: Fick ${issue.received}`,
-    codePoints:        (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    creditCard:        (issue) => `Ogiltigt kreditkort: Fick ${issue.received}`,
-    cuid2:             (issue) => `Ogiltigt Cuid2: Fick ${issue.received}`,
-    decimal:           (issue) => `Ogiltig decimal: Fick ${issue.received}`,
-    digits:            (issue) => `Ogiltigt nummer: Fick ${issue.received}`,
-    domain:            (issue) => `Ogiltig domän: Fick ${issue.received}`,
-    email:             (issue) => `Ogiltig email: Fick ${issue.received}`,
-    emoji:             (issue) => `Ogiltig emoji: Fick ${issue.received}`,
-    empty:             (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    endsWith:          (issue) => `Ogiltigt slut: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    entries:           (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    everyItem:         (issue) => `Ogiltigt element: Fick ${issue.received}`,
-    excludes:          (issue) => `Ogiltigt innehåll: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    finite:            (issue) => `Ogiltig ändlig: Fick ${issue.received}`,
-    graphemes:         (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    gtValue:           (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    guard:             (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    hash:              (issue) => `Ogiltig hash: Fick ${issue.received}`,
-    hexadecimal:       (issue) => `Ogiltig hexadecimal: Fick ${issue.received}`,
-    hexColor:          (issue) => `Ogiltig hexadecimal färg: Fick ${issue.received}`,
-    imei:              (issue) => `Ogiltigt IMEI: Fick ${issue.received}`,
-    includes:          (issue) => `Ogiltigt innehåll: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    integer:           (issue) => `Ogiltigt heltal: Fick ${issue.received}`,
-    ip:                (issue) => `Ogiltig IP: Fick ${issue.received}`,
-    ipv4:              (issue) => `Ogiltig IPv4: Fick ${issue.received}`,
-    ipv6:              (issue) => `Ogiltig IPv6: Fick ${issue.received}`,
-    isbn:              (issue) => `Ogiltig ISBN: Fick ${issue.received}`,
-    isoDate:           (issue) => `Ogiltigt datum: Fick ${issue.received}`,
-    isoDateTime:       (issue) => `Ogiltig datum-tid: Fick ${issue.received}`, 
-    isoDateTimeSecond: (issue) => `Ogiltig datum-tid med sekunder: Fick ${issue.received}`,
-    isoTime:           (issue) => `Ogiltig tid: Fick ${issue.received}`,
-    isoTimeSecond:     (issue) => `Ogiltig sekund: Fick ${issue.received}`,
-    isoTimestamp:      (issue) => `Ogiltig tidsstämpel: Fick ${issue.received}`,
-    isoWeek:           (issue) => `Ogiltig vecka: Fick ${issue.received}`,
-    isrc:              (issue) => `Ogiltig ISRC: Fick ${issue.received}`,
-    jwsCompact:        (issue) => `Ogiltig kompakt JWS: Fick ${issue.received}`,
-    ksuid:             (issue) => `Ogiltigt KSUID: Fick ${issue.received}`,
-    length:            (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    ltValue:           (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    mac:               (issue) => `Ogiltig MAC: Fick ${issue.received}`,
-    mac48:             (issue) => `Ogiltig 48-bit MAC: Fick ${issue.received}`,
-    mac64:             (issue) => `Ogiltig 64-bit MAC: Fick ${issue.received}`,
-    maxBytes:          (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxCodePoints:     (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxEntries:        (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxGraphemes:      (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxLength:         (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxSize:           (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxValue:          (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    maxWords:          (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    mimeType:          (issue) => `Ogiltig MIME typ: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minBytes:          (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minCodePoints:     (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minEntries:        (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minGraphemes:      (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minLength:         (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minSize:           (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minValue:          (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    minWords:          (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    multipleOf:        (issue) => `Ogiltig multipel: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    nanoid:            (issue) => `Ogiltigt Nano ID: Fick ${issue.received}`,
-    nonEmpty:          (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    nonTrimmed:        (issue) => `Ogiltigt blanktecken: Fick ${issue.received}`,
-    notBytes:          (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`, 
-    notCodePoints:     (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    notEntries:        (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    notGraphemes:      (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    notLength:         (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`, 
-    notSize:           (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`, 
-    notValue:          (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`, 
-    notValues:         (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    notWords:          (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    octal:             (issue) => `Ogiltig oktal: Fick ${issue.received}`,
-    parseBoolean:      (issue) => `Ogiltigt booleskt värde: Fick ${issue.received}`,
-    parseJson:         (issue) => `Ogiltig JSON: Fick ${issue.received}`,
-    partialCheck:      (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    partialCheckAsync: (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    rawCheck:          (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    rawCheckAsync:     (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    rawTransform:      (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    rawTransformAsync: (issue) => `Ogiltig indata: Fick ${issue.received}`,
-    regex:             (issue) => `Ogiltigt format: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    rfcEmail:          (issue) => `Ogiltig e-post: Fick ${issue.received}`,
-    safeInteger:       (issue) => `Ogiltigt säkert heltal: Fick ${issue.received}`, 
-    size:              (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    slug:              (issue) => `Ogiltig slug: Fick ${issue.received}`,
-    someItem:          (issue) => `Ogiltigt element: Fick ${issue.received}`,
-    startsWith:        (issue) => `Ogiltig start: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    stringifyJson:     (issue) => `Ogiltig JSON: Fick ${issue.received}`,
-    toBigint:          (issue) => `Ogiltig BigInt: Fick ${issue.received}`,
-    toDate:            (issue) => `Ogiltigt datum: Fick ${issue.received}`,
-    toNumber:          (issue) => `Ogiltigt nummer: Fick ${issue.received}`,
-    toString:          (issue) => `Ogiltig sträng: Fick ${issue.received}`,
-    trimmed:           (issue) => `Ogiltigt blanktecken: Fick ${issue.received}`,
-    ulid:              (issue) => `Ogiltigt ULID: Fick ${issue.received}`,
-    url:               (issue) => `Ogiltig URL: Fick ${issue.received}`,
-    uuid:              (issue) => `Ogiltigt UUID: Fick ${issue.received}`,
-    value:             (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    values:            (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`,
-    words:             (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`,
-  },
-};
+export const lang = 'sv';
 
-export default language;
+export const base64: Message = (issue) => `Ogiltig Base64: Fick ${issue.received}`;
+export const bic: Message = (issue) => `Ogiltigt BIC: Fick ${issue.received}`;
+export const bytes: Message = (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const check: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const checkAsync: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const checkItems: Message = (issue) => `Ogiltigt element: Fick ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Ogiltigt element: Fick ${issue.received}`;
+export const codePoints: Message = (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const creditCard: Message = (issue) => `Ogiltigt kreditkort: Fick ${issue.received}`;
+export const cuid2: Message = (issue) => `Ogiltigt Cuid2: Fick ${issue.received}`;
+export const decimal: Message = (issue) => `Ogiltig decimal: Fick ${issue.received}`;
+export const digits: Message = (issue) => `Ogiltigt nummer: Fick ${issue.received}`;
+export const domain: Message = (issue) => `Ogiltig domän: Fick ${issue.received}`;
+export const email: Message = (issue) => `Ogiltig email: Fick ${issue.received}`;
+export const emoji: Message = (issue) => `Ogiltig emoji: Fick ${issue.received}`;
+export const empty: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const endsWith: Message = (issue) => `Ogiltigt slut: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const entries: Message = (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const everyItem: Message = (issue) => `Ogiltigt element: Fick ${issue.received}`;
+export const excludes: Message = (issue) => `Ogiltigt innehåll: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const finite: Message = (issue) => `Ogiltig ändlig: Fick ${issue.received}`;
+export const graphemes: Message = (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const gtValue: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const guard: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const hash: Message = (issue) => `Ogiltig hash: Fick ${issue.received}`;
+export const hexColor: Message = (issue) => `Ogiltig hexadecimal färg: Fick ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Ogiltig hexadecimal: Fick ${issue.received}`;
+export const imei: Message = (issue) => `Ogiltigt IMEI: Fick ${issue.received}`;
+export const includes: Message = (issue) => `Ogiltigt innehåll: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const integer: Message = (issue) => `Ogiltigt heltal: Fick ${issue.received}`;
+export const ip: Message = (issue) => `Ogiltig IP: Fick ${issue.received}`;
+export const ipv4: Message = (issue) => `Ogiltig IPv4: Fick ${issue.received}`;
+export const ipv6: Message = (issue) => `Ogiltig IPv6: Fick ${issue.received}`;
+export const isbn: Message = (issue) => `Ogiltig ISBN: Fick ${issue.received}`;
+export const isoDate: Message = (issue) => `Ogiltigt datum: Fick ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Ogiltig datum-tid: Fick ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Ogiltig datum-tid med sekunder: Fick ${issue.received}`;
+export const isoTime: Message = (issue) => `Ogiltig tid: Fick ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Ogiltig sekund: Fick ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Ogiltig tidsstämpel: Fick ${issue.received}`;
+export const isoWeek: Message = (issue) => `Ogiltig vecka: Fick ${issue.received}`;
+export const isrc: Message = (issue) => `Ogiltig ISRC: Fick ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Ogiltig kompakt JWS: Fick ${issue.received}`;
+export const ksuid: Message = (issue) => `Ogiltigt KSUID: Fick ${issue.received}`;
+export const length: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const ltValue: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const mac: Message = (issue) => `Ogiltig MAC: Fick ${issue.received}`;
+export const mac48: Message = (issue) => `Ogiltig 48-bit MAC: Fick ${issue.received}`;
+export const mac64: Message = (issue) => `Ogiltig 64-bit MAC: Fick ${issue.received}`;
+export const maxBytes: Message = (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxCodePoints: Message = (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxEntries: Message = (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxLength: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxSize: Message = (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxValue: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const maxWords: Message = (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const mimeType: Message = (issue) => `Ogiltig MIME typ: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minBytes: Message = (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minCodePoints: Message = (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minEntries: Message = (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minLength: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minSize: Message = (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minValue: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const minWords: Message = (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const multipleOf: Message = (issue) => `Ogiltig multipel: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const nanoid: Message = (issue) => `Ogiltigt Nano ID: Fick ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Ogiltigt blanktecken: Fick ${issue.received}`;
+export const notBytes: Message = (issue) => `Ogiltiga bytes: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notCodePoints: Message = (issue) => `Ogiltigt antal kodpunkter: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notEntries: Message = (issue) => `Ogiltigt antal poster: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Ogiltigt grafem: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notLength: Message = (issue) => `Ogiltig längd: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notSize: Message = (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notValue: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notValues: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const notWords: Message = (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const octal: Message = (issue) => `Ogiltig oktal: Fick ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Ogiltigt booleskt värde: Fick ${issue.received}`;
+export const parseJson: Message = (issue) => `Ogiltig JSON: Fick ${issue.received}`;
+export const partialCheck: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const rawCheck: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const rawTransform: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Ogiltig indata: Fick ${issue.received}`;
+export const regex: Message = (issue) => `Ogiltigt format: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Ogiltig e-post: Fick ${issue.received}`;
+export const safeInteger: Message = (issue) => `Ogiltigt säkert heltal: Fick ${issue.received}`;
+export const schema: Message = (issue) => `Ogiltig typ: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const size: Message = (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const slug: Message = (issue) => `Ogiltig slug: Fick ${issue.received}`;
+export const someItem: Message = (issue) => `Ogiltigt element: Fick ${issue.received}`;
+export const startsWith: Message = (issue) => `Ogiltig start: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Ogiltig JSON: Fick ${issue.received}`;
+export const toBigint: Message = (issue) => `Ogiltig BigInt: Fick ${issue.received}`;
+export const toDate: Message = (issue) => `Ogiltigt datum: Fick ${issue.received}`;
+export const toNumber: Message = (issue) => `Ogiltigt nummer: Fick ${issue.received}`;
+export const toString: Message = (issue) => `Ogiltig sträng: Fick ${issue.received}`;
+export const trimmed: Message = (issue) => `Ogiltigt blanktecken: Fick ${issue.received}`;
+export const ulid: Message = (issue) => `Ogiltigt ULID: Fick ${issue.received}`;
+export const url: Message = (issue) => `Ogiltig URL: Fick ${issue.received}`;
+export const uuid: Message = (issue) => `Ogiltigt UUID: Fick ${issue.received}`;
+export const value: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const values: Message = (issue) => `Ogiltigt värde: Förväntade ${issue.expected}, men fick ${issue.received}`;
+export const words: Message = (issue) => `Ogiltigt ord: Förväntade ${issue.expected}, men fick ${issue.received}`;

@@ -1,0 +1,49 @@
+{
+  "name": "@valibot/i18n",
+  "version": "1.3.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./all": "./src/all.ts",
+    "./ar": "./src/ar.ts",
+    "./az": "./src/az.ts",
+    "./ca": "./src/ca.ts",
+    "./cs": "./src/cs.ts",
+    "./de": "./src/de.ts",
+    "./el": "./src/el.ts",
+    "./en": "./src/en.ts",
+    "./es": "./src/es.ts",
+    "./fa": "./src/fa.ts",
+    "./fi": "./src/fi.ts",
+    "./fr": "./src/fr.ts",
+    "./hu": "./src/hu.ts",
+    "./id": "./src/id.ts",
+    "./it": "./src/it.ts",
+    "./ja": "./src/ja.ts",
+    "./ko": "./src/ko.ts",
+    "./kr": "./src/kr.ts",
+    "./mn": "./src/mn.ts",
+    "./nb": "./src/nb.ts",
+    "./nl": "./src/nl.ts",
+    "./nn": "./src/nn.ts",
+    "./pl": "./src/pl.ts",
+    "./pt": "./src/pt.ts",
+    "./ro": "./src/ro.ts",
+    "./ru": "./src/ru.ts",
+    "./rw": "./src/rw.ts",
+    "./sk": "./src/sk.ts",
+    "./sl": "./src/sl.ts",
+    "./sv": "./src/sv.ts",
+    "./tr": "./src/tr.ts",
+    "./uk": "./src/uk.ts",
+    "./uz": "./src/uz.ts",
+    "./vi": "./src/vi.ts",
+    "./zh-CN": "./src/zh-CN.ts",
+    "./zh-TW": "./src/zh-TW.ts"
+  },
+  "imports": {
+    "valibot": "jsr:@valibot/valibot@^1.5.0"
+  },
+  "publish": {
+    "include": ["src/*.ts", "README.md", "LICENSE.md"]
+  }
+}

@@ -4,6 +4,12 @@ module.exports = {
     'prettier-plugin-tailwindcss',
   ],
   printWidth: 80,
+  overrides: [
+    {
+      files: 'packages/i18n/src/{[a-z][a-z],[a-z][a-z]-*}.ts',
+      options: { printWidth: 140 },
+    },
+  ],
   tabWidth: 2,
   useTabs: false,
   semi: true,

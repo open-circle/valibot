@@ -1,118 +1,115 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'de',
-  schema:              (issue) => `Ungültiger Typ: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-  specific: {
-    base64:            (issue) => `Ungültiges Base64: ${issue.received} erhalten`,
-    bic:               (issue) => `Ungültiger BIC: ${issue.received} erhalten`,
-    bytes:             (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    check:             (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    checkAsync:        (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    checkItems:        (issue) => `Ungültiges Element: ${issue.received} erhalten`,
-    checkItemsAsync:   (issue) => `Ungültiges Element: ${issue.received} erhalten`,
-    codePoints:        (issue) => `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    creditCard:        (issue) => `Ungültige Kreditkarte: ${issue.received} erhalten`,
-    cuid2:             (issue) => `Ungültige Cuid2: ${issue.received} erhalten`,
-    decimal:           (issue) => `Ungültige Dezimale: ${issue.received} erhalten`,
-    digits:            (issue) => `Ungültige Ziffern: ${issue.received} erhalten`,
-    domain:            (issue) => `Ungültige Domain: ${issue.received} erhalten`,
-    email:             (issue) => `Ungültige E-Mail: ${issue.received} erhalten`,
-    emoji:             (issue) => `Ungültiges Emoji: ${issue.received} erhalten`,
-    empty:             (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    endsWith:          (issue) => `Ungültiges Ende: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    entries:           (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    everyItem:         (issue) => `Ungültiges Element: ${issue.received} erhalten`,
-    excludes:          (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    finite:            (issue) => `Ungültiges Endliche: ${issue.received} erhalten`,
-    graphemes:         (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    gtValue:           (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    guard:             (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    hash:              (issue) => `Ungültiger Hash: ${issue.received} erhalten`,
-    hexadecimal:       (issue) => `Ungültige Hexadezimale: ${issue.received} erhalten`,
-    hexColor:          (issue) => `Ungültige Hex-Farbe: ${issue.received} erhalten`,
-    imei:              (issue) => `Ungültige IMEI: ${issue.received} erhalten`,
-    includes:          (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    integer:           (issue) => `Ungültige Ganzzahl: ${issue.received} erhalten`,
-    ip:                (issue) => `Ungültige IP: ${issue.received} erhalten`,
-    ipv4:              (issue) => `Ungültige IPv4: ${issue.received} erhalten`,
-    ipv6:              (issue) => `Ungültige IPv6: ${issue.received} erhalten`,
-    isbn:              (issue) => `Ungültige ISBN: ${issue.received} erhalten`,
-    isoDate:           (issue) => `Ungültiges Datum: ${issue.received} erhalten`,
-    isoDateTime:       (issue) => `Ungültige Datums-Zeit: ${issue.received} erhalten`,
-    isoDateTimeSecond: (issue) => `Ungültige Datums-Zeit mit Sekunden: ${issue.received} erhalten`,
-    isoTime:           (issue) => `Ungültige Zeit: ${issue.received} erhalten`,
-    isoTimeSecond:     (issue) => `Ungültige Zeitsekunde: ${issue.received} erhalten`,
-    isoTimestamp:      (issue) => `Ungültiger Zeitstempel: ${issue.received} erhalten`,
-    isoWeek:           (issue) => `Ungültige Woche: ${issue.received} erhalten`,
-    isrc:              (issue) => `Ungültige ISRC: ${issue.received} erhalten`,
-    jwsCompact:        (issue) => `Ungültiges kompaktes JWS: ${issue.received} erhalten`,
-    ksuid:             (issue) => `Ungültige KSUID: ${issue.received} erhalten`,
-    length:            (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    ltValue:           (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    mac:               (issue) => `Ungültige MAC: ${issue.received} erhalten`,
-    mac48:             (issue) => `Ungültige 48-bit MAC: ${issue.received} erhalten`,
-    mac64:             (issue) => `Ungültige 64-bit MAC: ${issue.received} erhalten`,
-    maxBytes:          (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxCodePoints:     (issue) => `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxEntries:        (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxGraphemes:      (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxLength:         (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxSize:           (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxValue:          (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    maxWords:          (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    mimeType:          (issue) => `Ungültiger MIME-Typ: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minBytes:          (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minCodePoints:     (issue) => `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minEntries:        (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minGraphemes:      (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minLength:         (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minSize:           (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minValue:          (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    minWords:          (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    multipleOf:        (issue) => `Ungültiges Vielfaches: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    nanoid:            (issue) => `Ungültige Nano-ID: ${issue.received} erhalten`,
-    nonEmpty:          (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    nonTrimmed:        (issue) => `Ungültiger Leerraum: ${issue.received} erhalten`,
-    notBytes:          (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notCodePoints:     (issue) => `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notEntries:        (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notGraphemes:      (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notLength:         (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notSize:           (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notValue:          (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notValues:         (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    notWords:          (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    octal:             (issue) => `Ungültiges Octal: ${issue.received} erhalten`,
-    parseBoolean:      (issue) => `Ungültiger boolescher Wert: ${issue.received} erhalten`,
-    parseJson:         (issue) => `Ungültiges JSON: ${issue.received} erhalten`,
-    partialCheck:      (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    partialCheckAsync: (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    rawCheck:          (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    rawCheckAsync:     (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    rawTransform:      (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    rawTransformAsync: (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
-    regex:             (issue) => `Ungültiges Format: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    rfcEmail:          (issue) => `Ungültige E-Mail: ${issue.received} erhalten`,
-    safeInteger:       (issue) => `Ungültige sichere Ganzzahl: ${issue.received} erhalten`,
-    size:              (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    slug:              (issue) => `Ungültiger Slug: ${issue.received} erhalten`,
-    someItem:          (issue) => `Ungültiges Element: ${issue.received} erhalten`,
-    startsWith:        (issue) => `Ungültiger Start: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    stringifyJson:     (issue) => `Ungültiges JSON: ${issue.received} erhalten`,
-    toBigint:          (issue) => `Ungültiger BigInt: ${issue.received} erhalten`,
-    toDate:            (issue) => `Ungültiges Datum: ${issue.received} erhalten`,
-    toNumber:          (issue) => `Ungültige Zahl: ${issue.received} erhalten`,
-    toString:          (issue) => `Ungültige Zeichenkette: ${issue.received} erhalten`,
-    trimmed:           (issue) => `Ungültiger Leerraum: ${issue.received} erhalten`,
-    ulid:              (issue) => `Ungültige ULID: ${issue.received} erhalten`,
-    url:               (issue) => `Ungültige URL: ${issue.received} erhalten`,
-    uuid:              (issue) => `Ungültige UUID: ${issue.received} erhalten`,
-    value:             (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    values:            (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-    words:             (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`,
-  },
-};
+export const lang = 'de';
 
-export default language;
+export const base64: Message = (issue) => `Ungültiges Base64: ${issue.received} erhalten`;
+export const bic: Message = (issue) => `Ungültiger BIC: ${issue.received} erhalten`;
+export const bytes: Message = (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const check: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const checkAsync: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const checkItems: Message = (issue) => `Ungültiges Element: ${issue.received} erhalten`;
+export const checkItemsAsync: Message = (issue) => `Ungültiges Element: ${issue.received} erhalten`;
+export const codePoints: Message = (issue) => `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const creditCard: Message = (issue) => `Ungültige Kreditkarte: ${issue.received} erhalten`;
+export const cuid2: Message = (issue) => `Ungültige Cuid2: ${issue.received} erhalten`;
+export const decimal: Message = (issue) => `Ungültige Dezimale: ${issue.received} erhalten`;
+export const digits: Message = (issue) => `Ungültige Ziffern: ${issue.received} erhalten`;
+export const domain: Message = (issue) => `Ungültige Domain: ${issue.received} erhalten`;
+export const email: Message = (issue) => `Ungültige E-Mail: ${issue.received} erhalten`;
+export const emoji: Message = (issue) => `Ungültiges Emoji: ${issue.received} erhalten`;
+export const empty: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const endsWith: Message = (issue) => `Ungültiges Ende: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const entries: Message = (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const everyItem: Message = (issue) => `Ungültiges Element: ${issue.received} erhalten`;
+export const excludes: Message = (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const finite: Message = (issue) => `Ungültiges Endliche: ${issue.received} erhalten`;
+export const graphemes: Message = (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const gtValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const guard: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const hash: Message = (issue) => `Ungültiger Hash: ${issue.received} erhalten`;
+export const hexColor: Message = (issue) => `Ungültige Hex-Farbe: ${issue.received} erhalten`;
+export const hexadecimal: Message = (issue) => `Ungültige Hexadezimale: ${issue.received} erhalten`;
+export const imei: Message = (issue) => `Ungültige IMEI: ${issue.received} erhalten`;
+export const includes: Message = (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const integer: Message = (issue) => `Ungültige Ganzzahl: ${issue.received} erhalten`;
+export const ip: Message = (issue) => `Ungültige IP: ${issue.received} erhalten`;
+export const ipv4: Message = (issue) => `Ungültige IPv4: ${issue.received} erhalten`;
+export const ipv6: Message = (issue) => `Ungültige IPv6: ${issue.received} erhalten`;
+export const isbn: Message = (issue) => `Ungültige ISBN: ${issue.received} erhalten`;
+export const isoDate: Message = (issue) => `Ungültiges Datum: ${issue.received} erhalten`;
+export const isoDateTime: Message = (issue) => `Ungültige Datums-Zeit: ${issue.received} erhalten`;
+export const isoDateTimeSecond: Message = (issue) => `Ungültige Datums-Zeit mit Sekunden: ${issue.received} erhalten`;
+export const isoTime: Message = (issue) => `Ungültige Zeit: ${issue.received} erhalten`;
+export const isoTimeSecond: Message = (issue) => `Ungültige Zeitsekunde: ${issue.received} erhalten`;
+export const isoTimestamp: Message = (issue) => `Ungültiger Zeitstempel: ${issue.received} erhalten`;
+export const isoWeek: Message = (issue) => `Ungültige Woche: ${issue.received} erhalten`;
+export const isrc: Message = (issue) => `Ungültige ISRC: ${issue.received} erhalten`;
+export const jwsCompact: Message = (issue) => `Ungültiges kompaktes JWS: ${issue.received} erhalten`;
+export const ksuid: Message = (issue) => `Ungültige KSUID: ${issue.received} erhalten`;
+export const length: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const ltValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const mac: Message = (issue) => `Ungültige MAC: ${issue.received} erhalten`;
+export const mac48: Message = (issue) => `Ungültige 48-bit MAC: ${issue.received} erhalten`;
+export const mac64: Message = (issue) => `Ungültige 64-bit MAC: ${issue.received} erhalten`;
+export const maxBytes: Message = (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxCodePoints: Message = (issue) =>
+  `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxEntries: Message = (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxGraphemes: Message = (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxLength: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxSize: Message = (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const maxWords: Message = (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const mimeType: Message = (issue) => `Ungültiger MIME-Typ: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minBytes: Message = (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minCodePoints: Message = (issue) =>
+  `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minEntries: Message = (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minGraphemes: Message = (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minLength: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minSize: Message = (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const minWords: Message = (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const multipleOf: Message = (issue) => `Ungültiges Vielfaches: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const nanoid: Message = (issue) => `Ungültige Nano-ID: ${issue.received} erhalten`;
+export const nonEmpty: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const nonTrimmed: Message = (issue) => `Ungültiger Leerraum: ${issue.received} erhalten`;
+export const notBytes: Message = (issue) => `Ungültige Bytes: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notCodePoints: Message = (issue) =>
+  `Ungültige Anzahl an Codepoints: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notEntries: Message = (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notGraphemes: Message = (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notLength: Message = (issue) => `Ungültige Länge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notSize: Message = (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notValues: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const notWords: Message = (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const octal: Message = (issue) => `Ungültiges Octal: ${issue.received} erhalten`;
+export const parseBoolean: Message = (issue) => `Ungültiger boolescher Wert: ${issue.received} erhalten`;
+export const parseJson: Message = (issue) => `Ungültiges JSON: ${issue.received} erhalten`;
+export const partialCheck: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const partialCheckAsync: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const rawCheck: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const rawCheckAsync: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const rawTransform: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const rawTransformAsync: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
+export const regex: Message = (issue) => `Ungültiges Format: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const rfcEmail: Message = (issue) => `Ungültige E-Mail: ${issue.received} erhalten`;
+export const safeInteger: Message = (issue) => `Ungültige sichere Ganzzahl: ${issue.received} erhalten`;
+export const schema: Message = (issue) => `Ungültiger Typ: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const size: Message = (issue) => `Ungültige Größe: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const slug: Message = (issue) => `Ungültiger Slug: ${issue.received} erhalten`;
+export const someItem: Message = (issue) => `Ungültiges Element: ${issue.received} erhalten`;
+export const startsWith: Message = (issue) => `Ungültiger Start: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const stringifyJson: Message = (issue) => `Ungültiges JSON: ${issue.received} erhalten`;
+export const toBigint: Message = (issue) => `Ungültiger BigInt: ${issue.received} erhalten`;
+export const toDate: Message = (issue) => `Ungültiges Datum: ${issue.received} erhalten`;
+export const toNumber: Message = (issue) => `Ungültige Zahl: ${issue.received} erhalten`;
+export const toString: Message = (issue) => `Ungültige Zeichenkette: ${issue.received} erhalten`;
+export const trimmed: Message = (issue) => `Ungültiger Leerraum: ${issue.received} erhalten`;
+export const ulid: Message = (issue) => `Ungültige ULID: ${issue.received} erhalten`;
+export const url: Message = (issue) => `Ungültige URL: ${issue.received} erhalten`;
+export const uuid: Message = (issue) => `Ungültige UUID: ${issue.received} erhalten`;
+export const value: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const values: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
+export const words: Message = (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`;

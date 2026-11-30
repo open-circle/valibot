@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'nn',
-  schema:              (issue) => `Ugyldig type: Forventa ${issue.expected}, men mottok ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Ugyldig Base64: Mottok ${issue.received}`,
-    bic:               (issue) => `Ugyldig BIC: Mottok ${issue.received}`,
-    bytes:             (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    check:             (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    checkAsync:        (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    checkItems:        (issue) => `Ugyldig element: Mottok ${issue.received}`,
-    checkItemsAsync:   (issue) => `Ugyldig element: Mottok ${issue.received}`,
-    codePoints:        (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    creditCard:        (issue) => `Ugyldig kredittkort: Mottok ${issue.received}`,
-    cuid2:             (issue) => `Ugyldig Cuid2: Mottok ${issue.received}`,
-    decimal:           (issue) => `Ugyldig desimal: Mottok ${issue.received}`,
-    digits:            (issue) => `Ugyldig siffer: Mottok ${issue.received}`,
-    domain:            (issue) => `Ugyldig domene: Mottok ${issue.received}`,
-    email:             (issue) => `Ugyldig e-post: Mottok ${issue.received}`,
-    emoji:             (issue) => `Ugyldig emoji: Mottok ${issue.received}`,
-    empty:             (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    endsWith:          (issue) => `Ugyldig slutt: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    entries:           (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    everyItem:         (issue) => `Ugyldig element: Mottok ${issue.received}`,
-    excludes:          (issue) => `Ugyldig innhald: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    finite:            (issue) => `Ugyldig endeleg: Mottok ${issue.received}`,
-    graphemes:         (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    gtValue:           (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    guard:             (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    hash:              (issue) => `Ugyldig hash: Mottok ${issue.received}`,
-    hexadecimal:       (issue) => `Ugyldig heksadesimal: Mottok ${issue.received}`,
-    hexColor:          (issue) => `Ugyldig heksadesimal farge: Mottok ${issue.received}`,
-    imei:              (issue) => `Ugyldig IMEI: Mottok ${issue.received}`,
-    includes:          (issue) => `Ugyldig innhald: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    integer:           (issue) => `Ugyldig heiltal: Mottok ${issue.received}`,
-    ip:                (issue) => `Ugyldig IP: Mottok ${issue.received}`,
-    ipv4:              (issue) => `Ugyldig IPv4: Mottok ${issue.received}`,
-    ipv6:              (issue) => `Ugyldig IPv6: Mottok ${issue.received}`,
-    isbn:              (issue) => `Ugyldig ISBN: Mottok ${issue.received}`,
-    isoDate:           (issue) => `Ugyldig dato: Mottok ${issue.received}`,
-    isoDateTime:       (issue) => `Ugyldig dato-klokkeslett: Mottok ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Ugyldig dato-klokkeslett med sekund: Mottok ${issue.received}`,
-    isoTime:           (issue) => `Ugyldig tid: Mottok ${issue.received}`,
-    isoTimeSecond:     (issue) => `Ugyldig tidssekund: Mottok ${issue.received}`,
-    isoTimestamp:      (issue) => `Ugyldig tidsstempel: Mottok ${issue.received}`,
-    isoWeek:           (issue) => `Ugyldig veke: Mottok ${issue.received}`,
-    isrc:              (issue) => `Ugyldig ISRC: Mottok ${issue.received}`,
-    jwsCompact:        (issue) => `Ugyldig kompakt JWS: Mottok ${issue.received}`,
-    ksuid:             (issue) => `Ugyldig KSUID: Mottok ${issue.received}`,
-    length:            (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    ltValue:           (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    mac:               (issue) => `Ugyldig MAC: Mottok ${issue.received}`,
-    mac48:             (issue) => `Ugyldig 48-bit MAC: Mottok ${issue.received}`,
-    mac64:             (issue) => `Ugyldig 64-bit MAC: Mottok ${issue.received}`,
-    maxBytes:          (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxCodePoints:     (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxEntries:        (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxGraphemes:      (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxLength:         (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxSize:           (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxValue:          (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    maxWords:          (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    mimeType:          (issue) => `Ugyldig MIME-type: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minBytes:          (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minCodePoints:     (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minEntries:        (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minGraphemes:      (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minLength:         (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minSize:           (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minValue:          (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    minWords:          (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    multipleOf:        (issue) => `Ugyldig multiplum: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    nanoid:            (issue) => `Ugyldig Nano ID: Mottok ${issue.received}`,
-    nonEmpty:          (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    nonTrimmed:        (issue) => `Ugyldig blankteikn: Mottok ${issue.received}`,
-    notBytes:          (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notCodePoints:     (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notEntries:        (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notGraphemes:      (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notLength:         (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notSize:           (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notValue:          (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notValues:         (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    notWords:          (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    octal:             (issue) => `Ugyldig oktal: Mottok ${issue.received}`,
-    parseBoolean:      (issue) => `Ugyldig boolsk verdi: Mottok ${issue.received}`,
-    parseJson:         (issue) => `Ugyldig JSON: Mottok ${issue.received}`,
-    partialCheck:      (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    partialCheckAsync: (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    rawCheck:          (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    rawCheckAsync:     (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    rawTransform:      (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    rawTransformAsync: (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
-    regex:             (issue) => `Ugyldig format: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    rfcEmail:          (issue) => `Ugyldig e-post: Mottok ${issue.received}`,
-    safeInteger:       (issue) => `Ugyldig sikkert heiltal: Mottok ${issue.received}`,
-    size:              (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    slug:              (issue) => `Ugyldig slug: Mottok ${issue.received}`,
-    someItem:          (issue) => `Ugyldig element: Mottok ${issue.received}`,
-    startsWith:        (issue) => `Ugyldig start: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    stringifyJson:     (issue) => `Ugyldig JSON: Mottok ${issue.received}`,
-    toBigint:          (issue) => `Ugyldig BigInt: Mottok ${issue.received}`,
-    toDate:            (issue) => `Ugyldig dato: Mottok ${issue.received}`,
-    toNumber:          (issue) => `Ugyldig tal: Mottok ${issue.received}`,
-    toString:          (issue) => `Ugyldig streng: Mottok ${issue.received}`,
-    trimmed:           (issue) => `Ugyldig blankteikn: Mottok ${issue.received}`,
-    ulid:              (issue) => `Ugyldig ULID: Mottok ${issue.received}`,
-    url:               (issue) => `Ugyldig URL: Mottok ${issue.received}`,
-    uuid:              (issue) => `Ugyldig UUID: Mottok ${issue.received}`,
-    value:             (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    values:            (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`,
-    words:             (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`,
-  },
-};
+export const lang = 'nn';
 
-export default language;
+export const base64: Message = (issue) => `Ugyldig Base64: Mottok ${issue.received}`;
+export const bic: Message = (issue) => `Ugyldig BIC: Mottok ${issue.received}`;
+export const bytes: Message = (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const check: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const checkAsync: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const checkItems: Message = (issue) => `Ugyldig element: Mottok ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Ugyldig element: Mottok ${issue.received}`;
+export const codePoints: Message = (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const creditCard: Message = (issue) => `Ugyldig kredittkort: Mottok ${issue.received}`;
+export const cuid2: Message = (issue) => `Ugyldig Cuid2: Mottok ${issue.received}`;
+export const decimal: Message = (issue) => `Ugyldig desimal: Mottok ${issue.received}`;
+export const digits: Message = (issue) => `Ugyldig siffer: Mottok ${issue.received}`;
+export const domain: Message = (issue) => `Ugyldig domene: Mottok ${issue.received}`;
+export const email: Message = (issue) => `Ugyldig e-post: Mottok ${issue.received}`;
+export const emoji: Message = (issue) => `Ugyldig emoji: Mottok ${issue.received}`;
+export const empty: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const endsWith: Message = (issue) => `Ugyldig slutt: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const entries: Message = (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const everyItem: Message = (issue) => `Ugyldig element: Mottok ${issue.received}`;
+export const excludes: Message = (issue) => `Ugyldig innhald: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const finite: Message = (issue) => `Ugyldig endeleg: Mottok ${issue.received}`;
+export const graphemes: Message = (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const gtValue: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const guard: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const hash: Message = (issue) => `Ugyldig hash: Mottok ${issue.received}`;
+export const hexColor: Message = (issue) => `Ugyldig heksadesimal farge: Mottok ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Ugyldig heksadesimal: Mottok ${issue.received}`;
+export const imei: Message = (issue) => `Ugyldig IMEI: Mottok ${issue.received}`;
+export const includes: Message = (issue) => `Ugyldig innhald: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const integer: Message = (issue) => `Ugyldig heiltal: Mottok ${issue.received}`;
+export const ip: Message = (issue) => `Ugyldig IP: Mottok ${issue.received}`;
+export const ipv4: Message = (issue) => `Ugyldig IPv4: Mottok ${issue.received}`;
+export const ipv6: Message = (issue) => `Ugyldig IPv6: Mottok ${issue.received}`;
+export const isbn: Message = (issue) => `Ugyldig ISBN: Mottok ${issue.received}`;
+export const isoDate: Message = (issue) => `Ugyldig dato: Mottok ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Ugyldig dato-klokkeslett: Mottok ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Ugyldig dato-klokkeslett med sekund: Mottok ${issue.received}`;
+export const isoTime: Message = (issue) => `Ugyldig tid: Mottok ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Ugyldig tidssekund: Mottok ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Ugyldig tidsstempel: Mottok ${issue.received}`;
+export const isoWeek: Message = (issue) => `Ugyldig veke: Mottok ${issue.received}`;
+export const isrc: Message = (issue) => `Ugyldig ISRC: Mottok ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Ugyldig kompakt JWS: Mottok ${issue.received}`;
+export const ksuid: Message = (issue) => `Ugyldig KSUID: Mottok ${issue.received}`;
+export const length: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const ltValue: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const mac: Message = (issue) => `Ugyldig MAC: Mottok ${issue.received}`;
+export const mac48: Message = (issue) => `Ugyldig 48-bit MAC: Mottok ${issue.received}`;
+export const mac64: Message = (issue) => `Ugyldig 64-bit MAC: Mottok ${issue.received}`;
+export const maxBytes: Message = (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxCodePoints: Message = (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxEntries: Message = (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxLength: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxSize: Message = (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxValue: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const maxWords: Message = (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const mimeType: Message = (issue) => `Ugyldig MIME-type: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minBytes: Message = (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minCodePoints: Message = (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minEntries: Message = (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minLength: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minSize: Message = (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minValue: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const minWords: Message = (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const multipleOf: Message = (issue) => `Ugyldig multiplum: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const nanoid: Message = (issue) => `Ugyldig Nano ID: Mottok ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Ugyldig blankteikn: Mottok ${issue.received}`;
+export const notBytes: Message = (issue) => `Ugyldige bytes: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notCodePoints: Message = (issue) => `Ugyldig tal på kodepunkt: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notEntries: Message = (issue) => `Ugyldige oppføringar: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Ugyldig grafem: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notLength: Message = (issue) => `Ugyldig lengde: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notSize: Message = (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notValue: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notValues: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const notWords: Message = (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const octal: Message = (issue) => `Ugyldig oktal: Mottok ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Ugyldig boolsk verdi: Mottok ${issue.received}`;
+export const parseJson: Message = (issue) => `Ugyldig JSON: Mottok ${issue.received}`;
+export const partialCheck: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const rawCheck: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const rawTransform: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Ugyldig inndata: Mottok ${issue.received}`;
+export const regex: Message = (issue) => `Ugyldig format: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Ugyldig e-post: Mottok ${issue.received}`;
+export const safeInteger: Message = (issue) => `Ugyldig sikkert heiltal: Mottok ${issue.received}`;
+export const schema: Message = (issue) => `Ugyldig type: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const size: Message = (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const slug: Message = (issue) => `Ugyldig slug: Mottok ${issue.received}`;
+export const someItem: Message = (issue) => `Ugyldig element: Mottok ${issue.received}`;
+export const startsWith: Message = (issue) => `Ugyldig start: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Ugyldig JSON: Mottok ${issue.received}`;
+export const toBigint: Message = (issue) => `Ugyldig BigInt: Mottok ${issue.received}`;
+export const toDate: Message = (issue) => `Ugyldig dato: Mottok ${issue.received}`;
+export const toNumber: Message = (issue) => `Ugyldig tal: Mottok ${issue.received}`;
+export const toString: Message = (issue) => `Ugyldig streng: Mottok ${issue.received}`;
+export const trimmed: Message = (issue) => `Ugyldig blankteikn: Mottok ${issue.received}`;
+export const ulid: Message = (issue) => `Ugyldig ULID: Mottok ${issue.received}`;
+export const url: Message = (issue) => `Ugyldig URL: Mottok ${issue.received}`;
+export const uuid: Message = (issue) => `Ugyldig UUID: Mottok ${issue.received}`;
+export const value: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const values: Message = (issue) => `Ugyldig verdi: Forventa ${issue.expected}, men mottok ${issue.received}`;
+export const words: Message = (issue) => `Ugyldig ord: Forventa ${issue.expected}, men mottok ${issue.received}`;

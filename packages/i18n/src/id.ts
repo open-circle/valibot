@@ -1,118 +1,118 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'id',
-  schema:              (issue) => `Tipe tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 tidak valid: Menerima ${issue.received}`,
-    bic:               (issue) => `BIC tidak valid: Menerima ${issue.received}`,
-    bytes:             (issue) => `Byte tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    check:             (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    checkAsync:        (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    checkItems:        (issue) => `Item tidak valid: Menerima ${issue.received}`,
-    checkItemsAsync:   (issue) => `Item tidak valid: Menerima ${issue.received}`,
-    codePoints:        (issue) => `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    creditCard:        (issue) => `Kartu kredit tidak valid: Menerima ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 tidak valid: Menerima ${issue.received}`,
-    decimal:           (issue) => `Desimal tidak valid: Menerima ${issue.received}`,
-    digits:            (issue) => `Digit tidak valid: Menerima ${issue.received}`,
-    domain:            (issue) => `Domain tidak valid: Menerima ${issue.received}`,
-    email:             (issue) => `Email tidak valid: Menerima ${issue.received}`,
-    emoji:             (issue) => `Emoji tidak valid: Menerima ${issue.received}`,
-    empty:             (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    endsWith:          (issue) => `Akhiran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    entries:           (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    everyItem:         (issue) => `Item tidak valid: Menerima ${issue.received}`,
-    excludes:          (issue) => `Konten tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    finite:            (issue) => `Finite tidak valid: Menerima ${issue.received}`,
-    graphemes:         (issue) => `Grafem tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    gtValue:           (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    guard:             (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    hash:              (issue) => `Hash tidak valid: Menerima ${issue.received}`,
-    hexadecimal:       (issue) => `Heksadesimal tidak valid: Menerima ${issue.received}`,
-    hexColor:          (issue) => `Warna hex tidak valid: Menerima ${issue.received}`,
-    imei:              (issue) => `IMEI tidak valid: Menerima ${issue.received}`,
-    includes:          (issue) => `Konten tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    integer:           (issue) => `Bukan integer: Menerima ${issue.received}`,
-    ip:                (issue) => `IP tidak valid: Menerima ${issue.received}`,
-    ipv4:              (issue) => `IPv4 tidak valid: Menerima ${issue.received}`,
-    ipv6:              (issue) => `IPv6 tidak valid: Menerima ${issue.received}`,
-    isbn:              (issue) => `ISBN tidak valid: Menerima ${issue.received}`,
-    isoDate:           (issue) => `Tanggal tidak valid: Menerima ${issue.received}`,
-    isoDateTime:       (issue) => `Tanggal-waktu tidak valid: Menerima ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Tanggal-waktu dengan detik tidak valid: Menerima ${issue.received}`,
-    isoTime:           (issue) => `Waktu tidak valid: Menerima ${issue.received}`,
-    isoTimeSecond:     (issue) => `Detik waktu tidak valid: Menerima ${issue.received}`,
-    isoTimestamp:      (issue) => `Timestamp tidak valid: Menerima ${issue.received}`,
-    isoWeek:           (issue) => `Minggu tidak valid: Menerima ${issue.received}`,
-    isrc:              (issue) => `ISRC tidak valid: Menerima ${issue.received}`,
-    jwsCompact:        (issue) => `JWS ringkas tidak valid: Menerima ${issue.received}`,
-    ksuid:             (issue) => `KSUID tidak valid: Menerima ${issue.received}`,
-    length:            (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    ltValue:           (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    mac:               (issue) => `MAC tidak valid: Menerima ${issue.received}`,
-    mac48:             (issue) => `MAC 48-bit tidak valid: Menerima ${issue.received}`,
-    mac64:             (issue) => `MAC 64-bit tidak valid: Menerima ${issue.received}`,
-    maxBytes:          (issue) => `Byte maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxCodePoints:     (issue) => `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxEntries:        (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxGraphemes:      (issue) => `Grafem maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxLength:         (issue) => `Panjang maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxSize:           (issue) => `Ukuran maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxValue:          (issue) => `Nilai maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    maxWords:          (issue) => `Kata maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    mimeType:          (issue) => `Tipe MIME tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minBytes:          (issue) => `Byte minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minCodePoints:     (issue) => `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minEntries:        (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minGraphemes:      (issue) => `Grafem minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minLength:         (issue) => `Panjang minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minSize:           (issue) => `Ukuran minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minValue:          (issue) => `Nilai minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    minWords:          (issue) => `Kata minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    multipleOf:        (issue) => `Kelipatan tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    nanoid:            (issue) => `Nano ID tidak valid: Menerima ${issue.received}`,
-    nonEmpty:          (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    nonTrimmed:        (issue) => `Spasi kosong tidak valid: Menerima ${issue.received}`,
-    notBytes:          (issue) => `Byte tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notCodePoints:     (issue) => `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notEntries:        (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notGraphemes:      (issue) => `Grafem tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notLength:         (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notSize:           (issue) => `Ukuran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notValue:          (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notValues:         (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    notWords:          (issue) => `Kata tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    octal:             (issue) => `Oktal tidak valid: Menerima ${issue.received}`,
-    parseBoolean:      (issue) => `Boolean tidak valid: Menerima ${issue.received}`,
-    parseJson:         (issue) => `JSON tidak valid: Menerima ${issue.received}`,
-    partialCheck:      (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    partialCheckAsync: (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    rawCheck:          (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    rawCheckAsync:     (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    rawTransform:      (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    rawTransformAsync: (issue) => `Input tidak valid: Menerima ${issue.received}`,
-    regex:             (issue) => `Format tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    rfcEmail:          (issue) => `Email tidak valid: Menerima ${issue.received}`,
-    safeInteger:       (issue) => `Safe integer tidak valid: Menerima ${issue.received}`,
-    size:              (issue) => `Ukuran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    slug:              (issue) => `Slug tidak valid: Menerima ${issue.received}`,
-    someItem:          (issue) => `Item tidak valid: Menerima ${issue.received}`,
-    startsWith:        (issue) => `Awalan tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    stringifyJson:     (issue) => `JSON tidak valid: Menerima ${issue.received}`,
-    toBigint:          (issue) => `BigInt tidak valid: Menerima ${issue.received}`,
-    toDate:            (issue) => `Tanggal tidak valid: Menerima ${issue.received}`,
-    toNumber:          (issue) => `Angka tidak valid: Menerima ${issue.received}`,
-    toString:          (issue) => `String tidak valid: Menerima ${issue.received}`,
-    trimmed:           (issue) => `Spasi kosong tidak valid: Menerima ${issue.received}`,
-    ulid:              (issue) => `ULID tidak valid: Menerima ${issue.received}`,
-    url:               (issue) => `URL tidak valid: Menerima ${issue.received}`,
-    uuid:              (issue) => `UUID tidak valid: Menerima ${issue.received}`,
-    value:             (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    values:            (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-    words:             (issue) => `Kata tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
-  },
-};
+export const lang = 'id';
 
-export default language;
+export const base64: Message = (issue) => `Base64 tidak valid: Menerima ${issue.received}`;
+export const bic: Message = (issue) => `BIC tidak valid: Menerima ${issue.received}`;
+export const bytes: Message = (issue) => `Byte tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const check: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const checkAsync: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const checkItems: Message = (issue) => `Item tidak valid: Menerima ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Item tidak valid: Menerima ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const creditCard: Message = (issue) => `Kartu kredit tidak valid: Menerima ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 tidak valid: Menerima ${issue.received}`;
+export const decimal: Message = (issue) => `Desimal tidak valid: Menerima ${issue.received}`;
+export const digits: Message = (issue) => `Digit tidak valid: Menerima ${issue.received}`;
+export const domain: Message = (issue) => `Domain tidak valid: Menerima ${issue.received}`;
+export const email: Message = (issue) => `Email tidak valid: Menerima ${issue.received}`;
+export const emoji: Message = (issue) => `Emoji tidak valid: Menerima ${issue.received}`;
+export const empty: Message = (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const endsWith: Message = (issue) => `Akhiran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const entries: Message = (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const everyItem: Message = (issue) => `Item tidak valid: Menerima ${issue.received}`;
+export const excludes: Message = (issue) => `Konten tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const finite: Message = (issue) => `Finite tidak valid: Menerima ${issue.received}`;
+export const graphemes: Message = (issue) => `Grafem tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const gtValue: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const guard: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const hash: Message = (issue) => `Hash tidak valid: Menerima ${issue.received}`;
+export const hexColor: Message = (issue) => `Warna hex tidak valid: Menerima ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Heksadesimal tidak valid: Menerima ${issue.received}`;
+export const imei: Message = (issue) => `IMEI tidak valid: Menerima ${issue.received}`;
+export const includes: Message = (issue) => `Konten tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const integer: Message = (issue) => `Bukan integer: Menerima ${issue.received}`;
+export const ip: Message = (issue) => `IP tidak valid: Menerima ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 tidak valid: Menerima ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 tidak valid: Menerima ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN tidak valid: Menerima ${issue.received}`;
+export const isoDate: Message = (issue) => `Tanggal tidak valid: Menerima ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Tanggal-waktu tidak valid: Menerima ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Tanggal-waktu dengan detik tidak valid: Menerima ${issue.received}`;
+export const isoTime: Message = (issue) => `Waktu tidak valid: Menerima ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Detik waktu tidak valid: Menerima ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Timestamp tidak valid: Menerima ${issue.received}`;
+export const isoWeek: Message = (issue) => `Minggu tidak valid: Menerima ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC tidak valid: Menerima ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS ringkas tidak valid: Menerima ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID tidak valid: Menerima ${issue.received}`;
+export const length: Message = (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const ltValue: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const mac: Message = (issue) => `MAC tidak valid: Menerima ${issue.received}`;
+export const mac48: Message = (issue) => `MAC 48-bit tidak valid: Menerima ${issue.received}`;
+export const mac64: Message = (issue) => `MAC 64-bit tidak valid: Menerima ${issue.received}`;
+export const maxBytes: Message = (issue) => `Byte maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxEntries: Message = (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxGraphemes: Message = (issue) =>
+  `Grafem maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxLength: Message = (issue) => `Panjang maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxSize: Message = (issue) => `Ukuran maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxValue: Message = (issue) => `Nilai maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const maxWords: Message = (issue) => `Kata maksimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const mimeType: Message = (issue) => `Tipe MIME tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minBytes: Message = (issue) => `Byte minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minEntries: Message = (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minGraphemes: Message = (issue) =>
+  `Grafem minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minLength: Message = (issue) => `Panjang minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minSize: Message = (issue) => `Ukuran minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minValue: Message = (issue) => `Nilai minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const minWords: Message = (issue) => `Kata minimum tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const multipleOf: Message = (issue) => `Kelipatan tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const nanoid: Message = (issue) => `Nano ID tidak valid: Menerima ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Spasi kosong tidak valid: Menerima ${issue.received}`;
+export const notBytes: Message = (issue) => `Byte tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Jumlah titik kode tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notEntries: Message = (issue) => `Entri tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Grafem tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notLength: Message = (issue) => `Panjang tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notSize: Message = (issue) => `Ukuran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notValue: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notValues: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const notWords: Message = (issue) => `Kata tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const octal: Message = (issue) => `Oktal tidak valid: Menerima ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Boolean tidak valid: Menerima ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON tidak valid: Menerima ${issue.received}`;
+export const partialCheck: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const rawCheck: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const rawTransform: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Input tidak valid: Menerima ${issue.received}`;
+export const regex: Message = (issue) => `Format tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Email tidak valid: Menerima ${issue.received}`;
+export const safeInteger: Message = (issue) => `Safe integer tidak valid: Menerima ${issue.received}`;
+export const schema: Message = (issue) => `Tipe tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const size: Message = (issue) => `Ukuran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const slug: Message = (issue) => `Slug tidak valid: Menerima ${issue.received}`;
+export const someItem: Message = (issue) => `Item tidak valid: Menerima ${issue.received}`;
+export const startsWith: Message = (issue) => `Awalan tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON tidak valid: Menerima ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt tidak valid: Menerima ${issue.received}`;
+export const toDate: Message = (issue) => `Tanggal tidak valid: Menerima ${issue.received}`;
+export const toNumber: Message = (issue) => `Angka tidak valid: Menerima ${issue.received}`;
+export const toString: Message = (issue) => `String tidak valid: Menerima ${issue.received}`;
+export const trimmed: Message = (issue) => `Spasi kosong tidak valid: Menerima ${issue.received}`;
+export const ulid: Message = (issue) => `ULID tidak valid: Menerima ${issue.received}`;
+export const url: Message = (issue) => `URL tidak valid: Menerima ${issue.received}`;
+export const uuid: Message = (issue) => `UUID tidak valid: Menerima ${issue.received}`;
+export const value: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const values: Message = (issue) => `Nilai tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;
+export const words: Message = (issue) => `Kata tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`;

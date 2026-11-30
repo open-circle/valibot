@@ -1,118 +1,116 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'ru',
-  schema:              (issue) => `Неправильный тип: ожидалось ${issue.expected}, получено ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Неправильный Base64: получено ${issue.received}`,
-    bic:               (issue) => `Неправильный BIC: получено ${issue.received}`,
-    bytes:             (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    check:             (issue) => `Неправильные данные: получено ${issue.received}`,
-    checkAsync:        (issue) => `Неправильные данные: получено ${issue.received}`,
-    checkItems:        (issue) => `Неправильный элемент: получено ${issue.received}`,
-    checkItemsAsync:   (issue) => `Неправильный элемент: получено ${issue.received}`,
-    codePoints:        (issue) => `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`,
-    creditCard:        (issue) => `Неправильный номер кредитной карты: получено ${issue.received}`,
-    cuid2:             (issue) => `Неправильный Cuid2: получено ${issue.received}`,
-    decimal:           (issue) => `Неправильное десятичное значение: получено ${issue.received}`,
-    digits:            (issue) => `Неправильное число: получено ${issue.received}`,
-    domain:            (issue) => `Неправильный домен: получено ${issue.received}`,
-    email:             (issue) => `Неправильный email: получено ${issue.received}`,
-    emoji:             (issue) => `Неправильный эмодзи: получено ${issue.received}`,
-    empty:             (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    endsWith:          (issue) => `Неправильный конец: ожидалось ${issue.expected}, получено ${issue.received}`,
-    entries:           (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`,
-    everyItem:         (issue) => `Неправильный элемент: получено ${issue.received}`,
-    excludes:          (issue) => `Неправильное вхождение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    finite:            (issue) => `Неправильное конечное число: получено ${issue.received}`,
-    graphemes:         (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`,
-    gtValue:           (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    guard:             (issue) => `Неправильные данные: получено ${issue.received}`,
-    hash:              (issue) => `Неправильный хеш: получено ${issue.received}`,
-    hexadecimal:       (issue) => `Неправильное шестнадцатеричное значение: получено ${issue.received}`,
-    hexColor:          (issue) => `Неправильный шестнадцатеричный цвет: получено ${issue.received}`,
-    imei:              (issue) => `Неправильный IMEI: получено ${issue.received}`,
-    includes:          (issue) => `Неправильное вхождение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    integer:           (issue) => `Неправильное целое число: получено ${issue.received}`,
-    ip:                (issue) => `Неправильный IP: получено ${issue.received}`,
-    ipv4:              (issue) => `Неправильный IPv4: получено ${issue.received}`,
-    ipv6:              (issue) => `Неправильный IPv6: получено ${issue.received}`,
-    isbn:              (issue) => `Неправильный ISBN: получено ${issue.received}`,
-    isoDate:           (issue) => `Неправильная дата: получено ${issue.received}`,
-    isoDateTime:       (issue) => `Неправильные дата и время: получено ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Неправильные дата и время с секундами: получено ${issue.received}`,
-    isoTime:           (issue) => `Неправильное время: получено ${issue.received}`,
-    isoTimeSecond:     (issue) => `Неправильное время с секундами: получено ${issue.received}`,
-    isoTimestamp:      (issue) => `Неправильная метка времени: получено ${issue.received}`,
-    isoWeek:           (issue) => `Неправильная неделя: получено ${issue.received}`,
-    isrc:              (issue) => `Неправильный ISRC: получено ${issue.received}`,
-    jwsCompact:        (issue) => `Неправильный компактный JWS: получено ${issue.received}`,
-    ksuid:             (issue) => `Неправильный KSUID: получено ${issue.received}`,
-    length:            (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    ltValue:           (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    mac:               (issue) => `Неправильный MAC: получено ${issue.received}`,
-    mac48:             (issue) => `Неправильный 48-битный MAC: получено ${issue.received}`,
-    mac64:             (issue) => `Неправильный 64-битный MAC: получено ${issue.received}`,
-    maxBytes:          (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxCodePoints:     (issue) => `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxEntries:        (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxGraphemes:      (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxLength:         (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxSize:           (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxValue:          (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    maxWords:          (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    mimeType:          (issue) => `Неправильный MIME тип: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minBytes:          (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minCodePoints:     (issue) => `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minEntries:        (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minGraphemes:      (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minLength:         (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minSize:           (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minValue:          (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    minWords:          (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    multipleOf:        (issue) => `Неправильное кратное число: ожидалось ${issue.expected}, получено ${issue.received}`,
-    nanoid:            (issue) => `Неправильный Nano ID: получено ${issue.received}`,
-    nonEmpty:          (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    nonTrimmed:        (issue) => `Неправильные пробельные символы: получено ${issue.received}`,
-    notBytes:          (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notCodePoints:     (issue) => `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notEntries:        (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notGraphemes:      (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notLength:         (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notSize:           (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notValue:          (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notValues:         (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    notWords:          (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`,
-    octal:             (issue) => `Неправильный восьмеричное значение: получено ${issue.received}`,
-    parseBoolean:      (issue) => `Неправильное логическое значение: получено ${issue.received}`,
-    parseJson:         (issue) => `Неправильный JSON: получено ${issue.received}`,
-    partialCheck:      (issue) => `Неправильные данные: получено ${issue.received}`,
-    partialCheckAsync: (issue) => `Неправильные данные: получено ${issue.received}`,
-    rawCheck:          (issue) => `Неправильные данные: получено ${issue.received}`,
-    rawCheckAsync:     (issue) => `Неправильные данные: получено ${issue.received}`,
-    rawTransform:      (issue) => `Неправильные данные: получено ${issue.received}`,
-    rawTransformAsync: (issue) => `Неправильные данные: получено ${issue.received}`,
-    regex:             (issue) => `Неправильный формат: ожидалось ${issue.expected}, получено ${issue.received}`,
-    rfcEmail:          (issue) => `Неправильный email: получено ${issue.received}`,
-    safeInteger:       (issue) => `Неправильное безопасное целое число: получено ${issue.received}`,
-    size:              (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`,
-    slug:              (issue) => `Неправильный slug: получено ${issue.received}`,
-    someItem:          (issue) => `Неправильный элемент: получено ${issue.received}`,
-    startsWith:        (issue) => `Неправильное начало: ожидалось ${issue.expected}, получено ${issue.received}`,
-    stringifyJson:     (issue) => `Неправильный JSON: получено ${issue.received}`,
-    toBigint:          (issue) => `Неправильный BigInt: получено ${issue.received}`,
-    toDate:            (issue) => `Неправильная дата: получено ${issue.received}`,
-    toNumber:          (issue) => `Неправильное число: получено ${issue.received}`,
-    toString:          (issue) => `Неправильная строка: получено ${issue.received}`,
-    trimmed:           (issue) => `Неправильные пробельные символы: получено ${issue.received}`,
-    ulid:              (issue) => `Неправильный ULID: получено ${issue.received}`,
-    url:               (issue) => `Неправильный URL: получено ${issue.received}`,
-    uuid:              (issue) => `Неправильный UUID: получено ${issue.received}`,
-    value:             (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    values:            (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`,
-    words:             (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`,
-  },
-};
+export const lang = 'ru';
 
-export default language;
+export const base64: Message = (issue) => `Неправильный Base64: получено ${issue.received}`;
+export const bic: Message = (issue) => `Неправильный BIC: получено ${issue.received}`;
+export const bytes: Message = (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const check: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const checkAsync: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const checkItems: Message = (issue) => `Неправильный элемент: получено ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Неправильный элемент: получено ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const creditCard: Message = (issue) => `Неправильный номер кредитной карты: получено ${issue.received}`;
+export const cuid2: Message = (issue) => `Неправильный Cuid2: получено ${issue.received}`;
+export const decimal: Message = (issue) => `Неправильное десятичное значение: получено ${issue.received}`;
+export const digits: Message = (issue) => `Неправильное число: получено ${issue.received}`;
+export const domain: Message = (issue) => `Неправильный домен: получено ${issue.received}`;
+export const email: Message = (issue) => `Неправильный email: получено ${issue.received}`;
+export const emoji: Message = (issue) => `Неправильный эмодзи: получено ${issue.received}`;
+export const empty: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const endsWith: Message = (issue) => `Неправильный конец: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const entries: Message = (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const everyItem: Message = (issue) => `Неправильный элемент: получено ${issue.received}`;
+export const excludes: Message = (issue) => `Неправильное вхождение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const finite: Message = (issue) => `Неправильное конечное число: получено ${issue.received}`;
+export const graphemes: Message = (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const gtValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const guard: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const hash: Message = (issue) => `Неправильный хеш: получено ${issue.received}`;
+export const hexColor: Message = (issue) => `Неправильный шестнадцатеричный цвет: получено ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Неправильное шестнадцатеричное значение: получено ${issue.received}`;
+export const imei: Message = (issue) => `Неправильный IMEI: получено ${issue.received}`;
+export const includes: Message = (issue) => `Неправильное вхождение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const integer: Message = (issue) => `Неправильное целое число: получено ${issue.received}`;
+export const ip: Message = (issue) => `Неправильный IP: получено ${issue.received}`;
+export const ipv4: Message = (issue) => `Неправильный IPv4: получено ${issue.received}`;
+export const ipv6: Message = (issue) => `Неправильный IPv6: получено ${issue.received}`;
+export const isbn: Message = (issue) => `Неправильный ISBN: получено ${issue.received}`;
+export const isoDate: Message = (issue) => `Неправильная дата: получено ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Неправильные дата и время: получено ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Неправильные дата и время с секундами: получено ${issue.received}`;
+export const isoTime: Message = (issue) => `Неправильное время: получено ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Неправильное время с секундами: получено ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Неправильная метка времени: получено ${issue.received}`;
+export const isoWeek: Message = (issue) => `Неправильная неделя: получено ${issue.received}`;
+export const isrc: Message = (issue) => `Неправильный ISRC: получено ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Неправильный компактный JWS: получено ${issue.received}`;
+export const ksuid: Message = (issue) => `Неправильный KSUID: получено ${issue.received}`;
+export const length: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const ltValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const mac: Message = (issue) => `Неправильный MAC: получено ${issue.received}`;
+export const mac48: Message = (issue) => `Неправильный 48-битный MAC: получено ${issue.received}`;
+export const mac64: Message = (issue) => `Неправильный 64-битный MAC: получено ${issue.received}`;
+export const maxBytes: Message = (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxEntries: Message = (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxLength: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxSize: Message = (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const maxWords: Message = (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const mimeType: Message = (issue) => `Неправильный MIME тип: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minBytes: Message = (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minEntries: Message = (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minLength: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minSize: Message = (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const minWords: Message = (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const multipleOf: Message = (issue) => `Неправильное кратное число: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const nanoid: Message = (issue) => `Неправильный Nano ID: получено ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Неправильные пробельные символы: получено ${issue.received}`;
+export const notBytes: Message = (issue) => `Неправильное количество байтов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Неправильное количество кодовых точек: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notEntries: Message = (issue) => `Неправильное количество записей: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Неправильное количество графем: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notLength: Message = (issue) => `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notSize: Message = (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notValue: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notValues: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const notWords: Message = (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const octal: Message = (issue) => `Неправильный восьмеричное значение: получено ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Неправильное логическое значение: получено ${issue.received}`;
+export const parseJson: Message = (issue) => `Неправильный JSON: получено ${issue.received}`;
+export const partialCheck: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const rawCheck: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const rawTransform: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Неправильные данные: получено ${issue.received}`;
+export const regex: Message = (issue) => `Неправильный формат: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Неправильный email: получено ${issue.received}`;
+export const safeInteger: Message = (issue) => `Неправильное безопасное целое число: получено ${issue.received}`;
+export const schema: Message = (issue) => `Неправильный тип: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const size: Message = (issue) => `Неправильный размер: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const slug: Message = (issue) => `Неправильный slug: получено ${issue.received}`;
+export const someItem: Message = (issue) => `Неправильный элемент: получено ${issue.received}`;
+export const startsWith: Message = (issue) => `Неправильное начало: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Неправильный JSON: получено ${issue.received}`;
+export const toBigint: Message = (issue) => `Неправильный BigInt: получено ${issue.received}`;
+export const toDate: Message = (issue) => `Неправильная дата: получено ${issue.received}`;
+export const toNumber: Message = (issue) => `Неправильное число: получено ${issue.received}`;
+export const toString: Message = (issue) => `Неправильная строка: получено ${issue.received}`;
+export const trimmed: Message = (issue) => `Неправильные пробельные символы: получено ${issue.received}`;
+export const ulid: Message = (issue) => `Неправильный ULID: получено ${issue.received}`;
+export const url: Message = (issue) => `Неправильный URL: получено ${issue.received}`;
+export const uuid: Message = (issue) => `Неправильный UUID: получено ${issue.received}`;
+export const value: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const values: Message = (issue) => `Неправильное значение: ожидалось ${issue.expected}, получено ${issue.received}`;
+export const words: Message = (issue) => `Неправильное количество слов: ожидалось ${issue.expected}, получено ${issue.received}`;

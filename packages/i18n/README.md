@@ -2,9 +2,39 @@
 
 The official i18n translations for Valibot. See the [internationalization guide](https://valibot.dev/guides/internationalization/) for more details.
 
+## Usage
+
+`registerLocale(de)` makes German messages available. Valibot uses English by default. Select a language once for the application with `setGlobalConfig`, or pass `lang` to `parse` or `safeParse` for a single validation. The same schema works for every language.
+
+```js
+import { registerLocale } from '@valibot/i18n';
+import * as de from '@valibot/i18n/de';
+import { minLength as ruMinLength } from '@valibot/i18n/ru';
+import * as v from 'valibot';
+
+registerLocale(de);
+const Name = v.pipe(v.string(), v.minLength(3, ruMinLength));
+
+v.setGlobalConfig({ lang: 'de' });
+v.safeParse(Name, 42); // German by default
+v.safeParse(Name, 42, { lang: 'en' }); // English for this call
+v.safeParse(Name, 'Al'); // Russian for the minLength issue
+```
+
+Passing `ruMinLength` directly to the action makes that message Russian for every language setting. To let `lang` select it, register it once with `v.setSpecificMessage(v.minLength, ruMinLength, 'ru')` and use `v.minLength(3)` in the schema.
+
+When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For all non-English locales, call `registerAll()` from `@valibot/i18n/all`. CommonJS callers can use dynamic `import()`.
+
 ## Current status
 
-Valibot ships English messages by default, so this package publishes translated submodules for the languages below.
+Valibot provides built-in English messages when you select `{ lang: 'en' }`. Calling `registerAll()` leaves those messages in place. To use the package’s English messages explicitly, import the locale and register it:
+
+```ts
+import { registerLocale } from '@valibot/i18n';
+import * as en from '@valibot/i18n/en';
+
+registerLocale(en);
+```
 
 | Language               | Pull Request         | Status |
 | ---------------------- | -------------------- | ------ |
@@ -81,44 +111,73 @@ The deprecated `kr` submodule remains available as an alias of `ko` for compatib
 
 ## Getting started
 
-Step 1: Clone repository
+Clone the repository and enter the workspace.
 
 ```bash
 git clone git@github.com:open-circle/valibot.git
+cd valibot
 ```
 
-Step 2: Install dependencies
+Install the workspace dependencies and enter the i18n package.
 
 ```bash
 pnpm install
+cd packages/i18n
 ```
 
-Step 3: Build core library
+## Add a language
+
+### 1. Copy the English template
+
+From `packages/i18n`, copy the [English template](./src/en.ts) to a file named after the language code. Replace `<code>` with the new language code:
 
 ```bash
-cd ./library && pnpm build
+cp src/en.ts 'src/<code>.ts'
 ```
 
-Step 4: Change to directory
+### 2. Translate the messages
+
+In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language.
+
+For example, the template defines `minLength` as:
+
+```ts
+export const minLength: Message = (issue) =>
+  `Invalid length: Expected ${issue.expected} but received ${issue.received}`;
+```
+
+The [Russian locale](./src/ru.ts) translates the same message as follows:
+
+```ts
+export const minLength: Message = (issue) =>
+  `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+```
+
+Calling `registerLocale` registers the schema message and the messages for actions available in the installed version of Valibot.
+
+### 3. Make the language available
+
+- In [src/all.ts](./src/all.ts), import the new module alongside the other languages and call `registerLocale` with it inside `registerAll()`. Follow the existing `ru` entry.
+- In [package.json](./package.json), copy an existing language entry under `exports`. Use the key `"./<code>"`, set `import.types` to `"./dist/<code>.d.ts"` and `import.default` to `"./dist/<code>.js"`.
+- In [deno.json](./deno.json), add `"./<code>": "./src/<code>.ts"` under `exports`.
+- Add the language to the [current status table](#current-status).
+
+### 4. Check the translation
+
+Run `pnpm test` from `packages/i18n`. This builds the package, checks that each locale passed to `registerLocale` supplies the required messages, and tests registration across languages.
+
+Try the following example from the same directory. It uses Russian. Substitute your locale and its code to check your translation.
 
 ```bash
-cd ../packages/i18n
+node --input-type=module <<'JS'
+import { registerLocale } from '@valibot/i18n';
+import * as ru from '@valibot/i18n/ru';
+import * as v from 'valibot';
+
+registerLocale(ru);
+const schema = v.pipe(v.string(), v.minLength(8));
+console.log(v.safeParse(schema, 'abc', { lang: 'ru' }).issues[0].message);
+JS
 ```
 
-## Add language
-
-1. Add the ISO code to `src/types.ts`
-2. Duplicate `src/en.ts` and change file name to ISO code
-3. Change ISO code and translate messages in new file
-4. Import new language file in `scripts/build-npm.ts` and `scripts/build-jsr.ts`
-5. Add the new import to the `languages` array
-6. Update the "Current status" table in this README
-
-## Build library
-
-Execute build script
-
-```bash
-pnpm build.npm      # for npm
-pnpm build.jsr      # for JSR
-```
+When adding or renaming an action message across languages, update its Valibot export name in `messageKeys` in [src/index.ts](./src/index.ts) and update every locale, including the English template.

@@ -1,118 +1,118 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'sk',
-  schema:              (issue) => `Neplatný typ: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Neplatný Base64: Prijaté ${issue.received}`,
-    bic:               (issue) => `Neplatný BIC: Prijaté ${issue.received}`,
-    bytes:             (issue) => `Neplatné bajty: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    check:             (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    checkAsync:        (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    checkItems:        (issue) => `Neplatná položka: Prijaté ${issue.received}`,
-    checkItemsAsync:   (issue) => `Neplatná položka: Prijaté ${issue.received}`,
-    codePoints:        (issue) => `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    creditCard:        (issue) => `Neplatná kreditná karta: Prijaté ${issue.received}`,
-    cuid2:             (issue) => `Neplatné Cuid2: Prijaté ${issue.received}`,
-    decimal:           (issue) => `Neplatné desatinné číslo: Prijaté ${issue.received}`,
-    digits:            (issue) => `Neplatné číslice: Prijaté ${issue.received}`,
-    domain:            (issue) => `Neplatná doména: Prijaté ${issue.received}`,
-    email:             (issue) => `Neplatný email: Prijaté ${issue.received}`,
-    emoji:             (issue) => `Neplatné emoji: Prijaté ${issue.received}`,
-    empty:             (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    endsWith:          (issue) => `Neplatný koniec: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    entries:           (issue) => `Neplatný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    everyItem:         (issue) => `Neplatná položka: Prijaté ${issue.received}`,
-    excludes:          (issue) => `Neplatný obsah: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    finite:            (issue) => `Neplatná konečná hodnota: Prijaté ${issue.received}`,
-    graphemes:         (issue) => `Neplatné grafémy: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    gtValue:           (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    guard:             (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    hash:              (issue) => `Neplatný hash: Prijaté ${issue.received}`,
-    hexColor:          (issue) => `Neplatná hexadecimálna farba: Prijaté ${issue.received}`,
-    hexadecimal:       (issue) => `Neplatné hexadecimálne číslo: Prijaté ${issue.received}`,
-    imei:              (issue) => `Neplatné IMEI: Prijaté ${issue.received}`,
-    includes:          (issue) => `Neplatný obsah: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    integer:           (issue) => `Neplatné celé číslo: Prijaté ${issue.received}`,
-    ip:                (issue) => `Neplatná IP adresa: Prijaté ${issue.received}`,
-    ipv4:              (issue) => `Neplatná IPv4 adresa: Prijaté ${issue.received}`,
-    ipv6:              (issue) => `Neplatná IPv6 adresa: Prijaté ${issue.received}`,
-    isbn:              (issue) => `Neplatné ISBN: Prijaté ${issue.received}`,
-    isoDate:           (issue) => `Neplatný dátum: Prijaté ${issue.received}`,
-    isoDateTime:       (issue) => `Neplatný dátum a čas: Prijaté ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Neplatný dátum a čas so sekundami: Prijaté ${issue.received}`,
-    isoTime:           (issue) => `Neplatný čas: Prijaté ${issue.received}`,
-    isoTimeSecond:     (issue) => `Neplatný čas: Prijaté ${issue.received}`,
-    isoTimestamp:      (issue) => `Neplatná časová značka: Prijaté ${issue.received}`,
-    isoWeek:           (issue) => `Neplatný týždeň: Prijaté ${issue.received}`,
-    isrc:              (issue) => `Neplatné ISRC: Prijaté ${issue.received}`,
-    jwsCompact:        (issue) => `Neplatné kompaktné JWS: Prijaté ${issue.received}`,
-    ksuid:             (issue) => `Neplatné KSUID: Prijaté ${issue.received}`,
-    length:            (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    ltValue:           (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    mac:               (issue) => `Neplatná MAC adresa: Prijaté ${issue.received}`,
-    mac48:             (issue) => `Neplatná 48-bitová MAC adresa: Prijaté ${issue.received}`,
-    mac64:             (issue) => `Neplatná 64-bitová MAC adresa: Prijaté ${issue.received}`,
-    maxBytes:          (issue) => `Prekročený maximálny počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxCodePoints:     (issue) => `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxEntries:        (issue) => `Prekročený maximálny počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxGraphemes:      (issue) => `Prekročená maximálna dĺžka znakov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxLength:         (issue) => `Prekročená maximálna dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxSize:           (issue) => `Prekročená maximálna veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxValue:          (issue) => `Prekročená maximálna hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    maxWords:          (issue) => `Prekročený maximálny počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    mimeType:          (issue) => `Neplatný MIME typ: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minBytes:          (issue) => `Nedostatočný počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minCodePoints:     (issue) => `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minEntries:        (issue) => `Nedostatočný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minGraphemes:      (issue) => `Nedostatočná minimálna dĺžka grafémov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minLength:         (issue) => `Nedostatočná minimálna dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minSize:           (issue) => `Nedostatočná minimálna veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minValue:          (issue) => `Nedostatočná minimálna hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    minWords:          (issue) => `Nedostatočný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    multipleOf:        (issue) => `Neplatný násobok: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    nanoid:            (issue) => `Neplatné Nano ID: Prijaté ${issue.received}`,
-    nonEmpty:          (issue) => `Nedostatočná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    nonTrimmed:        (issue) => `Neplatné biele znaky: Prijaté ${issue.received}`,
-    notBytes:          (issue) => `Neplatný počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notCodePoints:     (issue) => `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notEntries:        (issue) => `Neplatný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notGraphemes:      (issue) => `Neplatná dĺžka grafémov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notLength:         (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notSize:           (issue) => `Neplatná veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notValue:          (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notValues:         (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    notWords:          (issue) => `Neplatný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    octal:             (issue) => `Neplatné osmičkové číslo: Prijaté ${issue.received}`,
-    parseBoolean:      (issue) => `Neplatná logická hodnota: Prijaté ${issue.received}`,
-    parseJson:         (issue) => `Neplatný JSON: Prijaté ${issue.received}`,
-    partialCheck:      (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    partialCheckAsync: (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    rawCheck:          (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    rawCheckAsync:     (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    rawTransform:      (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    rawTransformAsync: (issue) => `Neplatný vstup: Prijaté ${issue.received}`,
-    regex:             (issue) => `Neplatný formát: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    rfcEmail:          (issue) => `Neplatný email: Prijaté ${issue.received}`,
-    safeInteger:       (issue) => `Neplatné bezpečné celé číslo: Prijaté ${issue.received}`,
-    size:              (issue) => `Neplatná veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    slug:              (issue) => `Neplatný slug: Prijaté ${issue.received}`,
-    someItem:          (issue) => `Neplatná položka: Prijaté ${issue.received}`,
-    startsWith:        (issue) => `Neplatný začiatok: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    stringifyJson:     (issue) => `Neplatný JSON: Prijaté ${issue.received}`,
-    toBigint:          (issue) => `Neplatný bigint: Prijaté ${issue.received}`,
-    toDate:            (issue) => `Neplatný dátum: Prijaté ${issue.received}`,
-    toNumber:          (issue) => `Neplatné číslo: Prijaté ${issue.received}`,
-    toString:          (issue) => `Neplatný reťazec: Prijaté ${issue.received}`,
-    trimmed:           (issue) => `Neplatné biele znaky: Prijaté ${issue.received}`,
-    ulid:              (issue) => `Neplatné ULID: Prijaté ${issue.received}`,
-    url:               (issue) => `Neplatná URL: Prijaté ${issue.received}`,
-    uuid:              (issue) => `Neplatné UUID: Prijaté ${issue.received}`,
-    value:             (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    values:            (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-    words:             (issue) => `Neplatný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`,
-  },
-};
+export const lang = 'sk';
 
-export default language;
+export const base64: Message = (issue) => `Neplatný Base64: Prijaté ${issue.received}`;
+export const bic: Message = (issue) => `Neplatný BIC: Prijaté ${issue.received}`;
+export const bytes: Message = (issue) => `Neplatné bajty: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const check: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const checkAsync: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const checkItems: Message = (issue) => `Neplatná položka: Prijaté ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Neplatná položka: Prijaté ${issue.received}`;
+export const codePoints: Message = (issue) => `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const creditCard: Message = (issue) => `Neplatná kreditná karta: Prijaté ${issue.received}`;
+export const cuid2: Message = (issue) => `Neplatné Cuid2: Prijaté ${issue.received}`;
+export const decimal: Message = (issue) => `Neplatné desatinné číslo: Prijaté ${issue.received}`;
+export const digits: Message = (issue) => `Neplatné číslice: Prijaté ${issue.received}`;
+export const domain: Message = (issue) => `Neplatná doména: Prijaté ${issue.received}`;
+export const email: Message = (issue) => `Neplatný email: Prijaté ${issue.received}`;
+export const emoji: Message = (issue) => `Neplatné emoji: Prijaté ${issue.received}`;
+export const empty: Message = (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const endsWith: Message = (issue) => `Neplatný koniec: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const entries: Message = (issue) => `Neplatný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const everyItem: Message = (issue) => `Neplatná položka: Prijaté ${issue.received}`;
+export const excludes: Message = (issue) => `Neplatný obsah: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const finite: Message = (issue) => `Neplatná konečná hodnota: Prijaté ${issue.received}`;
+export const graphemes: Message = (issue) => `Neplatné grafémy: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const gtValue: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const guard: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const hash: Message = (issue) => `Neplatný hash: Prijaté ${issue.received}`;
+export const hexColor: Message = (issue) => `Neplatná hexadecimálna farba: Prijaté ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Neplatné hexadecimálne číslo: Prijaté ${issue.received}`;
+export const imei: Message = (issue) => `Neplatné IMEI: Prijaté ${issue.received}`;
+export const includes: Message = (issue) => `Neplatný obsah: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const integer: Message = (issue) => `Neplatné celé číslo: Prijaté ${issue.received}`;
+export const ip: Message = (issue) => `Neplatná IP adresa: Prijaté ${issue.received}`;
+export const ipv4: Message = (issue) => `Neplatná IPv4 adresa: Prijaté ${issue.received}`;
+export const ipv6: Message = (issue) => `Neplatná IPv6 adresa: Prijaté ${issue.received}`;
+export const isbn: Message = (issue) => `Neplatné ISBN: Prijaté ${issue.received}`;
+export const isoDate: Message = (issue) => `Neplatný dátum: Prijaté ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Neplatný dátum a čas: Prijaté ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Neplatný dátum a čas so sekundami: Prijaté ${issue.received}`;
+export const isoTime: Message = (issue) => `Neplatný čas: Prijaté ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Neplatný čas: Prijaté ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Neplatná časová značka: Prijaté ${issue.received}`;
+export const isoWeek: Message = (issue) => `Neplatný týždeň: Prijaté ${issue.received}`;
+export const isrc: Message = (issue) => `Neplatné ISRC: Prijaté ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Neplatné kompaktné JWS: Prijaté ${issue.received}`;
+export const ksuid: Message = (issue) => `Neplatné KSUID: Prijaté ${issue.received}`;
+export const length: Message = (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const ltValue: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const mac: Message = (issue) => `Neplatná MAC adresa: Prijaté ${issue.received}`;
+export const mac48: Message = (issue) => `Neplatná 48-bitová MAC adresa: Prijaté ${issue.received}`;
+export const mac64: Message = (issue) => `Neplatná 64-bitová MAC adresa: Prijaté ${issue.received}`;
+export const maxBytes: Message = (issue) => `Prekročený maximálny počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxEntries: Message = (issue) =>
+  `Prekročený maximálny počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxGraphemes: Message = (issue) =>
+  `Prekročená maximálna dĺžka znakov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxLength: Message = (issue) => `Prekročená maximálna dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxSize: Message = (issue) => `Prekročená maximálna veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxValue: Message = (issue) => `Prekročená maximálna hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const maxWords: Message = (issue) => `Prekročený maximálny počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const mimeType: Message = (issue) => `Neplatný MIME typ: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minBytes: Message = (issue) => `Nedostatočný počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minEntries: Message = (issue) => `Nedostatočný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minGraphemes: Message = (issue) =>
+  `Nedostatočná minimálna dĺžka grafémov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minLength: Message = (issue) => `Nedostatočná minimálna dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minSize: Message = (issue) => `Nedostatočná minimálna veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minValue: Message = (issue) => `Nedostatočná minimálna hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const minWords: Message = (issue) => `Nedostatočný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const multipleOf: Message = (issue) => `Neplatný násobok: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const nanoid: Message = (issue) => `Neplatné Nano ID: Prijaté ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Nedostatočná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Neplatné biele znaky: Prijaté ${issue.received}`;
+export const notBytes: Message = (issue) => `Neplatný počet bajtov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Neplatný počet kódových bodov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notEntries: Message = (issue) => `Neplatný počet položiek: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Neplatná dĺžka grafémov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notLength: Message = (issue) => `Neplatná dĺžka: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notSize: Message = (issue) => `Neplatná veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notValue: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notValues: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const notWords: Message = (issue) => `Neplatný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const octal: Message = (issue) => `Neplatné osmičkové číslo: Prijaté ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Neplatná logická hodnota: Prijaté ${issue.received}`;
+export const parseJson: Message = (issue) => `Neplatný JSON: Prijaté ${issue.received}`;
+export const partialCheck: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const rawCheck: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const rawTransform: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Neplatný vstup: Prijaté ${issue.received}`;
+export const regex: Message = (issue) => `Neplatný formát: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Neplatný email: Prijaté ${issue.received}`;
+export const safeInteger: Message = (issue) => `Neplatné bezpečné celé číslo: Prijaté ${issue.received}`;
+export const schema: Message = (issue) => `Neplatný typ: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const size: Message = (issue) => `Neplatná veľkosť: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const slug: Message = (issue) => `Neplatný slug: Prijaté ${issue.received}`;
+export const someItem: Message = (issue) => `Neplatná položka: Prijaté ${issue.received}`;
+export const startsWith: Message = (issue) => `Neplatný začiatok: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Neplatný JSON: Prijaté ${issue.received}`;
+export const toBigint: Message = (issue) => `Neplatný bigint: Prijaté ${issue.received}`;
+export const toDate: Message = (issue) => `Neplatný dátum: Prijaté ${issue.received}`;
+export const toNumber: Message = (issue) => `Neplatné číslo: Prijaté ${issue.received}`;
+export const toString: Message = (issue) => `Neplatný reťazec: Prijaté ${issue.received}`;
+export const trimmed: Message = (issue) => `Neplatné biele znaky: Prijaté ${issue.received}`;
+export const ulid: Message = (issue) => `Neplatné ULID: Prijaté ${issue.received}`;
+export const url: Message = (issue) => `Neplatná URL: Prijaté ${issue.received}`;
+export const uuid: Message = (issue) => `Neplatné UUID: Prijaté ${issue.received}`;
+export const value: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const values: Message = (issue) => `Neplatná hodnota: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;
+export const words: Message = (issue) => `Neplatný počet slov: Očakávané ${issue.expected}, ale prijaté ${issue.received}`;

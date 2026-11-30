@@ -69,9 +69,6 @@ jobs:
           persist-credentials: false
       - name: Setup environment
         uses: $/.github/actions/environment
-      - name: Build i18n
-        run: pnpm build.npm
-        working-directory: packages/i18n
       - name: Publish i18n
         run: npm publish --access public
         working-directory: packages/i18n
@@ -91,9 +88,6 @@ jobs:
           persist-credentials: false
       - name: Setup environment
         uses: $/.github/actions/environment
-      - name: Build i18n
-        run: pnpm build.jsr
-        working-directory: packages/i18n
       - name: Publish i18n
         run: npx jsr publish --allow-dirty
         working-directory: packages/i18n

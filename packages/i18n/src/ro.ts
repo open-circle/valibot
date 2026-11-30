@@ -1,118 +1,126 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'ro',
-  schema:              (issue) => `Tip incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 incorect: S-a introdus ${issue.received}`,
-    bic:               (issue) => `BIC incorect: S-a introdus ${issue.received}`,
-    bytes:             (issue) => `Bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    check:             (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    checkAsync:        (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    checkItems:        (issue) => `Element incorect: S-a introdus ${issue.received}`,
-    checkItemsAsync:   (issue) => `Element incorect: S-a introdus ${issue.received}`,
-    codePoints:        (issue) => `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    creditCard:        (issue) => `Card de credit incorect: S-a introdus ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 incorect: S-a introdus ${issue.received}`,
-    decimal:           (issue) => `Zecimal incorect: S-a introdus ${issue.received}`,
-    digits:            (issue) => `Cifre incorecte: S-a introdus ${issue.received}`,
-    domain:            (issue) => `Domeniu incorect: S-a introdus ${issue.received}`,
-    email:             (issue) => `Email incorect: S-a introdus ${issue.received}`,
-    emoji:             (issue) => `Emoji incorect: S-a introdus ${issue.received}`,
-    empty:             (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    endsWith:          (issue) => `Sfârșit incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    entries:           (issue) => `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    everyItem:         (issue) => `Element incorect: S-a introdus ${issue.received}`,
-    excludes:          (issue) => `Conținut incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    finite:            (issue) => `Finit incorect: S-a introdus ${issue.received}`,
-    graphemes:         (issue) => `Grafeme incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    gtValue:           (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    guard:             (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    hash:              (issue) => `Hash incorect: S-a introdus ${issue.received}`,
-    hexadecimal:       (issue) => `Hexazecimal incorect: S-a introdus ${issue.received}`,
-    hexColor:          (issue) => `Culoare hex incorectă: S-a introdus ${issue.received}`,
-    imei:              (issue) => `IMEI incorect: S-a introdus ${issue.received}`,
-    includes:          (issue) => `Conținut incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    integer:           (issue) => `Număr întreg incorect: S-a introdus ${issue.received}`,
-    ip:                (issue) => `IP incorect: S-a introdus ${issue.received}`,
-    ipv4:              (issue) => `IPv4 incorect: S-a introdus ${issue.received}`,
-    ipv6:              (issue) => `IPv6 incorect: S-a introdus ${issue.received}`,
-    isbn:              (issue) => `ISBN incorect: S-a introdus ${issue.received}`,
-    isoDate:           (issue) => `Dată incorectă: S-a introdus ${issue.received}`,
-    isoDateTime:       (issue) => `Dată-timp incorect: S-a introdus ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Dată-timp cu secunde incorect: S-a introdus ${issue.received}`,
-    isoTime:           (issue) => `Timp incorect: S-a introdus ${issue.received}`,
-    isoTimeSecond:     (issue) => `Secundă-timp incorect: S-a introdus ${issue.received}`,
-    isoTimestamp:      (issue) => `Timestamp incorect: S-a introdus ${issue.received}`,
-    isoWeek:           (issue) => `Săptămână incorectă: S-a introdus ${issue.received}`,
-    isrc:              (issue) => `ISRC incorect: S-a introdus ${issue.received}`,
-    jwsCompact:        (issue) => `JWS compact incorect: S-a introdus ${issue.received}`,
-    ksuid:             (issue) => `KSUID incorect: S-a introdus ${issue.received}`,
-    length:            (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    ltValue:           (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    mac:               (issue) => `MAC incorect: S-a introdus ${issue.received}`,
-    mac48:             (issue) => `48-bit MAC incorect: S-a introdus ${issue.received}`,
-    mac64:             (issue) => `64-bit MAC incorect: S-a introdus ${issue.received}`,
-    maxBytes:          (issue) => `Număr de bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxCodePoints:     (issue) => `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxEntries:        (issue) => `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxGraphemes:      (issue) => `Număr de grafeme incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxLength:         (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxSize:           (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxValue:          (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    maxWords:          (issue) => `Număr maxim de cuvinte incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    mimeType:          (issue) => `Tip MIME incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minBytes:          (issue) => `Număr minim de bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minCodePoints:     (issue) => `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minEntries:        (issue) => `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minGraphemes:      (issue) => `Număr minim de grafeme incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minLength:         (issue) => `Lungime minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minSize:           (issue) => `Dimensiune minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minValue:          (issue) => `Valoare minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    minWords:          (issue) => `Număr minim de cuvinte incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    multipleOf:        (issue) => `Multiplu incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    nanoid:            (issue) => `Nano ID incorect: S-a introdus ${issue.received}`,
-    nonEmpty:          (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    nonTrimmed:        (issue) => `Spațiu alb incorect: S-a introdus ${issue.received}`,
-    notBytes:          (issue) => `Bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notCodePoints:     (issue) => `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notEntries:        (issue) => `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notGraphemes:      (issue) => `Grafeme incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notLength:         (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notSize:           (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notValue:          (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notValues:         (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    notWords:          (issue) => `Cuvinte incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    octal:             (issue) => `Octal incorect: S-a introdus ${issue.received}`,
-    parseBoolean:      (issue) => `Boolean incorect: S-a introdus ${issue.received}`,
-    parseJson:         (issue) => `JSON incorect: S-a introdus ${issue.received}`,
-    partialCheck:      (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    partialCheckAsync: (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    rawCheck:          (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    rawCheckAsync:     (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    rawTransform:      (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    rawTransformAsync: (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
-    regex:             (issue) => `Format incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    rfcEmail:          (issue) => `Email incorect: S-a introdus ${issue.received}`,
-    safeInteger:       (issue) => `Întreg sigur incorect: S-a introdus ${issue.received}`,
-    size:              (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    slug:              (issue) => `Slug incorect: S-a introdus ${issue.received}`,
-    someItem:          (issue) => `Element incorect: S-a introdus ${issue.received}`,
-    startsWith:        (issue) => `Început incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    stringifyJson:     (issue) => `JSON incorect: S-a introdus ${issue.received}`,
-    toBigint:          (issue) => `BigInt incorect: S-a introdus ${issue.received}`,
-    toDate:            (issue) => `Dată incorectă: S-a introdus ${issue.received}`,
-    toNumber:          (issue) => `Număr incorect: S-a introdus ${issue.received}`,
-    toString:          (issue) => `Șir incorect: S-a introdus ${issue.received}`,
-    trimmed:           (issue) => `Spațiu alb incorect: S-a introdus ${issue.received}`,
-    ulid:              (issue) => `ULID incorect: S-a introdus ${issue.received}`,
-    url:               (issue) => `URL incorect: S-a introdus ${issue.received}`,
-    uuid:              (issue) => `UUID incorect: S-a introdus ${issue.received}`,
-    value:             (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    values:            (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-    words:             (issue) => `Cuvinte incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
-  },
-};
+export const lang = 'ro';
 
-export default language;
+export const base64: Message = (issue) => `Base64 incorect: S-a introdus ${issue.received}`;
+export const bic: Message = (issue) => `BIC incorect: S-a introdus ${issue.received}`;
+export const bytes: Message = (issue) => `Bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const check: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const checkAsync: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const checkItems: Message = (issue) => `Element incorect: S-a introdus ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Element incorect: S-a introdus ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const creditCard: Message = (issue) => `Card de credit incorect: S-a introdus ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 incorect: S-a introdus ${issue.received}`;
+export const decimal: Message = (issue) => `Zecimal incorect: S-a introdus ${issue.received}`;
+export const digits: Message = (issue) => `Cifre incorecte: S-a introdus ${issue.received}`;
+export const domain: Message = (issue) => `Domeniu incorect: S-a introdus ${issue.received}`;
+export const email: Message = (issue) => `Email incorect: S-a introdus ${issue.received}`;
+export const emoji: Message = (issue) => `Emoji incorect: S-a introdus ${issue.received}`;
+export const empty: Message = (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const endsWith: Message = (issue) => `Sfârșit incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const entries: Message = (issue) => `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const everyItem: Message = (issue) => `Element incorect: S-a introdus ${issue.received}`;
+export const excludes: Message = (issue) => `Conținut incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const finite: Message = (issue) => `Finit incorect: S-a introdus ${issue.received}`;
+export const graphemes: Message = (issue) => `Grafeme incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const gtValue: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const guard: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const hash: Message = (issue) => `Hash incorect: S-a introdus ${issue.received}`;
+export const hexColor: Message = (issue) => `Culoare hex incorectă: S-a introdus ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Hexazecimal incorect: S-a introdus ${issue.received}`;
+export const imei: Message = (issue) => `IMEI incorect: S-a introdus ${issue.received}`;
+export const includes: Message = (issue) => `Conținut incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const integer: Message = (issue) => `Număr întreg incorect: S-a introdus ${issue.received}`;
+export const ip: Message = (issue) => `IP incorect: S-a introdus ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 incorect: S-a introdus ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 incorect: S-a introdus ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN incorect: S-a introdus ${issue.received}`;
+export const isoDate: Message = (issue) => `Dată incorectă: S-a introdus ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Dată-timp incorect: S-a introdus ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Dată-timp cu secunde incorect: S-a introdus ${issue.received}`;
+export const isoTime: Message = (issue) => `Timp incorect: S-a introdus ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Secundă-timp incorect: S-a introdus ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Timestamp incorect: S-a introdus ${issue.received}`;
+export const isoWeek: Message = (issue) => `Săptămână incorectă: S-a introdus ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC incorect: S-a introdus ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS compact incorect: S-a introdus ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID incorect: S-a introdus ${issue.received}`;
+export const length: Message = (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const ltValue: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const mac: Message = (issue) => `MAC incorect: S-a introdus ${issue.received}`;
+export const mac48: Message = (issue) => `48-bit MAC incorect: S-a introdus ${issue.received}`;
+export const mac64: Message = (issue) => `64-bit MAC incorect: S-a introdus ${issue.received}`;
+export const maxBytes: Message = (issue) => `Număr de bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxEntries: Message = (issue) =>
+  `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxGraphemes: Message = (issue) =>
+  `Număr de grafeme incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxLength: Message = (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxSize: Message = (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxValue: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const maxWords: Message = (issue) =>
+  `Număr maxim de cuvinte incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const mimeType: Message = (issue) => `Tip MIME incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minBytes: Message = (issue) =>
+  `Număr minim de bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minEntries: Message = (issue) =>
+  `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minGraphemes: Message = (issue) =>
+  `Număr minim de grafeme incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minLength: Message = (issue) =>
+  `Lungime minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minSize: Message = (issue) =>
+  `Dimensiune minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minValue: Message = (issue) => `Valoare minimă incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const minWords: Message = (issue) =>
+  `Număr minim de cuvinte incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const multipleOf: Message = (issue) => `Multiplu incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const nanoid: Message = (issue) => `Nano ID incorect: S-a introdus ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Spațiu alb incorect: S-a introdus ${issue.received}`;
+export const notBytes: Message = (issue) => `Bytes incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Număr incorect de puncte de cod: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notEntries: Message = (issue) =>
+  `Număr de intrări incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Grafeme incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notLength: Message = (issue) => `Lungime incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notSize: Message = (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notValue: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notValues: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const notWords: Message = (issue) => `Cuvinte incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const octal: Message = (issue) => `Octal incorect: S-a introdus ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Boolean incorect: S-a introdus ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON incorect: S-a introdus ${issue.received}`;
+export const partialCheck: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const rawCheck: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const rawTransform: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Intrare incorectă: S-a introdus ${issue.received}`;
+export const regex: Message = (issue) => `Format incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Email incorect: S-a introdus ${issue.received}`;
+export const safeInteger: Message = (issue) => `Întreg sigur incorect: S-a introdus ${issue.received}`;
+export const schema: Message = (issue) => `Tip incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const size: Message = (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const slug: Message = (issue) => `Slug incorect: S-a introdus ${issue.received}`;
+export const someItem: Message = (issue) => `Element incorect: S-a introdus ${issue.received}`;
+export const startsWith: Message = (issue) => `Început incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON incorect: S-a introdus ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt incorect: S-a introdus ${issue.received}`;
+export const toDate: Message = (issue) => `Dată incorectă: S-a introdus ${issue.received}`;
+export const toNumber: Message = (issue) => `Număr incorect: S-a introdus ${issue.received}`;
+export const toString: Message = (issue) => `Șir incorect: S-a introdus ${issue.received}`;
+export const trimmed: Message = (issue) => `Spațiu alb incorect: S-a introdus ${issue.received}`;
+export const ulid: Message = (issue) => `ULID incorect: S-a introdus ${issue.received}`;
+export const url: Message = (issue) => `URL incorect: S-a introdus ${issue.received}`;
+export const uuid: Message = (issue) => `UUID incorect: S-a introdus ${issue.received}`;
+export const value: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const values: Message = (issue) => `Valoare incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;
+export const words: Message = (issue) => `Cuvinte incorecte: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`;

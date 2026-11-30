@@ -1,118 +1,117 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'ca',
-  schema:              (issue) => `Tipus invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Base64 invàlid: S'ha rebut ${issue.received}`,
-    bic:               (issue) => `BIC invàlid: S'ha rebut ${issue.received}`,
-    bytes:             (issue) => `Bytes invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    check:             (issue) => `Valor invàlid: S'ha rebut ${issue.received}`,
-    checkAsync:        (issue) => `Valor invàlid: S'ha rebut ${issue.received}`,
-    checkItems:        (issue) => `Element invàlids: S'ha rebut ${issue.received}`,
-    checkItemsAsync:   (issue) => `Element invàlids: S'ha rebut ${issue.received}`,
-    codePoints:        (issue) => `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    creditCard:        (issue) => `Targeta de crèdit invàlida: S'ha rebut ${issue.received}`,
-    cuid2:             (issue) => `Cuid2 invàlid: S'ha rebut ${issue.received}`,
-    decimal:           (issue) => `Decimal invàlid: S'ha rebut ${issue.received}`,
-    digits:            (issue) => `Dígits invàlids: S'ha rebut ${issue.received}`,
-    domain:            (issue) => `Domini invàlid: S'ha rebut ${issue.received}`,
-    email:             (issue) => `Correu electrònic invàlid: S'ha rebut ${issue.received}`,
-    emoji:             (issue) => `Emoji invàlid: S'ha rebut ${issue.received}`,
-    empty:             (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    endsWith:          (issue) => `Final invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    entries:           (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    everyItem:         (issue) => `Element invàlid: S'ha rebut ${issue.received}`,
-    excludes:          (issue) => `Contingut invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    finite:            (issue) => `Finit invàlid: S'ha rebut ${issue.received}`,
-    graphemes:         (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    gtValue:           (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    guard:             (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`,
-    hash:              (issue) => `Hash invàlid: S'ha rebut ${issue.received}`,
-    hexadecimal:       (issue) => `Hexadecimal invàlid: S'ha rebut ${issue.received}`,
-    hexColor:          (issue) => `Color hexadecimal invàlid: S'ha rebut ${issue.received}`,
-    imei:              (issue) => `IMEI invàlid: S'ha rebut ${issue.received}`,
-    includes:          (issue) => `Contingut invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    integer:           (issue) => `Enter invàlid: S'ha rebut ${issue.received}`,
-    ip:                (issue) => `IP invàlida: S'ha rebut ${issue.received}`,
-    ipv4:              (issue) => `IPv4 invàlid: S'ha rebut ${issue.received}`,
-    ipv6:              (issue) => `IPv6 invàlid: S'ha rebut ${issue.received}`,
-    isbn:              (issue) => `ISBN invàlid: S'ha rebut ${issue.received}`,
-    isoDate:           (issue) => `Data invàlida: S'ha rebut ${issue.received}`,
-    isoDateTime:       (issue) => `Data-hora invàlida: S'ha rebut ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Data-hora amb segons invàlida: S'ha rebut ${issue.received}`,
-    isoTime:           (issue) => `Hora invàlida: S'ha rebut ${issue.received}`,
-    isoTimeSecond:     (issue) => `Segon de temps invàlid: S'ha rebut ${issue.received}`,
-    isoTimestamp:      (issue) => `Timestamp invàlid: S'ha rebut ${issue.received}`,
-    isoWeek:           (issue) => `Setmana invàlida: S'ha rebut ${issue.received}`,
-    isrc:              (issue) => `ISRC invàlid: S'ha rebut ${issue.received}`,
-    jwsCompact:        (issue) => `JWS compacte invàlid: S'ha rebut ${issue.received}`,
-    ksuid:             (issue) => `KSUID invàlid: S'ha rebut ${issue.received}`,
-    length:            (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    ltValue:           (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    mac:               (issue) => `MAC invàlida: S'ha rebut ${issue.received}`,
-    mac48:             (issue) => `MAC de 48 bits invàlida: S'ha rebut ${issue.received}`,
-    mac64:             (issue) => `MAC de 64 bits invàlida: S'ha rebut ${issue.received}`,
-    maxBytes:          (issue) => `Quantitat de bytes invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxCodePoints:     (issue) => `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxEntries:        (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxGraphemes:      (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxLength:         (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxSize:           (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxValue:          (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    maxWords:          (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    mimeType:          (issue) => `Tipus de MIME invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minBytes:          (issue) => `Quantitat de bytes invàlida: S'esperava mínim ${issue.expected} però s'ha rebut ${issue.received}`,
-    minCodePoints:     (issue) => `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minEntries:        (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minGraphemes:      (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minLength:         (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minSize:           (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minValue:          (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    minWords:          (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    multipleOf:        (issue) => `Múltiple invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    nanoid:            (issue) => `Nano ID invàlid: S'ha rebut ${issue.received}`,
-    nonEmpty:          (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    nonTrimmed:        (issue) => `Espai en blanc invàlid: S'ha rebut ${issue.received}`,
-    notBytes:          (issue) => `Bytes invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notCodePoints:     (issue) => `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notEntries:        (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notGraphemes:      (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notLength:         (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notSize:           (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notValue:          (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notValues:         (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    notWords:          (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    octal:             (issue) => `Octal invàlid: S'ha rebut ${issue.received}`,
-    parseBoolean:      (issue) => `Booleà invàlid: S'ha rebut ${issue.received}`,
-    parseJson:         (issue) => `JSON invàlid: S'ha rebut ${issue.received}`,
-    partialCheck:      (issue) => `Valor invàlid: S'ha rebut ${issue.received}`,
-    partialCheckAsync: (issue) => `Valor invàlid: S'ha rebut ${issue.received}`,
-    rawCheck:          (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`,
-    rawCheckAsync:     (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`,
-    rawTransform:      (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`,
-    rawTransformAsync: (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`,
-    regex:             (issue) => `Format invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    rfcEmail:          (issue) => `Correu electrònic invàlid: S'ha rebut ${issue.received}`,
-    safeInteger:       (issue) => `Enter segur invàlid: S'ha rebut ${issue.received}`,
-    size:              (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    slug:              (issue) => `Slug invàlid: S'ha rebut ${issue.received}`,
-    someItem:          (issue) => `Element invàlid: S'ha rebut ${issue.received}`,
-    startsWith:        (issue) => `Inici invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    stringifyJson:     (issue) => `JSON invàlid: S'ha rebut ${issue.received}`,
-    toBigint:          (issue) => `BigInt invàlid: S'ha rebut ${issue.received}`,
-    toDate:            (issue) => `Data invàlida: S'ha rebut ${issue.received}`,
-    toNumber:          (issue) => `Número invàlid: S'ha rebut ${issue.received}`,
-    toString:          (issue) => `Cadena invàlida: S'ha rebut ${issue.received}`,
-    trimmed:           (issue) => `Espai en blanc invàlid: S'ha rebut ${issue.received}`,
-    ulid:              (issue) => `ULID invàlid: S'ha rebut ${issue.received}`,
-    url:               (issue) => `URL invàlida: S'ha rebut ${issue.received}`,
-    uuid:              (issue) => `UUID invàlid: S'ha rebut ${issue.received}`,
-    value:             (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    values:            (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-    words:             (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
-  },
-};
+export const lang = 'ca';
 
-export default language;
+export const base64: Message = (issue) => `Base64 invàlid: S'ha rebut ${issue.received}`;
+export const bic: Message = (issue) => `BIC invàlid: S'ha rebut ${issue.received}`;
+export const bytes: Message = (issue) => `Bytes invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const check: Message = (issue) => `Valor invàlid: S'ha rebut ${issue.received}`;
+export const checkAsync: Message = (issue) => `Valor invàlid: S'ha rebut ${issue.received}`;
+export const checkItems: Message = (issue) => `Element invàlids: S'ha rebut ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Element invàlids: S'ha rebut ${issue.received}`;
+export const codePoints: Message = (issue) =>
+  `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const creditCard: Message = (issue) => `Targeta de crèdit invàlida: S'ha rebut ${issue.received}`;
+export const cuid2: Message = (issue) => `Cuid2 invàlid: S'ha rebut ${issue.received}`;
+export const decimal: Message = (issue) => `Decimal invàlid: S'ha rebut ${issue.received}`;
+export const digits: Message = (issue) => `Dígits invàlids: S'ha rebut ${issue.received}`;
+export const domain: Message = (issue) => `Domini invàlid: S'ha rebut ${issue.received}`;
+export const email: Message = (issue) => `Correu electrònic invàlid: S'ha rebut ${issue.received}`;
+export const emoji: Message = (issue) => `Emoji invàlid: S'ha rebut ${issue.received}`;
+export const empty: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const endsWith: Message = (issue) => `Final invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const entries: Message = (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const everyItem: Message = (issue) => `Element invàlid: S'ha rebut ${issue.received}`;
+export const excludes: Message = (issue) => `Contingut invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const finite: Message = (issue) => `Finit invàlid: S'ha rebut ${issue.received}`;
+export const graphemes: Message = (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const gtValue: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const guard: Message = (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`;
+export const hash: Message = (issue) => `Hash invàlid: S'ha rebut ${issue.received}`;
+export const hexColor: Message = (issue) => `Color hexadecimal invàlid: S'ha rebut ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Hexadecimal invàlid: S'ha rebut ${issue.received}`;
+export const imei: Message = (issue) => `IMEI invàlid: S'ha rebut ${issue.received}`;
+export const includes: Message = (issue) => `Contingut invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const integer: Message = (issue) => `Enter invàlid: S'ha rebut ${issue.received}`;
+export const ip: Message = (issue) => `IP invàlida: S'ha rebut ${issue.received}`;
+export const ipv4: Message = (issue) => `IPv4 invàlid: S'ha rebut ${issue.received}`;
+export const ipv6: Message = (issue) => `IPv6 invàlid: S'ha rebut ${issue.received}`;
+export const isbn: Message = (issue) => `ISBN invàlid: S'ha rebut ${issue.received}`;
+export const isoDate: Message = (issue) => `Data invàlida: S'ha rebut ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Data-hora invàlida: S'ha rebut ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Data-hora amb segons invàlida: S'ha rebut ${issue.received}`;
+export const isoTime: Message = (issue) => `Hora invàlida: S'ha rebut ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Segon de temps invàlid: S'ha rebut ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Timestamp invàlid: S'ha rebut ${issue.received}`;
+export const isoWeek: Message = (issue) => `Setmana invàlida: S'ha rebut ${issue.received}`;
+export const isrc: Message = (issue) => `ISRC invàlid: S'ha rebut ${issue.received}`;
+export const jwsCompact: Message = (issue) => `JWS compacte invàlid: S'ha rebut ${issue.received}`;
+export const ksuid: Message = (issue) => `KSUID invàlid: S'ha rebut ${issue.received}`;
+export const length: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const ltValue: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const mac: Message = (issue) => `MAC invàlida: S'ha rebut ${issue.received}`;
+export const mac48: Message = (issue) => `MAC de 48 bits invàlida: S'ha rebut ${issue.received}`;
+export const mac64: Message = (issue) => `MAC de 64 bits invàlida: S'ha rebut ${issue.received}`;
+export const maxBytes: Message = (issue) => `Quantitat de bytes invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxCodePoints: Message = (issue) =>
+  `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxEntries: Message = (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxLength: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxSize: Message = (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxValue: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const maxWords: Message = (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const mimeType: Message = (issue) => `Tipus de MIME invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minBytes: Message = (issue) =>
+  `Quantitat de bytes invàlida: S'esperava mínim ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minCodePoints: Message = (issue) =>
+  `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minEntries: Message = (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minLength: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minSize: Message = (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minValue: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const minWords: Message = (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const multipleOf: Message = (issue) => `Múltiple invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const nanoid: Message = (issue) => `Nano ID invàlid: S'ha rebut ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Espai en blanc invàlid: S'ha rebut ${issue.received}`;
+export const notBytes: Message = (issue) => `Bytes invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notCodePoints: Message = (issue) =>
+  `Nombre de punts de codi invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notEntries: Message = (issue) => `Entrades invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Gràfems invàlids: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notLength: Message = (issue) => `Llargada invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notSize: Message = (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notValue: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notValues: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const notWords: Message = (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const octal: Message = (issue) => `Octal invàlid: S'ha rebut ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Booleà invàlid: S'ha rebut ${issue.received}`;
+export const parseJson: Message = (issue) => `JSON invàlid: S'ha rebut ${issue.received}`;
+export const partialCheck: Message = (issue) => `Valor invàlid: S'ha rebut ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Valor invàlid: S'ha rebut ${issue.received}`;
+export const rawCheck: Message = (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`;
+export const rawTransform: Message = (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Entrada invàlida: S'ha rebut ${issue.received}`;
+export const regex: Message = (issue) => `Format invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Correu electrònic invàlid: S'ha rebut ${issue.received}`;
+export const safeInteger: Message = (issue) => `Enter segur invàlid: S'ha rebut ${issue.received}`;
+export const schema: Message = (issue) => `Tipus invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const size: Message = (issue) => `Mida invàlida: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const slug: Message = (issue) => `Slug invàlid: S'ha rebut ${issue.received}`;
+export const someItem: Message = (issue) => `Element invàlid: S'ha rebut ${issue.received}`;
+export const startsWith: Message = (issue) => `Inici invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const stringifyJson: Message = (issue) => `JSON invàlid: S'ha rebut ${issue.received}`;
+export const toBigint: Message = (issue) => `BigInt invàlid: S'ha rebut ${issue.received}`;
+export const toDate: Message = (issue) => `Data invàlida: S'ha rebut ${issue.received}`;
+export const toNumber: Message = (issue) => `Número invàlid: S'ha rebut ${issue.received}`;
+export const toString: Message = (issue) => `Cadena invàlida: S'ha rebut ${issue.received}`;
+export const trimmed: Message = (issue) => `Espai en blanc invàlid: S'ha rebut ${issue.received}`;
+export const ulid: Message = (issue) => `ULID invàlid: S'ha rebut ${issue.received}`;
+export const url: Message = (issue) => `URL invàlida: S'ha rebut ${issue.received}`;
+export const uuid: Message = (issue) => `UUID invàlid: S'ha rebut ${issue.received}`;
+export const value: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const values: Message = (issue) => `Valor invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;
+export const words: Message = (issue) => `Paraules invàlides: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`;

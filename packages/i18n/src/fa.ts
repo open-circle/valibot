@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'fa',
-  schema:              (issue) => `نوع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-  specific: {
-    base64:            (issue) => `Base64 نامعتبر: ${issue.received} دریافت شد`,
-    bic:               (issue) => `BIC نامعتبر: ${issue.received} دریافت شد`,
-    bytes:             (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    check:             (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    checkAsync:        (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    checkItems:        (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`,
-    checkItemsAsync:   (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`,
-    codePoints:        (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    creditCard:        (issue) => `کارت اعتباری نامعتبر: ${issue.received} دریافت شد`,
-    cuid2:             (issue) => `Cuid2 نامعتبر: ${issue.received} دریافت شد`,
-    decimal:           (issue) => `اعشار نامعتبر: ${issue.received} دریافت شد`,
-    digits:            (issue) => `ارقام نامعتبر: ${issue.received} دریافت شد`,
-    domain:            (issue) => `دامنه نامعتبر: ${issue.received} دریافت شد`,
-    email:             (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`,
-    emoji:             (issue) => `ایموجی نامعتبر: ${issue.received} دریافت شد`,
-    empty:             (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    endsWith:          (issue) => `پایان نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    entries:           (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    everyItem:         (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`,
-    excludes:          (issue) => `محتوای نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    finite:            (issue) => `عدد متناهی نامعتبر: ${issue.received} دریافت شد`,
-    graphemes:         (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    gtValue:           (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    guard:             (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    hash:              (issue) => `هش نامعتبر: ${issue.received} دریافت شد`,
-    hexadecimal:       (issue) => `هگزادسیمال نامعتبر: ${issue.received} دریافت شد`,
-    hexColor:          (issue) => `رنگ هگزادسیمال نامعتبر: ${issue.received} دریافت شد`,
-    imei:              (issue) => `IMEI نامعتبر: ${issue.received} دریافت شد`,
-    includes:          (issue) => `محتوای نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    integer:           (issue) => `عدد صحیح نامعتبر: ${issue.received} دریافت شد`,
-    ip:                (issue) => `ip نامعتبر: ${issue.received} دریافت شد`,
-    ipv4:              (issue) => `IPv4 نامعتبر: ${issue.received} دریافت شد`,
-    ipv6:              (issue) => `IPv6 نامعتبر: ${issue.received} دریافت شد`,
-    isbn:              (issue) => `ISBN نامعتبر: ${issue.received} دریافت شد`,
-    isoDate:           (issue) => `تاریخ ISO نامعتبر: ${issue.received} دریافت شد`,
-    isoDateTime:       (issue) => `تاریخ‌ و زمان ISO نامعتبر: ${issue.received} دریافت شد`,
-    isoDateTimeSecond: (issue) => `تاریخ و زمان ISO با ثانیه نامعتبر: ${issue.received} دریافت شد`,
-    isoTime:           (issue) => `زمان ISO نامعتبر: ${issue.received} دریافت شد`,
-    isoTimeSecond:     (issue) => `ثانیه ISO نامعتبر: ${issue.received} دریافت شد`,
-    isoTimestamp:      (issue) => `تایم‌استمپ ISO نامعتبر: ${issue.received} دریافت شد`,
-    isoWeek:           (issue) => `هفته ISO نامعتبر: ${issue.received} دریافت شد`,
-    isrc:              (issue) => `ISRC نامعتبر: ${issue.received} دریافت شد`,
-    jwsCompact:        (issue) => `JWS فشرده نامعتبر: ${issue.received} دریافت شد`,
-    ksuid:             (issue) => `KSUID نامعتبر: ${issue.received} دریافت شد`,
-    length:            (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    ltValue:           (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    mac:               (issue) => `MAC نامعتبر: ${issue.received} دریافت شد`,
-    mac48:             (issue) => `MAC 48 بیتی نامعتبر: ${issue.received} دریافت شد`,
-    mac64:             (issue) => `MAC 64 بیتی نامعتبر: ${issue.received} دریافت شد`,
-    maxBytes:          (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxCodePoints:     (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxEntries:        (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxGraphemes:      (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxLength:         (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxSize:           (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxValue:          (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    maxWords:          (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    mimeType:          (issue) => `MIME type نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minBytes:          (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minCodePoints:     (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minEntries:        (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minGraphemes:      (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minLength:         (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minSize:           (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minValue:          (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    minWords:          (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    multipleOf:        (issue) => `ضریب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    nanoid:            (issue) => `Nano ID نامعتبر: ${issue.received} دریافت شد`,
-    nonEmpty:          (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    nonTrimmed:        (issue) => `فضای خالی نامعتبر: ${issue.received} دریافت شد`,
-    notBytes:          (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notCodePoints:     (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notEntries:        (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notGraphemes:      (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notLength:         (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notSize:           (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notValue:          (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notValues:         (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    notWords:          (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    octal:             (issue) => `هشت‌دویی نامعتبر: ${issue.received} دریافت شد`,
-    parseBoolean:      (issue) => `مقدار بولی نامعتبر: ${issue.received} دریافت شد`,
-    parseJson:         (issue) => `JSON نامعتبر: ${issue.received} دریافت شد`,
-    partialCheck:      (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    partialCheckAsync: (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    rawCheck:          (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    rawCheckAsync:     (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    rawTransform:      (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    rawTransformAsync: (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
-    regex:             (issue) => `قالب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    rfcEmail:          (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`,
-    safeInteger:       (issue) => `عدد صحیح امن نامعتبر: ${issue.received} دریافت شد`,
-    size:              (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    slug:              (issue) => `اسلاگ نامعتبر: ${issue.received} دریافت شد`,
-    someItem:          (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`,
-    startsWith:        (issue) => `شروع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    stringifyJson:     (issue) => `JSON نامعتبر: ${issue.received} دریافت شد`,
-    toBigint:          (issue) => `BigInt نامعتبر: ${issue.received} دریافت شد`,
-    toDate:            (issue) => `تاریخ نامعتبر: ${issue.received} دریافت شد`,
-    toNumber:          (issue) => `عدد نامعتبر: ${issue.received} دریافت شد`,
-    toString:          (issue) => `رشته نامعتبر: ${issue.received} دریافت شد`,
-    trimmed:           (issue) => `فضای خالی نامعتبر: ${issue.received} دریافت شد`,
-    ulid:              (issue) => `ULID نامعتبر: ${issue.received} دریافت شد`,
-    url:               (issue) => `URL نامعتبر: ${issue.received} دریافت شد`,
-    uuid:              (issue) => `UUID نامعتبر: ${issue.received} دریافت شد`,
-    value:             (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    values:            (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-    words:             (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
-  },
-};
+export const lang = 'fa';
 
-export default language;
+export const base64: Message = (issue) => `Base64 نامعتبر: ${issue.received} دریافت شد`;
+export const bic: Message = (issue) => `BIC نامعتبر: ${issue.received} دریافت شد`;
+export const bytes: Message = (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const check: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const checkAsync: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const checkItems: Message = (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`;
+export const checkItemsAsync: Message = (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`;
+export const codePoints: Message = (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const creditCard: Message = (issue) => `کارت اعتباری نامعتبر: ${issue.received} دریافت شد`;
+export const cuid2: Message = (issue) => `Cuid2 نامعتبر: ${issue.received} دریافت شد`;
+export const decimal: Message = (issue) => `اعشار نامعتبر: ${issue.received} دریافت شد`;
+export const digits: Message = (issue) => `ارقام نامعتبر: ${issue.received} دریافت شد`;
+export const domain: Message = (issue) => `دامنه نامعتبر: ${issue.received} دریافت شد`;
+export const email: Message = (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`;
+export const emoji: Message = (issue) => `ایموجی نامعتبر: ${issue.received} دریافت شد`;
+export const empty: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const endsWith: Message = (issue) => `پایان نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const entries: Message = (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const everyItem: Message = (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`;
+export const excludes: Message = (issue) => `محتوای نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const finite: Message = (issue) => `عدد متناهی نامعتبر: ${issue.received} دریافت شد`;
+export const graphemes: Message = (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const gtValue: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const guard: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const hash: Message = (issue) => `هش نامعتبر: ${issue.received} دریافت شد`;
+export const hexColor: Message = (issue) => `رنگ هگزادسیمال نامعتبر: ${issue.received} دریافت شد`;
+export const hexadecimal: Message = (issue) => `هگزادسیمال نامعتبر: ${issue.received} دریافت شد`;
+export const imei: Message = (issue) => `IMEI نامعتبر: ${issue.received} دریافت شد`;
+export const includes: Message = (issue) => `محتوای نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const integer: Message = (issue) => `عدد صحیح نامعتبر: ${issue.received} دریافت شد`;
+export const ip: Message = (issue) => `ip نامعتبر: ${issue.received} دریافت شد`;
+export const ipv4: Message = (issue) => `IPv4 نامعتبر: ${issue.received} دریافت شد`;
+export const ipv6: Message = (issue) => `IPv6 نامعتبر: ${issue.received} دریافت شد`;
+export const isbn: Message = (issue) => `ISBN نامعتبر: ${issue.received} دریافت شد`;
+export const isoDate: Message = (issue) => `تاریخ ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoDateTime: Message = (issue) => `تاریخ‌ و زمان ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoDateTimeSecond: Message = (issue) => `تاریخ و زمان ISO با ثانیه نامعتبر: ${issue.received} دریافت شد`;
+export const isoTime: Message = (issue) => `زمان ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoTimeSecond: Message = (issue) => `ثانیه ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoTimestamp: Message = (issue) => `تایم‌استمپ ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoWeek: Message = (issue) => `هفته ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isrc: Message = (issue) => `ISRC نامعتبر: ${issue.received} دریافت شد`;
+export const jwsCompact: Message = (issue) => `JWS فشرده نامعتبر: ${issue.received} دریافت شد`;
+export const ksuid: Message = (issue) => `KSUID نامعتبر: ${issue.received} دریافت شد`;
+export const length: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const ltValue: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const mac: Message = (issue) => `MAC نامعتبر: ${issue.received} دریافت شد`;
+export const mac48: Message = (issue) => `MAC 48 بیتی نامعتبر: ${issue.received} دریافت شد`;
+export const mac64: Message = (issue) => `MAC 64 بیتی نامعتبر: ${issue.received} دریافت شد`;
+export const maxBytes: Message = (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxCodePoints: Message = (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxEntries: Message = (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxGraphemes: Message = (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxLength: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxSize: Message = (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxValue: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const maxWords: Message = (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const mimeType: Message = (issue) => `MIME type نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minBytes: Message = (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minCodePoints: Message = (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minEntries: Message = (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minGraphemes: Message = (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minLength: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minSize: Message = (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minValue: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const minWords: Message = (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const multipleOf: Message = (issue) => `ضریب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const nanoid: Message = (issue) => `Nano ID نامعتبر: ${issue.received} دریافت شد`;
+export const nonEmpty: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const nonTrimmed: Message = (issue) => `فضای خالی نامعتبر: ${issue.received} دریافت شد`;
+export const notBytes: Message = (issue) => `بایت‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notCodePoints: Message = (issue) => `تعداد نقاط کد نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notEntries: Message = (issue) => `تعداد ورودی نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notGraphemes: Message = (issue) => `گرافم‌های نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notLength: Message = (issue) => `طول نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notSize: Message = (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notValue: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notValues: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const notWords: Message = (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const octal: Message = (issue) => `هشت‌دویی نامعتبر: ${issue.received} دریافت شد`;
+export const parseBoolean: Message = (issue) => `مقدار بولی نامعتبر: ${issue.received} دریافت شد`;
+export const parseJson: Message = (issue) => `JSON نامعتبر: ${issue.received} دریافت شد`;
+export const partialCheck: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const partialCheckAsync: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const rawCheck: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const rawCheckAsync: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const rawTransform: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const rawTransformAsync: Message = (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`;
+export const regex: Message = (issue) => `قالب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const rfcEmail: Message = (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`;
+export const safeInteger: Message = (issue) => `عدد صحیح امن نامعتبر: ${issue.received} دریافت شد`;
+export const schema: Message = (issue) => `نوع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const size: Message = (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const slug: Message = (issue) => `اسلاگ نامعتبر: ${issue.received} دریافت شد`;
+export const someItem: Message = (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`;
+export const startsWith: Message = (issue) => `شروع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const stringifyJson: Message = (issue) => `JSON نامعتبر: ${issue.received} دریافت شد`;
+export const toBigint: Message = (issue) => `BigInt نامعتبر: ${issue.received} دریافت شد`;
+export const toDate: Message = (issue) => `تاریخ نامعتبر: ${issue.received} دریافت شد`;
+export const toNumber: Message = (issue) => `عدد نامعتبر: ${issue.received} دریافت شد`;
+export const toString: Message = (issue) => `رشته نامعتبر: ${issue.received} دریافت شد`;
+export const trimmed: Message = (issue) => `فضای خالی نامعتبر: ${issue.received} دریافت شد`;
+export const ulid: Message = (issue) => `ULID نامعتبر: ${issue.received} دریافت شد`;
+export const url: Message = (issue) => `URL نامعتبر: ${issue.received} دریافت شد`;
+export const uuid: Message = (issue) => `UUID نامعتبر: ${issue.received} دریافت شد`;
+export const value: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const values: Message = (issue) => `مقدار نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const words: Message = (issue) => `کلمات نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;

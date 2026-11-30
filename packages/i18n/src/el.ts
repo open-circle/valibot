@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'el',
-  schema:              (issue) => `Λάθος τύπος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-  specific: {
-    base64:            (issue) => `Λάθος Base64: Ήρθε ${issue.received}`,
-    bic:               (issue) => `Λάθος BIC: Ήρθε ${issue.received}`,
-    bytes:             (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    check:             (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    checkAsync:        (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    checkItems:        (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`,
-    checkItemsAsync:   (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`,
-    codePoints:        (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    creditCard:        (issue) => `Λάθος πιστωτική κάρτα: Ήρθε ${issue.received}`,
-    cuid2:             (issue) => `Λάθος Cuid2: Ήρθε ${issue.received}`,
-    decimal:           (issue) => `Λάθος δεκαδικός: Ήρθε ${issue.received}`,
-    digits:            (issue) => `Λάθος ψηφία: Ήρθε ${issue.received}`,
-    domain:            (issue) => `Λάθος τομέας: Ήρθε ${issue.received}`,
-    email:             (issue) => `Λάθος email: Ήρθε ${issue.received}`,
-    emoji:             (issue) => `Λάθος emoji: Ήρθε ${issue.received}`,
-    empty:             (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    endsWith:          (issue) => `Λάθος τέλος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    entries:           (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    everyItem:         (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`,
-    excludes:          (issue) => `Λάθος περιεχόμενο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    finite:            (issue) => `Μη πεπερασμένη τιμή: Ήρθε ${issue.received}`,
-    graphemes:         (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    gtValue:           (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    guard:             (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    hash:              (issue) => `Λάθος σύνοψη: Ήρθε ${issue.received}`,
-    hexadecimal:       (issue) => `Λάθος δεκαεξαδικός: Ήρθε ${issue.received}`,
-    hexColor:          (issue) => `Λάθος hex χρώμα: Ήρθε ${issue.received}`,
-    imei:              (issue) => `Λάθος IMEI: Ήρθε ${issue.received}`,
-    includes:          (issue) => `Λάθος περιεχόμενο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    integer:           (issue) => `Λάθος ακέραιος: Ήρθε ${issue.received}`,
-    ip:                (issue) => `Λάθος IP: Ήρθε ${issue.received}`,
-    ipv4:              (issue) => `Λάθος IPv4: Ήρθε ${issue.received}`,
-    ipv6:              (issue) => `Λάθος IPv6: Ήρθε ${issue.received}`,
-    isbn:              (issue) => `Λάθος ISBN: Ήρθε ${issue.received}`,
-    isoDate:           (issue) => `Λάθος ημερομηνία: Ήρθε ${issue.received}`,
-    isoDateTime:       (issue) => `Λάθος ημερομηνία-ώρα: Ήρθε ${issue.received}`,
-    isoDateTimeSecond: (issue) => `Λάθος ημερομηνία-ώρα με δευτερόλεπτα: Ήρθε ${issue.received}`,
-    isoTime:           (issue) => `Λάθος ώρα: Ήρθε ${issue.received}`,
-    isoTimeSecond:     (issue) => `Λάθος ώρα με δευτερόλεπτα: Ήρθε ${issue.received}`,
-    isoTimestamp:      (issue) => `Λάθος χρονοσήμανση: Ήρθε ${issue.received}`,
-    isoWeek:           (issue) => `Λάθος εβδομάδα: Ήρθε ${issue.received}`,
-    isrc:              (issue) => `Λάθος ISRC: Ήρθε ${issue.received}`,
-    jwsCompact:        (issue) => `Λάθος συμπαγές JWS: Ήρθε ${issue.received}`,
-    ksuid:             (issue) => `Λάθος KSUID: Ήρθε ${issue.received}`,
-    length:            (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    ltValue:           (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    mac:               (issue) => `Λάθος MAC: Ήρθε ${issue.received}`,
-    mac48:             (issue) => `Λάθος 48-bit MAC: Ήρθε ${issue.received}`,
-    mac64:             (issue) => `Λάθος 64-bit MAC: Ήρθε ${issue.received}`,
-    maxBytes:          (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxCodePoints:     (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxEntries:        (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxGraphemes:      (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxLength:         (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxSize:           (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxValue:          (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    maxWords:          (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    mimeType:          (issue) => `Λάθος τύπος MIME: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minBytes:          (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minCodePoints:     (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minEntries:        (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minGraphemes:      (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minLength:         (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minSize:           (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minValue:          (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    minWords:          (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    multipleOf:        (issue) => `Λάθος πολλαπλάσιο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    nanoid:            (issue) => `Λάθος Nano ID: Ήρθε ${issue.received}`,
-    nonEmpty:          (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    nonTrimmed:        (issue) => `Λάθος κενό διάστημα: Ήρθε ${issue.received}`,
-    notBytes:          (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notCodePoints:     (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notEntries:        (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notGraphemes:      (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notLength:         (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notSize:           (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notValue:          (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notValues:         (issue) => `Λάθος τιμές: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    notWords:          (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    octal:             (issue) => `Λάθος οκταδικός: Ήρθε ${issue.received}`,
-    parseBoolean:      (issue) => `Λάθος λογική τιμή: Ήρθε ${issue.received}`,
-    parseJson:         (issue) => `Λάθος JSON: Ήρθε ${issue.received}`,
-    partialCheck:      (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    partialCheckAsync: (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    rawCheck:          (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    rawCheckAsync:     (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    rawTransform:      (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    rawTransformAsync: (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
-    regex:             (issue) => `Λάθος μορφή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    rfcEmail:          (issue) => `Λάθος email: Ήρθε ${issue.received}`,
-    safeInteger:       (issue) => `Λάθος ασφαλής ακέραιος: Ήρθε ${issue.received}`,
-    size:              (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    slug:              (issue) => `Λάθος αναγνωριστικό: Ήρθε ${issue.received}`,
-    someItem:          (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`,
-    startsWith:        (issue) => `Λάθος αρχή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    stringifyJson:     (issue) => `Λάθος JSON: Ήρθε ${issue.received}`,
-    toBigint:          (issue) => `Λάθος BigInt: Ήρθε ${issue.received}`,
-    toDate:            (issue) => `Λάθος ημερομηνία: Ήρθε ${issue.received}`,
-    toNumber:          (issue) => `Λάθος αριθμός: Ήρθε ${issue.received}`,
-    toString:          (issue) => `Λάθος συμβολοσειρά: Ήρθε ${issue.received}`,
-    trimmed:           (issue) => `Λάθος κενό διάστημα: Ήρθε ${issue.received}`,
-    ulid:              (issue) => `Λάθος ULID: Ήρθε ${issue.received}`,
-    url:               (issue) => `Λάθος URL: Ήρθε ${issue.received}`,
-    uuid:              (issue) => `Λάθος UUID: Ήρθε ${issue.received}`,
-    value:             (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    values:            (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-    words:             (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
-  },
-};
+export const lang = 'el';
 
-export default language;
+export const base64: Message = (issue) => `Λάθος Base64: Ήρθε ${issue.received}`;
+export const bic: Message = (issue) => `Λάθος BIC: Ήρθε ${issue.received}`;
+export const bytes: Message = (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const check: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const checkAsync: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const checkItems: Message = (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`;
+export const codePoints: Message = (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const creditCard: Message = (issue) => `Λάθος πιστωτική κάρτα: Ήρθε ${issue.received}`;
+export const cuid2: Message = (issue) => `Λάθος Cuid2: Ήρθε ${issue.received}`;
+export const decimal: Message = (issue) => `Λάθος δεκαδικός: Ήρθε ${issue.received}`;
+export const digits: Message = (issue) => `Λάθος ψηφία: Ήρθε ${issue.received}`;
+export const domain: Message = (issue) => `Λάθος τομέας: Ήρθε ${issue.received}`;
+export const email: Message = (issue) => `Λάθος email: Ήρθε ${issue.received}`;
+export const emoji: Message = (issue) => `Λάθος emoji: Ήρθε ${issue.received}`;
+export const empty: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const endsWith: Message = (issue) => `Λάθος τέλος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const entries: Message = (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const everyItem: Message = (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`;
+export const excludes: Message = (issue) => `Λάθος περιεχόμενο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const finite: Message = (issue) => `Μη πεπερασμένη τιμή: Ήρθε ${issue.received}`;
+export const graphemes: Message = (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const gtValue: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const guard: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const hash: Message = (issue) => `Λάθος σύνοψη: Ήρθε ${issue.received}`;
+export const hexColor: Message = (issue) => `Λάθος hex χρώμα: Ήρθε ${issue.received}`;
+export const hexadecimal: Message = (issue) => `Λάθος δεκαεξαδικός: Ήρθε ${issue.received}`;
+export const imei: Message = (issue) => `Λάθος IMEI: Ήρθε ${issue.received}`;
+export const includes: Message = (issue) => `Λάθος περιεχόμενο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const integer: Message = (issue) => `Λάθος ακέραιος: Ήρθε ${issue.received}`;
+export const ip: Message = (issue) => `Λάθος IP: Ήρθε ${issue.received}`;
+export const ipv4: Message = (issue) => `Λάθος IPv4: Ήρθε ${issue.received}`;
+export const ipv6: Message = (issue) => `Λάθος IPv6: Ήρθε ${issue.received}`;
+export const isbn: Message = (issue) => `Λάθος ISBN: Ήρθε ${issue.received}`;
+export const isoDate: Message = (issue) => `Λάθος ημερομηνία: Ήρθε ${issue.received}`;
+export const isoDateTime: Message = (issue) => `Λάθος ημερομηνία-ώρα: Ήρθε ${issue.received}`;
+export const isoDateTimeSecond: Message = (issue) => `Λάθος ημερομηνία-ώρα με δευτερόλεπτα: Ήρθε ${issue.received}`;
+export const isoTime: Message = (issue) => `Λάθος ώρα: Ήρθε ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Λάθος ώρα με δευτερόλεπτα: Ήρθε ${issue.received}`;
+export const isoTimestamp: Message = (issue) => `Λάθος χρονοσήμανση: Ήρθε ${issue.received}`;
+export const isoWeek: Message = (issue) => `Λάθος εβδομάδα: Ήρθε ${issue.received}`;
+export const isrc: Message = (issue) => `Λάθος ISRC: Ήρθε ${issue.received}`;
+export const jwsCompact: Message = (issue) => `Λάθος συμπαγές JWS: Ήρθε ${issue.received}`;
+export const ksuid: Message = (issue) => `Λάθος KSUID: Ήρθε ${issue.received}`;
+export const length: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const ltValue: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const mac: Message = (issue) => `Λάθος MAC: Ήρθε ${issue.received}`;
+export const mac48: Message = (issue) => `Λάθος 48-bit MAC: Ήρθε ${issue.received}`;
+export const mac64: Message = (issue) => `Λάθος 64-bit MAC: Ήρθε ${issue.received}`;
+export const maxBytes: Message = (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxCodePoints: Message = (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxEntries: Message = (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxGraphemes: Message = (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxLength: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxSize: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxValue: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const maxWords: Message = (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const mimeType: Message = (issue) => `Λάθος τύπος MIME: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minBytes: Message = (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minCodePoints: Message = (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minEntries: Message = (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minGraphemes: Message = (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minLength: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minSize: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minValue: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const minWords: Message = (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const multipleOf: Message = (issue) => `Λάθος πολλαπλάσιο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const nanoid: Message = (issue) => `Λάθος Nano ID: Ήρθε ${issue.received}`;
+export const nonEmpty: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const nonTrimmed: Message = (issue) => `Λάθος κενό διάστημα: Ήρθε ${issue.received}`;
+export const notBytes: Message = (issue) => `Λάθος bytes: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notCodePoints: Message = (issue) => `Λάθος αριθμός κωδικών σημείων: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notEntries: Message = (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Λάθος γραφήματα: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notLength: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notSize: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notValue: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notValues: Message = (issue) => `Λάθος τιμές: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const notWords: Message = (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const octal: Message = (issue) => `Λάθος οκταδικός: Ήρθε ${issue.received}`;
+export const parseBoolean: Message = (issue) => `Λάθος λογική τιμή: Ήρθε ${issue.received}`;
+export const parseJson: Message = (issue) => `Λάθος JSON: Ήρθε ${issue.received}`;
+export const partialCheck: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const partialCheckAsync: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const rawCheck: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const rawCheckAsync: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const rawTransform: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const rawTransformAsync: Message = (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`;
+export const regex: Message = (issue) => `Λάθος μορφή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const rfcEmail: Message = (issue) => `Λάθος email: Ήρθε ${issue.received}`;
+export const safeInteger: Message = (issue) => `Λάθος ασφαλής ακέραιος: Ήρθε ${issue.received}`;
+export const schema: Message = (issue) => `Λάθος τύπος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const size: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const slug: Message = (issue) => `Λάθος αναγνωριστικό: Ήρθε ${issue.received}`;
+export const someItem: Message = (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`;
+export const startsWith: Message = (issue) => `Λάθος αρχή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const stringifyJson: Message = (issue) => `Λάθος JSON: Ήρθε ${issue.received}`;
+export const toBigint: Message = (issue) => `Λάθος BigInt: Ήρθε ${issue.received}`;
+export const toDate: Message = (issue) => `Λάθος ημερομηνία: Ήρθε ${issue.received}`;
+export const toNumber: Message = (issue) => `Λάθος αριθμός: Ήρθε ${issue.received}`;
+export const toString: Message = (issue) => `Λάθος συμβολοσειρά: Ήρθε ${issue.received}`;
+export const trimmed: Message = (issue) => `Λάθος κενό διάστημα: Ήρθε ${issue.received}`;
+export const ulid: Message = (issue) => `Λάθος ULID: Ήρθε ${issue.received}`;
+export const url: Message = (issue) => `Λάθος URL: Ήρθε ${issue.received}`;
+export const uuid: Message = (issue) => `Λάθος UUID: Ήρθε ${issue.received}`;
+export const value: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const values: Message = (issue) => `Λάθος τιμή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const words: Message = (issue) => `Λάθος λέξεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;

@@ -1,118 +1,116 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'uz',
-  schema:              (issue) => `Yaroqsiz tur: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-  specific: {
-    base64:            (issue) => `Yaroqsiz Base64: ${issue.received} qabul qilindi`,
-    bic:               (issue) => `Yaroqsiz BIC: ${issue.received} qabul qilindi`,
-    bytes:             (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    check:             (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    checkAsync:        (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    checkItems:        (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`,
-    checkItemsAsync:   (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`,
-    codePoints:        (issue) => `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    creditCard:        (issue) => `Yaroqsiz kredit karta: ${issue.received} qabul qilindi`,
-    cuid2:             (issue) => `Yaroqsiz Cuid2: ${issue.received} qabul qilindi`,
-    decimal:           (issue) => `Yaroqsiz oʻnli son: ${issue.received} qabul qilindi`,
-    digits:            (issue) => `Yaroqsiz raqamlar: ${issue.received} qabul qilindi`,
-    domain:            (issue) => `Yaroqsiz domen: ${issue.received} qabul qilindi`,
-    email:             (issue) => `Yaroqsiz email: ${issue.received} qabul qilindi`,
-    emoji:             (issue) => `Yaroqsiz emoji: ${issue.received} qabul qilindi`,
-    empty:             (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    endsWith:          (issue) => `Yaroqsiz oxir: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    entries:           (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    everyItem:         (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`,
-    excludes:          (issue) => `Yaroqsiz kontent: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    finite:            (issue) => `Yaroqsiz chekli son: ${issue.received} qabul qilindi`,
-    graphemes:         (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    gtValue:           (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    guard:             (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    hash:              (issue) => `Yaroqsiz hash: ${issue.received} qabul qilindi`,
-    hexadecimal:       (issue) => `Yaroqsiz oʻn oltilik son: ${issue.received} qabul qilindi`,
-    hexColor:          (issue) => `Yaroqsiz hex rang: ${issue.received} qabul qilindi`,
-    imei:              (issue) => `Yaroqsiz IMEI: ${issue.received} qabul qilindi`,
-    includes:          (issue) => `Yaroqsiz kontent: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    integer:           (issue) => `Yaroqsiz butun son: ${issue.received} qabul qilindi`,
-    ip:                (issue) => `Yaroqsiz IP: ${issue.received} qabul qilindi`,
-    ipv4:              (issue) => `Yaroqsiz IPv4: ${issue.received} qabul qilindi`,
-    ipv6:              (issue) => `Yaroqsiz IPv6: ${issue.received} qabul qilindi`,
-    isbn:              (issue) => `Yaroqsiz ISBN: ${issue.received} qabul qilindi`,
-    isoDate:           (issue) => `Yaroqsiz sana: ${issue.received} qabul qilindi`,
-    isoDateTime:       (issue) => `Yaroqsiz sana-vaqt: ${issue.received} qabul qilindi`,
-    isoDateTimeSecond: (issue) => `Yaroqsiz soniyali sana-vaqt: ${issue.received} qabul qilindi`,
-    isoTime:           (issue) => `Yaroqsiz vaqt: ${issue.received} qabul qilindi`,
-    isoTimeSecond:     (issue) => `Yaroqsiz vaqt soniyasi: ${issue.received} qabul qilindi`,
-    isoTimestamp:      (issue) => `Yaroqsiz timestamp: ${issue.received} qabul qilindi`,
-    isoWeek:           (issue) => `Yaroqsiz hafta: ${issue.received} qabul qilindi`,
-    isrc:              (issue) => `Yaroqsiz ISRC: ${issue.received} qabul qilindi`,
-    jwsCompact:        (issue) => `Yaroqsiz JWS compact: ${issue.received} qabul qilindi`,
-    ksuid:             (issue) => `Yaroqsiz KSUID: ${issue.received} qabul qilindi`,
-    length:            (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    ltValue:           (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    mac:               (issue) => `Yaroqsiz MAC: ${issue.received} qabul qilindi`,
-    mac48:             (issue) => `Yaroqsiz 48-bit MAC: ${issue.received} qabul qilindi`,
-    mac64:             (issue) => `Yaroqsiz 64-bit MAC: ${issue.received} qabul qilindi`,
-    maxBytes:          (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxCodePoints:     (issue) => `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxEntries:        (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxGraphemes:      (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxLength:         (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxSize:           (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxValue:          (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    maxWords:          (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    mimeType:          (issue) => `Yaroqsiz MIME turi: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minBytes:          (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minCodePoints:     (issue) => `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minEntries:        (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minGraphemes:      (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minLength:         (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minSize:           (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minValue:          (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    minWords:          (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    multipleOf:        (issue) => `Yaroqsiz karra: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    nanoid:            (issue) => `Yaroqsiz Nano ID: ${issue.received} qabul qilindi`,
-    nonEmpty:          (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    nonTrimmed:        (issue) => `Yaroqsiz boʻsh joy: ${issue.received} qabul qilindi`,
-    notBytes:          (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notCodePoints:     (issue) => `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notEntries:        (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notGraphemes:      (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notLength:         (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notSize:           (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notValue:          (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notValues:         (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    notWords:          (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    octal:             (issue) => `Yaroqsiz sakkizlik son: ${issue.received} qabul qilindi`,
-    parseBoolean:      (issue) => `Yaroqsiz boole qiymati: ${issue.received} qabul qilindi`,
-    parseJson:         (issue) => `Yaroqsiz JSON: ${issue.received} qabul qilindi`,
-    partialCheck:      (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    partialCheckAsync: (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    rawCheck:          (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    rawCheckAsync:     (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    rawTransform:      (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    rawTransformAsync: (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
-    regex:             (issue) => `Yaroqsiz format: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    rfcEmail:          (issue) => `Yaroqsiz email: ${issue.received} qabul qilindi`,
-    safeInteger:       (issue) => `Yaroqsiz xavfsiz butun son: ${issue.received} qabul qilindi`,
-    size:              (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    slug:              (issue) => `Yaroqsiz slug: ${issue.received} qabul qilindi`,
-    someItem:          (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`,
-    startsWith:        (issue) => `Yaroqsiz boshlanish: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    stringifyJson:     (issue) => `Yaroqsiz JSON: ${issue.received} qabul qilindi`,
-    toBigint:          (issue) => `Yaroqsiz BigInt: ${issue.received} qabul qilindi`,
-    toDate:            (issue) => `Yaroqsiz sana: ${issue.received} qabul qilindi`,
-    toNumber:          (issue) => `Yaroqsiz son: ${issue.received} qabul qilindi`,
-    toString:          (issue) => `Yaroqsiz satr: ${issue.received} qabul qilindi`,
-    trimmed:           (issue) => `Yaroqsiz boʻsh joy: ${issue.received} qabul qilindi`,
-    ulid:              (issue) => `Yaroqsiz ULID: ${issue.received} qabul qilindi`,
-    url:               (issue) => `Yaroqsiz URL: ${issue.received} qabul qilindi`,
-    uuid:              (issue) => `Yaroqsiz UUID: ${issue.received} qabul qilindi`,
-    value:             (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    values:            (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-    words:             (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
-  },
-};
+export const lang = 'uz';
 
-export default language;
+export const base64: Message = (issue) => `Yaroqsiz Base64: ${issue.received} qabul qilindi`;
+export const bic: Message = (issue) => `Yaroqsiz BIC: ${issue.received} qabul qilindi`;
+export const bytes: Message = (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const check: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const checkAsync: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const checkItems: Message = (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`;
+export const checkItemsAsync: Message = (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`;
+export const codePoints: Message = (issue) =>
+  `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const creditCard: Message = (issue) => `Yaroqsiz kredit karta: ${issue.received} qabul qilindi`;
+export const cuid2: Message = (issue) => `Yaroqsiz Cuid2: ${issue.received} qabul qilindi`;
+export const decimal: Message = (issue) => `Yaroqsiz oʻnli son: ${issue.received} qabul qilindi`;
+export const digits: Message = (issue) => `Yaroqsiz raqamlar: ${issue.received} qabul qilindi`;
+export const domain: Message = (issue) => `Yaroqsiz domen: ${issue.received} qabul qilindi`;
+export const email: Message = (issue) => `Yaroqsiz email: ${issue.received} qabul qilindi`;
+export const emoji: Message = (issue) => `Yaroqsiz emoji: ${issue.received} qabul qilindi`;
+export const empty: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const endsWith: Message = (issue) => `Yaroqsiz oxir: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const entries: Message = (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const everyItem: Message = (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`;
+export const excludes: Message = (issue) => `Yaroqsiz kontent: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const finite: Message = (issue) => `Yaroqsiz chekli son: ${issue.received} qabul qilindi`;
+export const graphemes: Message = (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const gtValue: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const guard: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const hash: Message = (issue) => `Yaroqsiz hash: ${issue.received} qabul qilindi`;
+export const hexColor: Message = (issue) => `Yaroqsiz hex rang: ${issue.received} qabul qilindi`;
+export const hexadecimal: Message = (issue) => `Yaroqsiz oʻn oltilik son: ${issue.received} qabul qilindi`;
+export const imei: Message = (issue) => `Yaroqsiz IMEI: ${issue.received} qabul qilindi`;
+export const includes: Message = (issue) => `Yaroqsiz kontent: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const integer: Message = (issue) => `Yaroqsiz butun son: ${issue.received} qabul qilindi`;
+export const ip: Message = (issue) => `Yaroqsiz IP: ${issue.received} qabul qilindi`;
+export const ipv4: Message = (issue) => `Yaroqsiz IPv4: ${issue.received} qabul qilindi`;
+export const ipv6: Message = (issue) => `Yaroqsiz IPv6: ${issue.received} qabul qilindi`;
+export const isbn: Message = (issue) => `Yaroqsiz ISBN: ${issue.received} qabul qilindi`;
+export const isoDate: Message = (issue) => `Yaroqsiz sana: ${issue.received} qabul qilindi`;
+export const isoDateTime: Message = (issue) => `Yaroqsiz sana-vaqt: ${issue.received} qabul qilindi`;
+export const isoDateTimeSecond: Message = (issue) => `Yaroqsiz soniyali sana-vaqt: ${issue.received} qabul qilindi`;
+export const isoTime: Message = (issue) => `Yaroqsiz vaqt: ${issue.received} qabul qilindi`;
+export const isoTimeSecond: Message = (issue) => `Yaroqsiz vaqt soniyasi: ${issue.received} qabul qilindi`;
+export const isoTimestamp: Message = (issue) => `Yaroqsiz timestamp: ${issue.received} qabul qilindi`;
+export const isoWeek: Message = (issue) => `Yaroqsiz hafta: ${issue.received} qabul qilindi`;
+export const isrc: Message = (issue) => `Yaroqsiz ISRC: ${issue.received} qabul qilindi`;
+export const jwsCompact: Message = (issue) => `Yaroqsiz JWS compact: ${issue.received} qabul qilindi`;
+export const ksuid: Message = (issue) => `Yaroqsiz KSUID: ${issue.received} qabul qilindi`;
+export const length: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const ltValue: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const mac: Message = (issue) => `Yaroqsiz MAC: ${issue.received} qabul qilindi`;
+export const mac48: Message = (issue) => `Yaroqsiz 48-bit MAC: ${issue.received} qabul qilindi`;
+export const mac64: Message = (issue) => `Yaroqsiz 64-bit MAC: ${issue.received} qabul qilindi`;
+export const maxBytes: Message = (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxCodePoints: Message = (issue) =>
+  `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxEntries: Message = (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxGraphemes: Message = (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxLength: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxSize: Message = (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxValue: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const maxWords: Message = (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const mimeType: Message = (issue) => `Yaroqsiz MIME turi: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minBytes: Message = (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minCodePoints: Message = (issue) =>
+  `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minEntries: Message = (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minGraphemes: Message = (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minLength: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minSize: Message = (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minValue: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const minWords: Message = (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const multipleOf: Message = (issue) => `Yaroqsiz karra: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const nanoid: Message = (issue) => `Yaroqsiz Nano ID: ${issue.received} qabul qilindi`;
+export const nonEmpty: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const nonTrimmed: Message = (issue) => `Yaroqsiz boʻsh joy: ${issue.received} qabul qilindi`;
+export const notBytes: Message = (issue) => `Yaroqsiz bayt: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notCodePoints: Message = (issue) =>
+  `Yaroqsiz kod nuqtalari soni: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notEntries: Message = (issue) => `Yaroqsiz yozuvlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notGraphemes: Message = (issue) => `Yaroqsiz grafemalar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notLength: Message = (issue) => `Yaroqsiz uzunlik: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notSize: Message = (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notValue: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notValues: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const notWords: Message = (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const octal: Message = (issue) => `Yaroqsiz sakkizlik son: ${issue.received} qabul qilindi`;
+export const parseBoolean: Message = (issue) => `Yaroqsiz boole qiymati: ${issue.received} qabul qilindi`;
+export const parseJson: Message = (issue) => `Yaroqsiz JSON: ${issue.received} qabul qilindi`;
+export const partialCheck: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const partialCheckAsync: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const rawCheck: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const rawCheckAsync: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const rawTransform: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const rawTransformAsync: Message = (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`;
+export const regex: Message = (issue) => `Yaroqsiz format: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const rfcEmail: Message = (issue) => `Yaroqsiz email: ${issue.received} qabul qilindi`;
+export const safeInteger: Message = (issue) => `Yaroqsiz xavfsiz butun son: ${issue.received} qabul qilindi`;
+export const schema: Message = (issue) => `Yaroqsiz tur: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const size: Message = (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const slug: Message = (issue) => `Yaroqsiz slug: ${issue.received} qabul qilindi`;
+export const someItem: Message = (issue) => `Yaroqsiz element: ${issue.received} qabul qilindi`;
+export const startsWith: Message = (issue) => `Yaroqsiz boshlanish: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const stringifyJson: Message = (issue) => `Yaroqsiz JSON: ${issue.received} qabul qilindi`;
+export const toBigint: Message = (issue) => `Yaroqsiz BigInt: ${issue.received} qabul qilindi`;
+export const toDate: Message = (issue) => `Yaroqsiz sana: ${issue.received} qabul qilindi`;
+export const toNumber: Message = (issue) => `Yaroqsiz son: ${issue.received} qabul qilindi`;
+export const toString: Message = (issue) => `Yaroqsiz satr: ${issue.received} qabul qilindi`;
+export const trimmed: Message = (issue) => `Yaroqsiz boʻsh joy: ${issue.received} qabul qilindi`;
+export const ulid: Message = (issue) => `Yaroqsiz ULID: ${issue.received} qabul qilindi`;
+export const url: Message = (issue) => `Yaroqsiz URL: ${issue.received} qabul qilindi`;
+export const uuid: Message = (issue) => `Yaroqsiz UUID: ${issue.received} qabul qilindi`;
+export const value: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const values: Message = (issue) => `Yaroqsiz qiymat: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;
+export const words: Message = (issue) => `Yaroqsiz soʻzlar: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`;

@@ -1,118 +1,112 @@
-import type { Language } from './types.ts';
+import type { Message } from './index.ts';
 
-// prettier-ignore
-const language: Language = {
-  code:                'mn',
-  schema:              (issue) => `Буруу төрөл: ${issue.expected} төрлийг хүлээсэн ч ${issue.received} төрлийн утга ирсэн байна`,
-  specific: {
-    base64:            (issue) => `Буруу Base64: ${issue.received} ирлээ`,
-    bic:               (issue) => `Буруу BIC: ${issue.received} ирлээ`,
-    bytes:             (issue) => `Буруу байт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    check:             (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    checkAsync:        (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    checkItems:        (issue) => `Буруу элемент: ${issue.received} ирлээ`,
-    checkItemsAsync:   (issue) => `Буруу элемент: ${issue.received} ирлээ`,
-    codePoints:        (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    creditCard:        (issue) => `Буруу картын дугаар: ${issue.received} ирлээ`,
-    cuid2:             (issue) => `Буруу Cuid2: ${issue.received} ирлээ`,
-    decimal:           (issue) => `Буруу аравтын тоо: ${issue.received} ирлээ`,
-    digits:            (issue) => `Буруу цифр: ${issue.received} ирлээ`,
-    domain:            (issue) => `Буруу домэйн: ${issue.received} ирлээ`,
-    email:             (issue) => `Буруу имэйл: ${issue.received} ирлээ`,
-    emoji:             (issue) => `Буруу эможи: ${issue.received} ирлээ`,
-    empty:             (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    endsWith:          (issue) => `Буруу төгсгөл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    entries:           (issue) => `Буруу элементийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    everyItem:         (issue) => `Буруу элемент: ${issue.received} ирлээ`,
-    excludes:          (issue) => `Буруу агуулга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    finite:            (issue) => `Буруу хязгаарлагдмал тоо: ${issue.received} ирлээ`,
-    graphemes:         (issue) => `Буруу тэмдэгт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    gtValue:           (issue) => `Буруу утга: ${issue.expected}-ээс их байх ёстой ч ${issue.received} ирлээ`,
-    guard:             (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    hash:              (issue) => `Буруу хэш: ${issue.received} ирлээ`,
-    hexColor:          (issue) => `Буруу hex өнгө: ${issue.received} ирлээ`,
-    hexadecimal:       (issue) => `Буруу 16-тын тоо: ${issue.received} ирлээ`,
-    imei:              (issue) => `Буруу IMEI: ${issue.received} ирлээ`,
-    includes:          (issue) => `Буруу агуулга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    integer:           (issue) => `Буруу бүхэл тоо: ${issue.received} ирлээ`,
-    ip:                (issue) => `Буруу IP: ${issue.received} ирлээ`,
-    ipv4:              (issue) => `Буруу IPv4: ${issue.received} ирлээ`,
-    ipv6:              (issue) => `Буруу IPv6: ${issue.received} ирлээ`,
-    isbn:              (issue) => `Буруу ISBN: ${issue.received} ирлээ`,
-    isoDate:           (issue) => `Буруу огноо: ${issue.received} ирлээ`,
-    isoDateTime:       (issue) => `Буруу огноо-цаг: ${issue.received} ирлээ`,
-    isoDateTimeSecond: (issue) => `Буруу секундтэй огноо-цаг: ${issue.received} ирлээ`,
-    isoTime:           (issue) => `Буруу цаг: ${issue.received} ирлээ`,
-    isoTimeSecond:     (issue) => `Буруу цаг: ${issue.received} ирлээ`,
-    isoTimestamp:      (issue) => `Буруу ISO timestamp: ${issue.received} ирлээ`,
-    isoWeek:           (issue) => `Буруу долоо хоног: ${issue.received} ирлээ`,
-    isrc:              (issue) => `Буруу ISRC: ${issue.received} ирлээ`,
-    jwsCompact:        (issue) => `Буруу JWS compact: ${issue.received} ирлээ`,
-    ksuid:             (issue) => `Буруу KSUID: ${issue.received} ирлээ`,
-    length:            (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    ltValue:           (issue) => `Буруу утга: ${issue.expected}-ээс бага байх ёстой ч ${issue.received} ирлээ`,
-    mac:               (issue) => `Буруу MAC: ${issue.received} ирлээ`,
-    mac48:             (issue) => `Буруу 48-bit MAC: ${issue.received} ирлээ`,
-    mac64:             (issue) => `Буруу 64-bit MAC: ${issue.received} ирлээ`,
-    maxBytes:          (issue) => `Буруу байт хэмжээ: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxCodePoints:     (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    maxEntries:        (issue) => `Буруу элементийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxGraphemes:      (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxLength:         (issue) => `Буруу урт: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxSize:           (issue) => `Буруу хэмжээ: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxValue:          (issue) => `Буруу утга: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    maxWords:          (issue) => `Буруу үгийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`,
-    mimeType:          (issue) => `Буруу MIME төрөл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    minBytes:          (issue) => `Буруу байт хэмжээ: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minCodePoints:     (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    minEntries:        (issue) => `Буруу элементийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minGraphemes:      (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minLength:         (issue) => `Буруу урт: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minSize:           (issue) => `Буруу хэмжээ: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minValue:          (issue) => `Буруу утга: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    minWords:          (issue) => `Буруу үгийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`,
-    multipleOf:        (issue) => `Буруу үржвэр: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    nanoid:            (issue) => `Буруу Nano ID: ${issue.received} ирлээ`,
-    nonEmpty:          (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    nonTrimmed:        (issue) => `Буруу хоосон зай: ${issue.received} ирлээ`,
-    notBytes:          (issue) => `Буруу байт хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notCodePoints:     (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notEntries:        (issue) => `Буруу элементийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notGraphemes:      (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notLength:         (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notSize:           (issue) => `Буруу хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notValue:          (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notValues:         (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    notWords:          (issue) => `Буруу үгс: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    octal:             (issue) => `Буруу наймтын тоо: ${issue.received} ирлээ`,
-    parseBoolean:      (issue) => `Буруу boolean: ${issue.received} ирлээ`,
-    parseJson:         (issue) => `Буруу JSON: ${issue.received} ирлээ`,
-    partialCheck:      (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    partialCheckAsync: (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    rawCheck:          (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    rawCheckAsync:     (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    rawTransform:      (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    rawTransformAsync: (issue) => `Буруу утга: ${issue.received} ирлээ`,
-    regex:             (issue) => `Буруу формат: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    rfcEmail:          (issue) => `Буруу имэйл: ${issue.received} ирлээ`,
-    safeInteger:       (issue) => `Буруу аюулгүй бүхэл тоо: ${issue.received} ирлээ`,
-    size:              (issue) => `Буруу хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    slug:              (issue) => `Буруу slug: ${issue.received} ирлээ`,
-    someItem:          (issue) => `Буруу элемент: ${issue.received} ирлээ`,
-    startsWith:        (issue) => `Буруу эхлэл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    stringifyJson:     (issue) => `Буруу JSON: ${issue.received} ирлээ`,
-    toBigint:          (issue) => `Буруу bigint: ${issue.received} ирлээ`,
-    toDate:            (issue) => `Буруу огноо: ${issue.received} ирлээ`,
-    toNumber:          (issue) => `Буруу тоо: ${issue.received} ирлээ`,
-    toString:          (issue) => `Буруу тэмдэгт мөр: ${issue.received} ирлээ`,
-    trimmed:           (issue) => `Буруу хоосон зай: ${issue.received} ирлээ`,
-    ulid:              (issue) => `Буруу ULID: ${issue.received} ирлээ`,
-    url:               (issue) => `Буруу URL: ${issue.received} ирлээ`,
-    uuid:              (issue) => `Буруу UUID: ${issue.received} ирлээ`,
-    value:             (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    values:            (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-    words:             (issue) => `Буруу үгс: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
-  },
-};
+export const lang = 'mn';
 
-export default language;
+export const base64: Message = (issue) => `Буруу Base64: ${issue.received} ирлээ`;
+export const bic: Message = (issue) => `Буруу BIC: ${issue.received} ирлээ`;
+export const bytes: Message = (issue) => `Буруу байт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const check: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const checkAsync: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const checkItems: Message = (issue) => `Буруу элемент: ${issue.received} ирлээ`;
+export const checkItemsAsync: Message = (issue) => `Буруу элемент: ${issue.received} ирлээ`;
+export const codePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const creditCard: Message = (issue) => `Буруу картын дугаар: ${issue.received} ирлээ`;
+export const cuid2: Message = (issue) => `Буруу Cuid2: ${issue.received} ирлээ`;
+export const decimal: Message = (issue) => `Буруу аравтын тоо: ${issue.received} ирлээ`;
+export const digits: Message = (issue) => `Буруу цифр: ${issue.received} ирлээ`;
+export const domain: Message = (issue) => `Буруу домэйн: ${issue.received} ирлээ`;
+export const email: Message = (issue) => `Буруу имэйл: ${issue.received} ирлээ`;
+export const emoji: Message = (issue) => `Буруу эможи: ${issue.received} ирлээ`;
+export const empty: Message = (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const endsWith: Message = (issue) => `Буруу төгсгөл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const entries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const everyItem: Message = (issue) => `Буруу элемент: ${issue.received} ирлээ`;
+export const excludes: Message = (issue) => `Буруу агуулга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const finite: Message = (issue) => `Буруу хязгаарлагдмал тоо: ${issue.received} ирлээ`;
+export const graphemes: Message = (issue) => `Буруу тэмдэгт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const gtValue: Message = (issue) => `Буруу утга: ${issue.expected}-ээс их байх ёстой ч ${issue.received} ирлээ`;
+export const guard: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const hash: Message = (issue) => `Буруу хэш: ${issue.received} ирлээ`;
+export const hexColor: Message = (issue) => `Буруу hex өнгө: ${issue.received} ирлээ`;
+export const hexadecimal: Message = (issue) => `Буруу 16-тын тоо: ${issue.received} ирлээ`;
+export const imei: Message = (issue) => `Буруу IMEI: ${issue.received} ирлээ`;
+export const includes: Message = (issue) => `Буруу агуулга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const integer: Message = (issue) => `Буруу бүхэл тоо: ${issue.received} ирлээ`;
+export const ip: Message = (issue) => `Буруу IP: ${issue.received} ирлээ`;
+export const ipv4: Message = (issue) => `Буруу IPv4: ${issue.received} ирлээ`;
+export const ipv6: Message = (issue) => `Буруу IPv6: ${issue.received} ирлээ`;
+export const isbn: Message = (issue) => `Буруу ISBN: ${issue.received} ирлээ`;
+export const isoDate: Message = (issue) => `Буруу огноо: ${issue.received} ирлээ`;
+export const isoDateTime: Message = (issue) => `Буруу огноо-цаг: ${issue.received} ирлээ`;
+export const isoDateTimeSecond: Message = (issue) => `Буруу секундтэй огноо-цаг: ${issue.received} ирлээ`;
+export const isoTime: Message = (issue) => `Буруу цаг: ${issue.received} ирлээ`;
+export const isoTimeSecond: Message = (issue) => `Буруу цаг: ${issue.received} ирлээ`;
+export const isoTimestamp: Message = (issue) => `Буруу ISO timestamp: ${issue.received} ирлээ`;
+export const isoWeek: Message = (issue) => `Буруу долоо хоног: ${issue.received} ирлээ`;
+export const isrc: Message = (issue) => `Буруу ISRC: ${issue.received} ирлээ`;
+export const jwsCompact: Message = (issue) => `Буруу JWS compact: ${issue.received} ирлээ`;
+export const ksuid: Message = (issue) => `Буруу KSUID: ${issue.received} ирлээ`;
+export const length: Message = (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const ltValue: Message = (issue) => `Буруу утга: ${issue.expected}-ээс бага байх ёстой ч ${issue.received} ирлээ`;
+export const mac: Message = (issue) => `Буруу MAC: ${issue.received} ирлээ`;
+export const mac48: Message = (issue) => `Буруу 48-bit MAC: ${issue.received} ирлээ`;
+export const mac64: Message = (issue) => `Буруу 64-bit MAC: ${issue.received} ирлээ`;
+export const maxBytes: Message = (issue) => `Буруу байт хэмжээ: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxCodePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const maxEntries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxGraphemes: Message = (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxLength: Message = (issue) => `Буруу урт: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxSize: Message = (issue) => `Буруу хэмжээ: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxValue: Message = (issue) => `Буруу утга: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const maxWords: Message = (issue) => `Буруу үгийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
+export const mimeType: Message = (issue) => `Буруу MIME төрөл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const minBytes: Message = (issue) => `Буруу байт хэмжээ: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minCodePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const minEntries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minGraphemes: Message = (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minLength: Message = (issue) => `Буруу урт: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minSize: Message = (issue) => `Буруу хэмжээ: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minValue: Message = (issue) => `Буруу утга: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const minWords: Message = (issue) => `Буруу үгийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
+export const multipleOf: Message = (issue) => `Буруу үржвэр: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const nanoid: Message = (issue) => `Буруу Nano ID: ${issue.received} ирлээ`;
+export const nonEmpty: Message = (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const nonTrimmed: Message = (issue) => `Буруу хоосон зай: ${issue.received} ирлээ`;
+export const notBytes: Message = (issue) => `Буруу байт хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notCodePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notEntries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notGraphemes: Message = (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notLength: Message = (issue) => `Буруу урт: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notSize: Message = (issue) => `Буруу хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notValue: Message = (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notValues: Message = (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const notWords: Message = (issue) => `Буруу үгс: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const octal: Message = (issue) => `Буруу наймтын тоо: ${issue.received} ирлээ`;
+export const parseBoolean: Message = (issue) => `Буруу boolean: ${issue.received} ирлээ`;
+export const parseJson: Message = (issue) => `Буруу JSON: ${issue.received} ирлээ`;
+export const partialCheck: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const partialCheckAsync: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const rawCheck: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const rawCheckAsync: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const rawTransform: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const rawTransformAsync: Message = (issue) => `Буруу утга: ${issue.received} ирлээ`;
+export const regex: Message = (issue) => `Буруу формат: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const rfcEmail: Message = (issue) => `Буруу имэйл: ${issue.received} ирлээ`;
+export const safeInteger: Message = (issue) => `Буруу аюулгүй бүхэл тоо: ${issue.received} ирлээ`;
+export const schema: Message = (issue) => `Буруу төрөл: ${issue.expected} төрлийг хүлээсэн ч ${issue.received} төрлийн утга ирсэн байна`;
+export const size: Message = (issue) => `Буруу хэмжээ: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const slug: Message = (issue) => `Буруу slug: ${issue.received} ирлээ`;
+export const someItem: Message = (issue) => `Буруу элемент: ${issue.received} ирлээ`;
+export const startsWith: Message = (issue) => `Буруу эхлэл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const stringifyJson: Message = (issue) => `Буруу JSON: ${issue.received} ирлээ`;
+export const toBigint: Message = (issue) => `Буруу bigint: ${issue.received} ирлээ`;
+export const toDate: Message = (issue) => `Буруу огноо: ${issue.received} ирлээ`;
+export const toNumber: Message = (issue) => `Буруу тоо: ${issue.received} ирлээ`;
+export const toString: Message = (issue) => `Буруу тэмдэгт мөр: ${issue.received} ирлээ`;
+export const trimmed: Message = (issue) => `Буруу хоосон зай: ${issue.received} ирлээ`;
+export const ulid: Message = (issue) => `Буруу ULID: ${issue.received} ирлээ`;
+export const url: Message = (issue) => `Буруу URL: ${issue.received} ирлээ`;
+export const uuid: Message = (issue) => `Буруу UUID: ${issue.received} ирлээ`;
+export const value: Message = (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const values: Message = (issue) => `Буруу утга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const words: Message = (issue) => `Буруу үгс: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
