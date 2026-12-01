@@ -4,6 +4,7 @@ import {
   expectNoSchemaIssueAsync,
   expectSchemaIssueAsync,
 } from '../../vitest/index.ts';
+import { optional } from '../optional/index.ts';
 import { string, type StringIssue } from '../string/index.ts';
 import { arrayAsync, type ArraySchemaAsync } from './arrayAsync.ts';
 import type { ArrayIssue } from './types.ts';
@@ -57,6 +58,16 @@ describe('array', () => {
 
     test('for empty array', async () => {
       await expectNoSchemaIssueAsync(schema, [[]]);
+    });
+
+    test('applies the item default to empty slots in a sparse array', async () => {
+      const schema = arrayAsync(optional(string(), 'default'));
+      const input: string[] = [];
+      input[1] = 'foo';
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: true,
+        value: ['default', 'foo'],
+      });
     });
 
     test('for simple array', async () => {
