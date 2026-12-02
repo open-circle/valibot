@@ -5,6 +5,7 @@ All notable changes to the library will be documented in this file.
 ## vX.X.X (Month DD, YYYY)
 
 - Fix `typeMode: 'input'` to stop the conversion before `parseBoolean` and `mapItems` actions (pull request #1751)
+- Fix `tuple` schema to allow additional items for the `openapi-3.0` target, as Valibot accepts and strips them (pull request #XXXX)
 
 ## v1.8.0 (September 11, 2026)
 
