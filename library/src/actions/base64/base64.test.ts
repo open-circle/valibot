@@ -83,7 +83,12 @@ describe('base64', () => {
         'dmFsaWJvdA==', // 'valibot'
         'SGVsbG8sIEkgYW0gVmFsaWJvdCBhbmQgSSB3b3VsZCBsaWtlIHRvIGhlbHAgeW91IHZhbGlkYXRlIGRhdGEgZWFzaWx5IHVzaW5nIGEgc2NoZW1hLg==', // 'Hello, I am Valibot and I would like to help you validate data easily using a schema.'
         '8J+Mrg==', // '🌮'
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', // Base64 alphabet
       ]);
+    });
+
+    test('for long Base64 strings', () => {
+      expectNoActionIssue(action, ['Zm9v'.repeat(2_500_000)]);
     });
   });
 
@@ -135,6 +140,14 @@ describe('base64', () => {
       ]);
     });
 
+    test('for non ASCII chars', () => {
+      expectActionIssue(action, baseIssue, [
+        'fooé', // é
+        'foo\u017F', // U+017F LATIN SMALL LETTER LONG S
+        'foo\u212A', // U+212A KELVIN SIGN
+      ]);
+    });
+
     test('for invalid padding', () => {
       expectActionIssue(action, baseIssue, [
         'dmFsaWJvdA', // == missing
@@ -143,6 +156,10 @@ describe('base64', () => {
         'Zm9vYmE', // = missing
         'Zm9vYmE==', // = extra
       ]);
+    });
+
+    test('for long invalid Base64 strings', () => {
+      expectActionIssue(action, baseIssue, [`${'Zm9v'.repeat(2_500_000)}Zm9!`]);
     });
   });
 });
