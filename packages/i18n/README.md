@@ -95,15 +95,15 @@ cd packages/i18n
 
 ### 1. Copy the English template
 
-From `packages/i18n`, copy the [English template](./src/en.ts) to a file named after the language code. Replace `<code>` with the new language code:
+From `packages/i18n`, copy the [English template](./src/locales/en.ts) to a file named after the language code. Replace `<code>` with the new language code:
 
 ```bash
-cp src/en.ts 'src/<code>.ts'
+cp src/locales/en.ts 'src/locales/<code>.ts'
 ```
 
 ### 2. Translate the messages
 
-In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language. English uses the core-provided `issue.message` for schema errors; when adding a language, supply a localized `schema` formatter as in [src/ru.ts](./src/ru.ts).
+In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language. English uses the core-provided `issue.message` for schema errors; when adding a language, supply a localized `schema` formatter as in [src/locales/ru.ts](./src/locales/ru.ts).
 
 For example, the template defines `minLength` as:
 
@@ -112,20 +112,20 @@ export const minLength: Message = (issue) =>
   `Invalid length: Expected ${issue.expected} but received ${issue.received}`;
 ```
 
-The [Russian locale](./src/ru.ts) translates the same message as follows:
+The [Russian locale](./src/locales/ru.ts) translates the same message as follows:
 
 ```ts
 export const minLength: Message = (issue) =>
   `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
 ```
 
-Calling `registerLocale` registers the schema message and the messages for actions available in the installed version of Valibot.
+Calling `registerLocale` registers the locale’s schema message and all its action messages.
 
 ### 3. Make the language available
 
 - In [src/all.ts](./src/all.ts), import the new module alongside the other languages and call `registerLocale` with it inside `registerAll()`. Follow the existing `ru` entry.
-- In [package.json](./package.json), copy an existing language entry under `exports`. Use the key `"./<code>"`, set `import.types` to `"./dist/<code>.d.ts"` and `import.default` to `"./dist/<code>.js"`.
-- In [deno.json](./deno.json), add `"./<code>": "./src/<code>.ts"` under `exports`.
+- In [package.json](./package.json), copy an existing language entry under `exports`. Use the key `"./<code>"`, set `import.types` to `"./dist/locales/<code>.d.ts"` and `import.default` to `"./dist/locales/<code>.js"`.
+- In [deno.json](./deno.json), add `"./<code>": "./src/locales/<code>.ts"` under `exports`.
 - Add the language to the [current status table](#current-status).
 
 ### 4. Check the translation

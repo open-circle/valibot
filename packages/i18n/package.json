@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "typescript": "^5.9.3",
-    "valibot": "^1.5.0"
+    "valibot": "^1.6.0"
   },
   "peerDependencies": {
     "valibot": "^1.6.0"
@@ -51,206 +51,206 @@
     },
     "./ar": {
       "import": {
-        "types": "./dist/ar.d.ts",
-        "default": "./dist/ar.js"
+        "types": "./dist/locales/ar.d.ts",
+        "default": "./dist/locales/ar.js"
       }
     },
     "./az": {
       "import": {
-        "types": "./dist/az.d.ts",
-        "default": "./dist/az.js"
+        "types": "./dist/locales/az.d.ts",
+        "default": "./dist/locales/az.js"
       }
     },
     "./ca": {
       "import": {
-        "types": "./dist/ca.d.ts",
-        "default": "./dist/ca.js"
+        "types": "./dist/locales/ca.d.ts",
+        "default": "./dist/locales/ca.js"
       }
     },
     "./cs": {
       "import": {
-        "types": "./dist/cs.d.ts",
-        "default": "./dist/cs.js"
+        "types": "./dist/locales/cs.d.ts",
+        "default": "./dist/locales/cs.js"
       }
     },
     "./de": {
       "import": {
-        "types": "./dist/de.d.ts",
-        "default": "./dist/de.js"
+        "types": "./dist/locales/de.d.ts",
+        "default": "./dist/locales/de.js"
       }
     },
     "./el": {
       "import": {
-        "types": "./dist/el.d.ts",
-        "default": "./dist/el.js"
+        "types": "./dist/locales/el.d.ts",
+        "default": "./dist/locales/el.js"
       }
     },
     "./en": {
       "import": {
-        "types": "./dist/en.d.ts",
-        "default": "./dist/en.js"
+        "types": "./dist/locales/en.d.ts",
+        "default": "./dist/locales/en.js"
       }
     },
     "./es": {
       "import": {
-        "types": "./dist/es.d.ts",
-        "default": "./dist/es.js"
+        "types": "./dist/locales/es.d.ts",
+        "default": "./dist/locales/es.js"
       }
     },
     "./fa": {
       "import": {
-        "types": "./dist/fa.d.ts",
-        "default": "./dist/fa.js"
+        "types": "./dist/locales/fa.d.ts",
+        "default": "./dist/locales/fa.js"
       }
     },
     "./fi": {
       "import": {
-        "types": "./dist/fi.d.ts",
-        "default": "./dist/fi.js"
+        "types": "./dist/locales/fi.d.ts",
+        "default": "./dist/locales/fi.js"
       }
     },
     "./fr": {
       "import": {
-        "types": "./dist/fr.d.ts",
-        "default": "./dist/fr.js"
+        "types": "./dist/locales/fr.d.ts",
+        "default": "./dist/locales/fr.js"
       }
     },
     "./hu": {
       "import": {
-        "types": "./dist/hu.d.ts",
-        "default": "./dist/hu.js"
+        "types": "./dist/locales/hu.d.ts",
+        "default": "./dist/locales/hu.js"
       }
     },
     "./id": {
       "import": {
-        "types": "./dist/id.d.ts",
-        "default": "./dist/id.js"
+        "types": "./dist/locales/id.d.ts",
+        "default": "./dist/locales/id.js"
       }
     },
     "./it": {
       "import": {
-        "types": "./dist/it.d.ts",
-        "default": "./dist/it.js"
+        "types": "./dist/locales/it.d.ts",
+        "default": "./dist/locales/it.js"
       }
     },
     "./ja": {
       "import": {
-        "types": "./dist/ja.d.ts",
-        "default": "./dist/ja.js"
+        "types": "./dist/locales/ja.d.ts",
+        "default": "./dist/locales/ja.js"
       }
     },
     "./ko": {
       "import": {
-        "types": "./dist/ko.d.ts",
-        "default": "./dist/ko.js"
+        "types": "./dist/locales/ko.d.ts",
+        "default": "./dist/locales/ko.js"
       }
     },
     "./mn": {
       "import": {
-        "types": "./dist/mn.d.ts",
-        "default": "./dist/mn.js"
+        "types": "./dist/locales/mn.d.ts",
+        "default": "./dist/locales/mn.js"
       }
     },
     "./nb": {
       "import": {
-        "types": "./dist/nb.d.ts",
-        "default": "./dist/nb.js"
+        "types": "./dist/locales/nb.d.ts",
+        "default": "./dist/locales/nb.js"
       }
     },
     "./nl": {
       "import": {
-        "types": "./dist/nl.d.ts",
-        "default": "./dist/nl.js"
+        "types": "./dist/locales/nl.d.ts",
+        "default": "./dist/locales/nl.js"
       }
     },
     "./nn": {
       "import": {
-        "types": "./dist/nn.d.ts",
-        "default": "./dist/nn.js"
+        "types": "./dist/locales/nn.d.ts",
+        "default": "./dist/locales/nn.js"
       }
     },
     "./pl": {
       "import": {
-        "types": "./dist/pl.d.ts",
-        "default": "./dist/pl.js"
+        "types": "./dist/locales/pl.d.ts",
+        "default": "./dist/locales/pl.js"
       }
     },
     "./pt": {
       "import": {
-        "types": "./dist/pt.d.ts",
-        "default": "./dist/pt.js"
+        "types": "./dist/locales/pt.d.ts",
+        "default": "./dist/locales/pt.js"
       }
     },
     "./ro": {
       "import": {
-        "types": "./dist/ro.d.ts",
-        "default": "./dist/ro.js"
+        "types": "./dist/locales/ro.d.ts",
+        "default": "./dist/locales/ro.js"
       }
     },
     "./ru": {
       "import": {
-        "types": "./dist/ru.d.ts",
-        "default": "./dist/ru.js"
+        "types": "./dist/locales/ru.d.ts",
+        "default": "./dist/locales/ru.js"
       }
     },
     "./rw": {
       "import": {
-        "types": "./dist/rw.d.ts",
-        "default": "./dist/rw.js"
+        "types": "./dist/locales/rw.d.ts",
+        "default": "./dist/locales/rw.js"
       }
     },
     "./sk": {
       "import": {
-        "types": "./dist/sk.d.ts",
-        "default": "./dist/sk.js"
+        "types": "./dist/locales/sk.d.ts",
+        "default": "./dist/locales/sk.js"
       }
     },
     "./sl": {
       "import": {
-        "types": "./dist/sl.d.ts",
-        "default": "./dist/sl.js"
+        "types": "./dist/locales/sl.d.ts",
+        "default": "./dist/locales/sl.js"
       }
     },
     "./sv": {
       "import": {
-        "types": "./dist/sv.d.ts",
-        "default": "./dist/sv.js"
+        "types": "./dist/locales/sv.d.ts",
+        "default": "./dist/locales/sv.js"
       }
     },
     "./tr": {
       "import": {
-        "types": "./dist/tr.d.ts",
-        "default": "./dist/tr.js"
+        "types": "./dist/locales/tr.d.ts",
+        "default": "./dist/locales/tr.js"
       }
     },
     "./uk": {
       "import": {
-        "types": "./dist/uk.d.ts",
-        "default": "./dist/uk.js"
+        "types": "./dist/locales/uk.d.ts",
+        "default": "./dist/locales/uk.js"
       }
     },
     "./uz": {
       "import": {
-        "types": "./dist/uz.d.ts",
-        "default": "./dist/uz.js"
+        "types": "./dist/locales/uz.d.ts",
+        "default": "./dist/locales/uz.js"
       }
     },
     "./vi": {
       "import": {
-        "types": "./dist/vi.d.ts",
-        "default": "./dist/vi.js"
+        "types": "./dist/locales/vi.d.ts",
+        "default": "./dist/locales/vi.js"
       }
     },
     "./zh-CN": {
       "import": {
-        "types": "./dist/zh-CN.d.ts",
-        "default": "./dist/zh-CN.js"
+        "types": "./dist/locales/zh-CN.d.ts",
+        "default": "./dist/locales/zh-CN.js"
       }
     },
     "./zh-TW": {
       "import": {
-        "types": "./dist/zh-TW.d.ts",
-        "default": "./dist/zh-TW.js"
+        "types": "./dist/locales/zh-TW.d.ts",
+        "default": "./dist/locales/zh-TW.js"
       }
     }
   }

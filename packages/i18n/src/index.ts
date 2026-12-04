@@ -1,20 +1,9 @@
 import * as v from 'valibot';
+import type { Locale, MessageKey, Reference } from './types.ts';
 
-/** Formats a validation issue for display in the locale's language. */
-export type Message = (issue: v.BaseIssue<unknown>) => string;
-
-type MessageKey = Exclude<keyof typeof import('./en.ts'), 'lang' | 'schema'>;
-
-export interface Locale extends Record<MessageKey, Message> {
-  lang: string;
-  schema: Message;
-}
-
-type Reference = Parameters<typeof v.setSpecificMessage>[0];
+export type { Locale, Message } from './types.ts';
 
 // Keep property accesses static so bundlers can discard unrelated core exports.
-// Newer actions may be absent in older peer versions.
-type AvailableActions = typeof v & Partial<Record<MessageKey, Reference>>;
 const actions = {
   base64: v.base64,
   bic: v.bic,
@@ -85,7 +74,7 @@ const actions = {
   multipleOf: v.multipleOf,
   nanoid: v.nanoid,
   nonEmpty: v.nonEmpty,
-  nonTrimmed: (v as AvailableActions).nonTrimmed,
+  nonTrimmed: v.nonTrimmed,
   notBytes: v.notBytes,
   notCodePoints: v.notCodePoints,
   notEntries: v.notEntries,
@@ -116,14 +105,14 @@ const actions = {
   toDate: v.toDate,
   toNumber: v.toNumber,
   toString: v.toString,
-  trimmed: (v as AvailableActions).trimmed,
+  trimmed: v.trimmed,
   ulid: v.ulid,
   url: v.url,
   uuid: v.uuid,
   value: v.value,
   values: v.values,
   words: v.words,
-} satisfies Record<MessageKey, Reference | undefined>;
+} satisfies Record<MessageKey, Reference>;
 const messageKeys = Object.keys(actions) as MessageKey[];
 
 /**
@@ -133,9 +122,6 @@ const messageKeys = Object.keys(actions) as MessageKey[];
 export function registerLocale(locale: Locale): void {
   v.setSchemaMessage(locale.schema, locale.lang);
   for (const key of messageKeys) {
-    const reference = actions[key];
-    if (reference) {
-      v.setSpecificMessage(reference, locale[key], locale.lang);
-    }
+    v.setSpecificMessage(actions[key], locale[key], locale.lang);
   }
 }

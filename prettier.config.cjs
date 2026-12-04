@@ -6,7 +6,7 @@ module.exports = {
   printWidth: 80,
   overrides: [
     {
-      files: 'packages/i18n/src/{[a-z][a-z],[a-z][a-z]-*}.ts',
+      files: 'packages/i18n/src/locales/*.ts',
       options: { printWidth: 140 },
     },
   ],
