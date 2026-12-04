@@ -5,7 +5,7 @@ import path from 'node:path';
 import {
   CAPABILITIES,
   INSTRUCTIONS,
-  LATEST_VERSION,
+  LATEST_LEGACY_VERSION,
   MCP_URL,
   SERVER_INFO,
   SUPPORTED_VERSIONS,
@@ -112,7 +112,7 @@ fs.writeFileSync(
       ],
       // Fields of the original SEP-1649 proposal for older consumers
       serverInfo: SERVER_INFO,
-      protocolVersion: LATEST_VERSION,
+      protocolVersion: LATEST_LEGACY_VERSION,
       transport: {
         type: TRANSPORT_TYPE,
         endpoint: MCP_URL,
