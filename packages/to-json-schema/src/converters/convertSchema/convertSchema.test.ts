@@ -1505,12 +1505,203 @@ describe('convertSchema', () => {
     });
 
     test('should convert variant schema', () => {
+      const fooSchema = v.object({ type: v.literal('foo'), foo: v.string() });
+      const barSchema = v.object({ type: v.literal('bar'), bar: v.number() });
+      const bazSchema = v.object({ type: v.literal('baz'), baz: v.boolean() });
+      const innerVariant = v.variant('type', [fooSchema, barSchema]);
+      const fooJsonSchema = {
+        type: 'object',
+        properties: {
+          type: { const: 'foo' },
+          foo: { type: 'string' },
+        },
+        required: ['type', 'foo'],
+      };
+      const barJsonSchema = {
+        type: 'object',
+        properties: {
+          type: { const: 'bar' },
+          bar: { type: 'number' },
+        },
+        required: ['type', 'bar'],
+      };
+      const bazJsonSchema = {
+        type: 'object',
+        properties: {
+          type: { const: 'baz' },
+          baz: { type: 'boolean' },
+        },
+        required: ['type', 'baz'],
+      };
+      expect(
+        convertSchema({}, innerVariant, undefined, createContext())
+      ).toStrictEqual({
+        oneOf: [fooJsonSchema, barJsonSchema],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [innerVariant, bazSchema]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [fooJsonSchema, barJsonSchema, bazJsonSchema],
+      });
       expect(
         convertSchema(
           {},
           v.variant('type', [
-            v.object({ type: v.literal('foo'), foo: v.string() }),
-            v.object({ type: v.literal('bar'), bar: v.number() }),
+            v.pipe(innerVariant, v.description('inner')),
+            bazSchema,
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [fooJsonSchema, barJsonSchema],
+            description: 'inner',
+          },
+          bazJsonSchema,
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [innerVariant, bazSchema]),
+          undefined,
+          createContext({
+            definitions: {},
+            referenceMap: new ReferenceMap().set(innerVariant, 'innerVariant'),
+          })
+        )
+      ).toStrictEqual({
+        oneOf: [{ $ref: '#/$defs/innerVariant' }, bazJsonSchema],
+      });
+      // A non-variant option whose `overrideSchema` returns a bare `oneOf`
+      // stays a single branch instead of being spliced into the outer array
+      const quxSchema = v.object({ type: v.literal('qux'), qux: v.string() });
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [quxSchema, bazSchema]),
+          {
+            overrideSchema({ valibotSchema }) {
+              if (valibotSchema === quxSchema) {
+                return { oneOf: [{ type: 'string' }, { type: 'number' }] };
+              }
+            },
+          },
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          { oneOf: [{ type: 'string' }, { type: 'number' }] },
+          bazJsonSchema,
+        ],
+      });
+      // Overlapping discriminator values keep the nested `oneOf` intact so
+      // inputs accepted by the outer `variant` are not rejected
+      const branch = (field: string) =>
+        v.object({ kind: v.literal('x'), [field]: v.string() });
+      const overlappingInner = v.variant('kind', [branch('a'), branch('b')]);
+      expect(
+        convertSchema(
+          {},
+          v.variant('kind', [overlappingInner, branch('c')]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [
+              {
+                type: 'object',
+                properties: {
+                  kind: { const: 'x' },
+                  a: { type: 'string' },
+                },
+                required: ['kind', 'a'],
+              },
+              {
+                type: 'object',
+                properties: {
+                  kind: { const: 'x' },
+                  b: { type: 'string' },
+                },
+                required: ['kind', 'b'],
+              },
+            ],
+          },
+          {
+            type: 'object',
+            properties: {
+              kind: { const: 'x' },
+              c: { type: 'string' },
+            },
+            required: ['kind', 'c'],
+          },
+        ],
+      });
+      // Overlapping picklist/literal discriminators stay nested, while
+      // disjoint picklist/literal discriminators flatten
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.variant('type', [
+              v.object({ type: v.picklist(['a', 'b']), a: v.string() }),
+              v.object({ type: v.literal('b'), b: v.number() }),
+            ]),
+            v.object({ type: v.literal('c'), c: v.boolean() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [
+              {
+                type: 'object',
+                properties: {
+                  type: { enum: ['a', 'b'], type: 'string' },
+                  a: { type: 'string' },
+                },
+                required: ['type', 'a'],
+              },
+              {
+                type: 'object',
+                properties: {
+                  type: { const: 'b' },
+                  b: { type: 'number' },
+                },
+                required: ['type', 'b'],
+              },
+            ],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'c' },
+              c: { type: 'boolean' },
+            },
+            required: ['type', 'c'],
+          },
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.variant('type', [
+              v.object({ type: v.picklist(['a', 'b']), a: v.string() }),
+              v.object({ type: v.literal('d'), d: v.number() }),
+            ]),
+            v.object({ type: v.literal('c'), c: v.boolean() }),
           ]),
           undefined,
           createContext()
@@ -1520,7 +1711,136 @@ describe('convertSchema', () => {
           {
             type: 'object',
             properties: {
-              type: { const: 'foo' },
+              type: { enum: ['a', 'b'], type: 'string' },
+              a: { type: 'string' },
+            },
+            required: ['type', 'a'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'd' },
+              d: { type: 'number' },
+            },
+            required: ['type', 'd'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'c' },
+              c: { type: 'boolean' },
+            },
+            required: ['type', 'c'],
+          },
+        ],
+      });
+      // Optional discriminator stays nested since `{}` matches both branches
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.variant('type', [
+              v.object({ type: v.optional(v.literal('foo')) }),
+              v.object({ type: v.optional(v.literal('bar')) }),
+            ]),
+            bazSchema,
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [
+              {
+                type: 'object',
+                properties: { type: { const: 'foo' } },
+                required: [],
+              },
+              {
+                type: 'object',
+                properties: { type: { const: 'bar' } },
+                required: [],
+              },
+            ],
+          },
+          bazJsonSchema,
+        ],
+      });
+      // Multi-key and 3-level nested variants with disjoint discriminators flatten
+      const deepLeaf1 = v.object({
+        type: v.literal('a'),
+        sub: v.literal('1'),
+        leaf: v.literal('x'),
+      });
+      const deepLeaf2 = v.object({
+        type: v.literal('a'),
+        sub: v.literal('1'),
+        leaf: v.literal('y'),
+      });
+      const subTwo = v.object({
+        type: v.literal('a'),
+        sub: v.literal('2'),
+      });
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.variant('sub', [
+              v.variant('leaf', [deepLeaf1, deepLeaf2]),
+              subTwo,
+            ]),
+            bazSchema,
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'a' },
+              sub: { const: '1' },
+              leaf: { const: 'x' },
+            },
+            required: ['type', 'sub', 'leaf'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'a' },
+              sub: { const: '1' },
+              leaf: { const: 'y' },
+            },
+            required: ['type', 'sub', 'leaf'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'a' },
+              sub: { const: '2' },
+            },
+            required: ['type', 'sub'],
+          },
+          bazJsonSchema,
+        ],
+      });
+      // OpenAPI 3.0 emits enum instead of const; disjoint literals flatten while
+      // overlapping literals stay nested
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [innerVariant, bazSchema]),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['foo'] },
               foo: { type: 'string' },
             },
             required: ['type', 'foo'],
@@ -1528,11 +1848,89 @@ describe('convertSchema', () => {
           {
             type: 'object',
             properties: {
-              type: { const: 'bar' },
+              type: { enum: ['bar'] },
               bar: { type: 'number' },
             },
             required: ['type', 'bar'],
           },
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['baz'] },
+              baz: { type: 'boolean' },
+            },
+            required: ['type', 'baz'],
+          },
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.variant('kind', [overlappingInner, branch('c')]),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [
+              {
+                type: 'object',
+                properties: {
+                  kind: { enum: ['x'] },
+                  a: { type: 'string' },
+                },
+                required: ['kind', 'a'],
+              },
+              {
+                type: 'object',
+                properties: {
+                  kind: { enum: ['x'] },
+                  b: { type: 'string' },
+                },
+                required: ['kind', 'b'],
+              },
+            ],
+          },
+          {
+            type: 'object',
+            properties: {
+              kind: { enum: ['x'] },
+              c: { type: 'string' },
+            },
+            required: ['kind', 'c'],
+          },
+        ],
+      });
+      // An inner variant replaced by `overrideSchema` with non-disjoint
+      // branches stays nested instead of being flattened into the outer `oneOf`
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [innerVariant, bazSchema]),
+          {
+            overrideSchema({ valibotSchema }) {
+              if (valibotSchema === innerVariant) {
+                return {
+                  oneOf: [
+                    { type: 'object' },
+                    { properties: { type: { const: 'baz' } } },
+                  ],
+                };
+              }
+            },
+          },
+          createContext()
+        )
+      ).toStrictEqual({
+        oneOf: [
+          {
+            oneOf: [
+              { type: 'object' },
+              { properties: { type: { const: 'baz' } } },
+            ],
+          },
+          bazJsonSchema,
         ],
       });
     });
