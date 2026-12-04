@@ -166,7 +166,7 @@ Calling `registerLocale` registers the schema message and the messages for actio
 
 ### 4. Check the translation
 
-Run `pnpm test` from `packages/i18n`. This builds the package, checks that each locale passed to `registerLocale` supplies the required messages, and tests registration across languages.
+Run `pnpm build` from `packages/i18n`. TypeScript checks that each locale passed to `registerLocale` supplies the required messages.
 
 Try the following example from the same directory. It uses Russian. Substitute your locale and its code to check your translation.
 

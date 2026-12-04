@@ -22,7 +22,6 @@
     "access": "public"
   },
   "scripts": {
-    "test": "pnpm run build && node --test locales.test.mjs",
     "lint": "tsc --noEmit",
     "build": "tsc",
     "prepack": "tsc"

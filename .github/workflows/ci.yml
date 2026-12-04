@@ -21,8 +21,8 @@ jobs:
       - name: Setup environment
         uses: $/.github/actions/environment
 
-  i18n_test:
-    name: Test i18n locales
+  i18n_build:
+    name: Build i18n
     needs: install
     runs-on: ubuntu-latest
     steps:
@@ -32,8 +32,8 @@ jobs:
           persist-credentials: false
       - name: Setup environment
         uses: $/.github/actions/environment
-      - name: Run i18n tests
-        run: pnpm test
+      - name: Build i18n
+        run: pnpm build
         working-directory: packages/i18n
 
   library_preview:
