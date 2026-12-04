@@ -156,6 +156,11 @@ jobs:
         run: pnpm build
         working-directory: codemod/zod-to-valibot
       - name: Publish zod-to-valibot
-        run: npm publish --access public
+        run: |
+          PACKAGE="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if [ -n "$(npm view "$PACKAGE" version 2>/dev/null)" ]; then
+            echo "$PACKAGE is already published"
+          else
+            npm publish --access public
+          fi
         working-directory: codemod/zod-to-valibot
-        continue-on-error: true
