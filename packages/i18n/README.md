@@ -27,10 +27,6 @@ When migrating from side-effect imports, replace `import '@valibot/i18n/de'` wit
 
 This major version of `@valibot/i18n` supports ESM only.
 
-### Bundling with esbuild
-
-With Valibot 1.5.0, `registerLocale` and `registerAll` skip `trimmed` and `nonTrimmed` because that release predates both actions. The default esbuild configuration supports this. If you set `--log-override:import-is-undefined=error`, esbuild treats those missing exports as build errors. To keep that setting, use a Valibot version that exports both actions.
-
 ## Current status
 
 Valibot provides built-in English messages when you select `{ lang: 'en' }`. Calling `registerAll()` leaves those messages in place. To use the package’s English messages explicitly, import the locale and register it:
