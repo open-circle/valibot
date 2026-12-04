@@ -137,3 +137,30 @@ jobs:
       - name: Publish to-json-schema
         run: npx jsr publish
         working-directory: packages/to-json-schema
+
+  zod_to_valibot_npm:
+    name: Publish zod-to-valibot to NPM
+    needs: default_ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup environment
+        uses: $/.github/actions/environment
+      - name: Build zod-to-valibot
+        run: pnpm build
+        working-directory: codemod/zod-to-valibot
+      - name: Publish zod-to-valibot
+        run: |
+          PACKAGE="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if [ -n "$(npm view "$PACKAGE" version 2>/dev/null)" ]; then
+            echo "$PACKAGE is already published"
+          else
+            npm publish --access public
+          fi
+        working-directory: codemod/zod-to-valibot
