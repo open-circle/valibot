@@ -238,9 +238,9 @@ You can upgrade to Valibot v1.6 without changing your existing schema definition
 npm install valibot@1.6.0
 ```
 
-The only change that may need your attention is the stricter <Link href="/api/uuid/">`uuid`</Link> action. IDs that only look like a UUID, such as `11111111-1111-1111-1111-111111111111` in tests or seed data, no longer pass.
+The change most likely to need your attention is the stricter <Link href="/api/uuid/">`uuid`</Link> action. IDs that only look like a UUID, such as `11111111-1111-1111-1111-111111111111` in tests or seed data, no longer pass.
 
-If you need to accept such IDs, use <Link href="/api/regex/">`regex`</Link> with your own pattern instead.
+If you need to accept such IDs, use <Link href="/api/regex/">`regex`</Link> with your own pattern instead. The other stricter checks only reject values that rarely appear in real data.
 
 ## Try Valibot v1.6
 
