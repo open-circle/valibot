@@ -24,7 +24,7 @@ A big thank you to [@yslpn](https://github.com/yslpn), [@kibertoad](https://gith
 
 - **Faster TypeScript checks:** TypeScript now spends less time checking Valibot schemas, particularly in projects with large object schemas.
 - **Faster runtime validation:** Object schemas and the <Link href="/api/isbn/">`isbn`</Link>, <Link href="/api/creditCard/">`creditCard`</Link>, and <Link href="/api/imei/">`imei`</Link> actions now validate faster.
-- **New whitespace actions:** The `trimmed` and `nonTrimmed` actions let you check for whitespace at the beginning or end of a string.
+- **New whitespace actions:** The <Link href="/api/trimmed/">`trimmed`</Link> and <Link href="/api/nonTrimmed/">`nonTrimmed`</Link> actions let you check for whitespace at the beginning or end of a string.
 - **Stricter format validation:** The <Link href="/api/uuid/">`uuid`</Link>, <Link href="/api/isbn/">`isbn`</Link>, <Link href="/api/base64/">`base64`</Link>, <Link href="/api/ip/">`ip`</Link>, and <Link href="/api/ipv6/">`ipv6`</Link> actions now reject some values that previously passed validation.
 - **Additional fixes:** Several improvements address issues with caching, asynchronous schemas, string transformations, and error handling.
 
@@ -36,7 +36,7 @@ This happens because every Valibot schema carries type information, and TypeScri
 
 ### Variance annotations on core types
 
-When TypeScript compares two schemas with different types, it needs to understand how each schema uses its type internally. Does it only read the type, only write to it, or do both?
+When TypeScript compares two schemas with different types, it needs to understand how each schema uses its type internally. Does the type only come out of the schema, for example as a property value or a return type, only go into it as a function parameter, or both?
 
 If that information isn't available, TypeScript works it out for itself by creating test versions of the type and comparing them, which adds to the time it spends checking your code.
 
@@ -45,9 +45,17 @@ TypeScript 4.7 introduced the `in` and `out` keywords so library authors can sta
 In v1.6, we added these keywords to all of Valibot's core interfaces, including schemas, validations, transformations, issues, and Standard Schema. As a result, TypeScript gets this information up front instead of working it out through extra comparisons.
 
 ```ts
-// `out` tells TypeScript that T is only read, never written.
-interface Box<out T> {
+// `out` tells TypeScript that T only comes out of the type,
+// for example as a property value or a return type.
+interface Producer<out T> {
   readonly value: T;
+  readonly get: () => T;
+}
+
+// `in` tells TypeScript that T only goes into the type,
+// as a function parameter.
+interface Consumer<in T> {
+  readonly accept: (value: T) => void;
 }
 ```
 
@@ -55,9 +63,9 @@ Valibot already requires TypeScript 5 or later, so these keywords work for every
 
 ### Simpler object schema types
 
-We also simplified several types that used to list every possible object schema. For example, the types behind <Link href="/api/pick/">`pick`</Link> and <Link href="/api/omit/">`omit`</Link> accepted separate definitions for <Link href="/api/object/">`object`</Link>, <Link href="/api/looseObject/">`looseObject`</Link>, <Link href="/api/strictObject/">`strictObject`</Link>, and <Link href="/api/objectWithRest/">`objectWithRest`</Link> schemas, so TypeScript had to compare your schema against each definition.
+We also simplified several types that used to compare your schema against Valibot's full schema definitions. For example, the types behind <Link href="/api/pick/">`pick`</Link> and <Link href="/api/omit/">`omit`</Link> checked your schema against the complete definitions of <Link href="/api/object/">`object`</Link>, <Link href="/api/looseObject/">`looseObject`</Link>, <Link href="/api/strictObject/">`strictObject`</Link>, and <Link href="/api/objectWithRest/">`objectWithRest`</Link> schemas, which is expensive for TypeScript.
 
-In v1.6, we replaced these lists with a single description that matches object schemas by their shape, which gives TypeScript fewer definitions to work through.
+In v1.6, these types only look at the few properties they need, such as the schema's type and entries, so TypeScript has much less to compare.
 
 We applied similar changes to the types for object entries, optional keys, readonly values, and variant schemas, and object schemas without optional keys now skip an internal step they no longer need. None of this changes the types you get from <Link href="/api/InferInput/">`InferInput`</Link> and <Link href="/api/InferOutput/">`InferOutput`</Link> for commonly used schemas.
 
@@ -81,11 +89,11 @@ Previously, the <Link href="/api/isbn/">`isbn`</Link>, <Link href="/api/creditCa
 
 ## Whitespace validation
 
-Valibot v1.6 adds two actions for checking whitespace at the start or end of a string, `trimmed` and `nonTrimmed`.
+Valibot v1.6 adds two actions for checking whitespace at the start or end of a string, <Link href="/api/trimmed/">`trimmed`</Link> and <Link href="/api/nonTrimmed/">`nonTrimmed`</Link>.
 
 ### Check for unwanted whitespace with `trimmed`
 
-The `trimmed` action checks that a string has no whitespace at the beginning or end, and validation fails if it does.
+The <Link href="/api/trimmed/">`trimmed`</Link> action checks that a string has no whitespace at the beginning or end, and validation fails if it does.
 
 ```ts
 import * as v from 'valibot';
@@ -99,13 +107,13 @@ v.parse(ApiKeySchema, 'sk_live_123\n'); // throws
 
 The action follows the same character rules as JavaScript's `trim()` method, so it also catches tabs, line breaks, and non-breaking spaces.
 
-You might wonder why you'd need `trimmed` when Valibot already has a <Link href="/api/trim/">`trim`</Link> action. The difference is what happens to the original value.
+You might wonder why you'd need <Link href="/api/trimmed/">`trimmed`</Link> when Valibot already has a <Link href="/api/trim/">`trim`</Link> action. The difference is what happens to the original value.
 
 The <Link href="/api/trim/">`trim`</Link> action removes whitespace from the beginning and end of a string, which works well for values such as usernames, where removing accidental spaces is usually fine.
 
 Passwords and API keys are different, because removing whitespace changes the value someone entered. If that value is supposed to match a stored password or key, modifying it could cause unexpected problems.
 
-With `trimmed`, Valibot rejects the value instead of changing it, so you can ask the user to correct the input.
+With <Link href="/api/trimmed/">`trimmed`</Link>, Valibot rejects the value instead of changing it, so you can ask the user to correct the input.
 
 ```ts
 import * as v from 'valibot';
@@ -119,7 +127,7 @@ v.parse(PasswordSchema, ' secret '); // throws
 
 ### Check for whitespace with `nonTrimmed`
 
-The `nonTrimmed` action checks the opposite condition and rejects strings that have no whitespace at either end. You can use it when a string is required to start or end with whitespace.
+The <Link href="/api/nonTrimmed/">`nonTrimmed`</Link> action checks the opposite condition and rejects strings that have no whitespace at either end. You can use it when a string is required to start or end with whitespace.
 
 ## Stricter format validation
 
@@ -230,9 +238,9 @@ You can upgrade to Valibot v1.6 without changing your existing schema definition
 npm install valibot@1.6.0
 ```
 
-Before you deploy, check how the stricter format validation affects your existing data.
+The only change that may need your attention is the stricter <Link href="/api/uuid/">`uuid`</Link> action. IDs that only look like a UUID, such as `11111111-1111-1111-1111-111111111111` in tests or seed data, no longer pass.
 
-Some UUIDs, ISBNs, Base64 strings, and IP addresses that passed validation in v1.5.0 may now fail, so if you have data that was validated with these actions, test it against the new version first. That way, you catch values that no longer meet the updated rules before they cause problems in your application.
+If you need to accept such IDs, use <Link href="/api/regex/">`regex`</Link> with your own pattern instead.
 
 ## Try Valibot v1.6
 
