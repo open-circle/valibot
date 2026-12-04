@@ -11,10 +11,6 @@ All notable changes to the library will be documented in this file.
 - The package now supports ESM only.
 - Remove the deprecated Korean locale alias `kr`. Use `ko` for imports and language selection.
 
-### Compatibility
-
-- Support Valibot `^1.5.0` and register messages for actions available in the installed version.
-
 ## v1.4.0 (December 04, 2026)
 
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)
