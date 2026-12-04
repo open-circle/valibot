@@ -9,8 +9,13 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       await self.registration.unregister();
+
+      // Only delete the caches of the former Qwik service workers, whose
+      // names start with "QwikBuild" and "QwikBundles"
       for (const key of await caches.keys()) {
-        await caches.delete(key);
+        if (key.startsWith('QwikBuild') || key.startsWith('QwikBundles')) {
+          await caches.delete(key);
+        }
       }
     })()
   );
