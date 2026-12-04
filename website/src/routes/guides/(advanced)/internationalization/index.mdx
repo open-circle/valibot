@@ -21,13 +21,15 @@ The fastest way to get started with i18n is to use Valibot's official translatio
 
 ### Register translations
 
-To register a language, import its messages and pass the module to `registerLocale`. Then select that language when parsing.
+To use German throughout your app, register its messages and set the default language once. Existing schemas use the selected language the next time you parse.
 
 ```ts
 import { registerLocale } from '@valibot/i18n';
 import * as de from '@valibot/i18n/de';
+import * as v from 'valibot';
 
 registerLocale(de);
+v.setGlobalConfig({ lang: de.lang });
 ```
 
 To register individual messages, import them by name. A bundler with tree-shaking can omit the other messages in the locale.
@@ -40,7 +42,7 @@ v.setSchemaMessage(schema, 'de');
 v.setSpecificMessage(v.minLength, minLength, 'de');
 ```
 
-Call `registerAll` once during application startup to register every non-English locale. Valibot uses its built-in messages for `lang: 'en'`. To register the English messages from the package explicitly, import `* as en` from `@valibot/i18n/en` and call `registerLocale(en)`.
+**Registering all locales at startup is not recommended for browser apps.** The following example loads every non-English translation and registers its messages before the user needs them. Use it when you need every locale available immediately. Valibot uses its built-in messages for `lang: 'en'`. To register the English messages from the package explicitly, import `* as en` from `@valibot/i18n/en` and call `registerLocale(en)`.
 
 ```ts
 import { registerAll } from '@valibot/i18n/all';
@@ -55,8 +57,7 @@ The language used is then selected by the `lang` configuration. You can set it g
 ```ts
 import * as v from 'valibot';
 
-// With German registered as shown above, use it by default.
-v.setGlobalConfig({ lang: 'de' });
+// Use the German default set above.
 const Password = v.pipe(v.string(), v.minLength(8));
 v.safeParse(Password, 'abc'); // German length message
 
@@ -66,7 +67,7 @@ v.safeParse(Password, 'abc', { lang: 'en' });
 
 ### Load the active language on demand
 
-If your site supports several languages, map each language code to a function that imports its translations. With code splitting enabled, the bundler can create separate locale chunks. Only the loader you call runs. English uses Valibot's built-in messages and needs no translation download.
+**We recommend loading the active language on demand for multilingual sites.** Map each language code to a dynamic import, then register the translations before activating that language. With code splitting enabled, translations for other languages stay out of the initial download and load when the user switches. English uses Valibot's built-in messages and needs no translation download.
 
 ```ts
 import { registerLocale } from '@valibot/i18n';

@@ -6,7 +6,7 @@ All notable changes to the library will be documented in this file.
 
 ### Breaking changes
 
-- Importing a locale now only loads its messages. Call `registerLocale(de)` after importing `* as de` from `@valibot/i18n/de`, or call `registerAll()` from `@valibot/i18n/all` to register every non-English locale.
+- Replace the side-effect import `import '@valibot/i18n/de'` with an import of `* as de` from `@valibot/i18n/de` and a call to `registerLocale(de)` from `@valibot/i18n`. If you relied on `import '@valibot/i18n'` to register every non-English locale, call `registerAll()` from `@valibot/i18n/all`.
 - Replace per-message import paths such as `@valibot/i18n/de/minLength` with named imports such as `import { minLength } from '@valibot/i18n/de'`. Pass the message to the action or register it with `setSpecificMessage`.
 - The package now supports ESM only.
 - Remove the deprecated Korean locale alias `kr`. Use `ko` for imports and language selection.

@@ -23,9 +23,13 @@ v.safeParse(Name, 'Al'); // Russian for the minLength issue
 
 Passing `ruMinLength` directly to the action makes that message Russian for every language setting. To let `lang` select it, register it once with `v.setSpecificMessage(v.minLength, ruMinLength, 'ru')` and use `v.minLength(3)` in the schema.
 
-When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For all non-English locales, call `registerAll()` from `@valibot/i18n/all`.
+When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For a single message, replace a path such as `@valibot/i18n/de/minLength` with a named import from `@valibot/i18n/de`.
 
-This major version of `@valibot/i18n` supports ESM only.
+**We recommend loading the active language on demand for multilingual apps.** With code splitting, users download translations only for the languages they select. See the [language switcher example](https://valibot.dev/guides/internationalization/#load-the-active-language-on-demand).
+
+**Registering all locales at startup is not recommended for browser apps.** If you previously used `import '@valibot/i18n'` and need all translations immediately, call `registerAll()` from `@valibot/i18n/all`. This includes every non-English locale in the initial download.
+
+This version of `@valibot/i18n` supports ESM only and requires Valibot `^1.6.0`.
 
 ## Current status
 
