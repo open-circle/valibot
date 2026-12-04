@@ -590,7 +590,10 @@ async function processMessage(
   // Process tool call requests
   if (message.method === 'tools/call') {
     const toolName = message.params?.name;
-    const toolArgs = message.params?.arguments ?? {};
+
+    // Default the arguments only if they are omitted, as `null` is invalid
+    const toolArgs =
+      message.params?.arguments === undefined ? {} : message.params.arguments;
 
     // Reject requests that do not match the structure of a tool call
     if (typeof toolName !== 'string' || !isRecord(toolArgs)) {
@@ -714,6 +717,24 @@ function validateMessage(message: unknown): {
       typeof message.method === 'string',
     id: isValidId ? id : null,
   };
+}
+
+/**
+ * Checks whether a message selects a modern protocol version, which is
+ * indicated by the discovery method or the protocol version in its metadata.
+ *
+ * @param message The message to check.
+ *
+ * @returns Whether the message selects a modern protocol version.
+ */
+function isModernMessage(message: unknown): boolean {
+  return (
+    isRecord(message) &&
+    (message.method === 'server/discover' ||
+      (isRecord(message.params) &&
+        isRecord(message.params._meta) &&
+        PROTOCOL_VERSION_KEY in message.params._meta))
+  );
 }
 
 /**
@@ -845,9 +866,9 @@ async function handleModernRequest(
   }
 
   // Reject tool calls whose name header is missing, malformed or does not
-  // match the body. An invalid tool name is rejected when it is processed.
-  const toolName = message.params?.name;
-  if (message.method === 'tools/call' && typeof toolName === 'string') {
+  // match the body, which includes a body without a valid tool name
+  if (message.method === 'tools/call') {
+    const toolName = message.params?.name;
     const headerName = request.headers.get('Mcp-Name');
     if (headerName === null || decodeHeaderValue(headerName) !== toolName) {
       return jsonResponse(
@@ -856,7 +877,7 @@ async function handleModernRequest(
           -32020,
           headerName === null
             ? 'Header mismatch: Mcp-Name header is missing'
-            : `Header mismatch: Mcp-Name header value '${headerName}' does not match body value '${toolName}'`
+            : `Header mismatch: Mcp-Name header value '${headerName}' does not match body value ${typeof toolName === 'string' ? `'${toolName}'` : 'of invalid type'}`
         ),
         400
       );
@@ -925,15 +946,11 @@ export async function handleMcpRequest(
   }
 
   // Serve requests statelessly if they use a modern protocol version, which
-  // is indicated by the header, the metadata or the discovery method
+  // is indicated by the header or the message itself
   if (
     (protocolVersion &&
       (MODERN_VERSIONS as readonly string[]).includes(protocolVersion)) ||
-    (isRecord(body) &&
-      (body.method === 'server/discover' ||
-        (isRecord(body.params) &&
-          isRecord(body.params._meta) &&
-          PROTOCOL_VERSION_KEY in body.params._meta)))
+    isModernMessage(body)
   ) {
     return handleModernRequest(request, env, body);
   }
@@ -947,10 +964,11 @@ export async function handleMcpRequest(
   const messages = Array.isArray(body) ? body : [body];
   const responses: Record<string, unknown>[] = [];
   for (const message of messages) {
-    // Preserve valid IDs so that the client can correlate the error with
-    // its request
+    // Reject invalid messages and modern messages, which must not be sent
+    // in batches. Valid IDs are preserved so that the client can correlate
+    // the error with its request.
     const { isValid, id } = validateMessage(message);
-    if (!isValid) {
+    if (!isValid || isModernMessage(message)) {
       responses.push(createError(id, -32600, 'Invalid request'));
       continue;
     }

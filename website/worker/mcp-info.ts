@@ -24,7 +24,6 @@ export const SUPPORTED_VERSIONS = [
   ...MODERN_VERSIONS,
   ...LEGACY_VERSIONS,
 ] as const;
-export const LATEST_VERSION = SUPPORTED_VERSIONS[0];
 
 // Public URL and transport type of our MCP server endpoint
 export const MCP_URL = 'https://valibot.dev/mcp';
