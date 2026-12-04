@@ -63,6 +63,10 @@ type Action =
       string,
       v.ErrorMessage<v.IsoDateTimeIssue<string>> | undefined
     >
+  | v.IsoDateTimeSecondAction<
+      string,
+      v.ErrorMessage<v.IsoDateTimeSecondIssue<string>> | undefined
+    >
   | v.IsoTimeAction<string, v.ErrorMessage<v.IsoTimeIssue<string>> | undefined>
   | v.IsoTimeSecondAction<
       string,
@@ -294,6 +298,9 @@ export function convertAction(
     case 'hexadecimal':
     case 'hex_color':
     case 'isrc':
+    case 'iso_date_time':
+    case 'iso_date_time_second':
+    case 'iso_time':
     case 'iso_time_second':
     case 'iso_week':
     case 'ksuid':
@@ -450,14 +457,8 @@ export function convertAction(
       break;
     }
 
-    case 'iso_date_time':
     case 'iso_timestamp': {
       jsonSchema.format = 'date-time';
-      break;
-    }
-
-    case 'iso_time': {
-      jsonSchema.format = 'time';
       break;
     }
 
