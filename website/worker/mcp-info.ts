@@ -5,8 +5,25 @@
  * pulling in runtime dependencies.
  */
 
-// Protocol versions supported by our MCP server with the latest one first
-export const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26'] as const;
+// Modern protocol versions supported by our MCP server with the latest one
+// first. These are stateless and carry the protocol version and the client
+// capabilities as metadata on every request.
+export const MODERN_VERSIONS = ['2026-07-28'] as const;
+
+// Legacy protocol versions supported by our MCP server with the latest one
+// first. These negotiate the protocol version with an `initialize` handshake.
+export const LEGACY_VERSIONS = [
+  '2025-11-25',
+  '2025-06-18',
+  '2025-03-26',
+] as const;
+export const LATEST_LEGACY_VERSION = LEGACY_VERSIONS[0];
+
+// All protocol versions supported by our MCP server with the latest one first
+export const SUPPORTED_VERSIONS = [
+  ...MODERN_VERSIONS,
+  ...LEGACY_VERSIONS,
+] as const;
 export const LATEST_VERSION = SUPPORTED_VERSIONS[0];
 
 // Public URL and transport type of our MCP server endpoint
