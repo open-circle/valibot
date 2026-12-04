@@ -35,9 +35,9 @@ jobs:
         run: pnpm build
         working-directory: library
       - name: Publish library
-        run: npm publish --access public
-        working-directory: library
-        continue-on-error: true
+        uses: $/.github/actions/publish-npm
+        with:
+          directory: library
 
   library_jsr:
     name: Publish library to JSR
@@ -70,9 +70,9 @@ jobs:
       - name: Setup environment
         uses: $/.github/actions/environment
       - name: Publish i18n
-        run: npm publish --access public
-        working-directory: packages/i18n
-        continue-on-error: true
+        uses: $/.github/actions/publish-npm
+        with:
+          directory: packages/i18n
 
   i18n_jsr:
     name: Publish i18n to JSR
@@ -110,9 +110,9 @@ jobs:
         run: pnpm build
         working-directory: packages/to-json-schema
       - name: Publish to-json-schema
-        run: npm publish --access public
-        working-directory: packages/to-json-schema
-        continue-on-error: true
+        uses: $/.github/actions/publish-npm
+        with:
+          directory: packages/to-json-schema
 
   to_json_schema_jsr:
     name: Publish to-json-schema to JSR
@@ -131,3 +131,25 @@ jobs:
       - name: Publish to-json-schema
         run: npx jsr publish
         working-directory: packages/to-json-schema
+
+  zod_to_valibot_npm:
+    name: Publish zod-to-valibot to NPM
+    needs: default_ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup environment
+        uses: $/.github/actions/environment
+      - name: Build zod-to-valibot
+        run: pnpm build
+        working-directory: codemod/zod-to-valibot
+      - name: Publish zod-to-valibot
+        uses: $/.github/actions/publish-npm
+        with:
+          directory: codemod/zod-to-valibot
