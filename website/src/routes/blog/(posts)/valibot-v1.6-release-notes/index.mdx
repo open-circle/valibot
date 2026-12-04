@@ -157,7 +157,7 @@ Previously, the <Link href="/api/isbn/">`isbn`</Link> action checked the number 
 
 In v1.5, we fixed an issue in the <Link href="/api/email/">`email`</Link> action where certain unusual Unicode characters could pass validation unexpectedly.
 
-One example is the Kelvin sign (`K`, U+212A), which looks like a regular capital K but is a different Unicode character. Because of that, a case-insensitive regular expression could treat it as a K and let it through.
+One example is the Kelvin sign (`K`, U+212A), which looks like a regular capital K but is a different Unicode character. Because of that, a case-insensitive regular expression could treat it as a K and let it through.
 
 We found the same issue in the <Link href="/api/base64/">`base64`</Link> action and in the zone ID validation used by <Link href="/api/ip/">`ip`</Link> and <Link href="/api/ipv6/">`ipv6`</Link>, and these validators now reject those characters too.
 
