@@ -108,7 +108,9 @@ export function arrayAsync(
 
         // Parse schema of each item async
         const itemDatasets = await Promise.all(
-          input.map((value) => this.item['~run']({ value }, config))
+          Array.from({ length: input.length }, (_, key) =>
+            this.item['~run']({ value: input[key] }, config)
+          )
         );
 
         // Process each item dataset
