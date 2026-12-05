@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix `creditCard` action to reject Mastercard numbers with the 2220 prefix and JCB numbers with 3500 to 3527 and 3590 to 3599 prefixes (pull request #1796)
+
 ## v1.6.0 (December 04, 2026)
 
 - Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
