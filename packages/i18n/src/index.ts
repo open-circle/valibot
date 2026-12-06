@@ -3,7 +3,8 @@ import type { Locale, MessageKey, Reference } from './types.ts';
 
 export type { Locale, Message } from './types.ts';
 
-// Keep property accesses static so bundlers can discard unrelated core exports.
+// Full locale registration needs every action listed here. Static references
+// let bundlers discard core exports outside this list that the app does not use.
 const actions = {
   base64: v.base64,
   bic: v.bic,

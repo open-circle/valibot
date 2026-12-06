@@ -40,7 +40,7 @@ export const isoDate: Message = (issue) => `Geçersiz tarih: ${issue.received} a
 export const isoDateTime: Message = (issue) => `Geçersiz tarih-saat: ${issue.received} alındı`;
 export const isoDateTimeSecond: Message = (issue) => `Geçersiz saniyeli tarih-saat: ${issue.received} alındı`;
 export const isoTime: Message = (issue) => `Geçersiz saat: ${issue.received} alındı`;
-export const isoTimeSecond: Message = (issue) => `Geçersiz saat saniye: ${issue.received} alındı`;
+export const isoTimeSecond: Message = (issue) => `Geçersiz saniyeli saat: ${issue.received} alındı`;
 export const isoTimestamp: Message = (issue) => `Geçersiz zaman bilgisi: ${issue.received} alındı`;
 export const isoWeek: Message = (issue) => `Geçersiz hafta: ${issue.received} alındı`;
 export const isrc: Message = (issue) => `Geçersiz ISRC: ${issue.received} alındı`;
@@ -70,7 +70,8 @@ export const minLength: Message = (issue) => `Geçersiz uzunluk: ${issue.expecte
 export const minSize: Message = (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
 export const minValue: Message = (issue) => `Geçersiz değer: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
 export const minWords: Message = (issue) => `Geçersiz kelime: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
-export const multipleOf: Message = (issue) => `Geçersiz katsayı: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
+export const multipleOf: Message = (issue) =>
+  `Geçersiz değer: ${issue.requirement} sayısının bir katı bekleniyordu ancak ${issue.received} alındı`;
 export const nanoid: Message = (issue) => `Geçersiz Nano ID: ${issue.received} alındı`;
 export const nonEmpty: Message = (issue) => `Geçersiz uzunluk: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`;
 export const nonTrimmed: Message = (issue) => `Geçersiz boşluk: ${issue.received} alındı`;

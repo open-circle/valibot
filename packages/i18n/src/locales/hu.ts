@@ -10,7 +10,7 @@ export const checkAsync: Message = (issue) => `Érvénytelen bemenet: ${issue.re
 export const checkItems: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
 export const checkItemsAsync: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
 export const codePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
-export const creditCard: Message = (issue) => `Érvénytelen kártya szám: ${issue.received} kapott`;
+export const creditCard: Message = (issue) => `Érvénytelen kártyaszám: ${issue.received} kapott`;
 export const cuid2: Message = (issue) => `Érvénytelen Cuid2: ${issue.received} kapott`;
 export const decimal: Message = (issue) => `Érvénytelen decimális: ${issue.received} kapott`;
 export const digits: Message = (issue) => `Érvénytelen számjegyek: ${issue.received} kapott`;
@@ -23,7 +23,7 @@ export const entries: Message = (issue) => `Érvénytelen bejegyzésszám: ${iss
 export const everyItem: Message = (issue) => `Érvénytelen elem: ${issue.received} kapott`;
 export const excludes: Message = (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`;
 export const finite: Message = (issue) => `Érvénytelen véges: ${issue.received} kapott`;
-export const graphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const graphemes: Message = (issue) => `Érvénytelen grafémák: ${issue.expected} várt, de ${issue.received} kapott`;
 export const gtValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
 export const guard: Message = (issue) => `Érvénytelen bemenet: ${issue.received} kapott`;
 export const hash: Message = (issue) => `Érvénytelen hash: ${issue.received} kapott`;
@@ -37,7 +37,7 @@ export const ipv4: Message = (issue) => `Érvénytelen IPv4: ${issue.received} k
 export const ipv6: Message = (issue) => `Érvénytelen IPv6: ${issue.received} kapott`;
 export const isbn: Message = (issue) => `Érvénytelen ISBN: ${issue.received} kapott`;
 export const isoDate: Message = (issue) => `Érvénytelen dátum: ${issue.received} kapott`;
-export const isoDateTime: Message = (issue) => `Érvénytelen dátum idő: ${issue.received} kapott`;
+export const isoDateTime: Message = (issue) => `Érvénytelen dátum és idő: ${issue.received} kapott`;
 export const isoDateTimeSecond: Message = (issue) => `Érvénytelen dátum és idő másodpercekkel: ${issue.received} kapott`;
 export const isoTime: Message = (issue) => `Érvénytelen idő: ${issue.received} kapott`;
 export const isoTimeSecond: Message = (issue) => `Érvénytelen idő másodperc: ${issue.received} kapott`;
@@ -54,7 +54,7 @@ export const mac64: Message = (issue) => `Érvénytelen 64 bites MAC: ${issue.re
 export const maxBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
 export const maxCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
 export const maxEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
-export const maxGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const maxGraphemes: Message = (issue) => `Érvénytelen grafémák: ${issue.expected} várt, de ${issue.received} kapott`;
 export const maxLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
 export const maxSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
 export const maxValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
@@ -63,7 +63,7 @@ export const mimeType: Message = (issue) => `Érvénytelen MIME típus: ${issue.
 export const minBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
 export const minCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
 export const minEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
-export const minGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const minGraphemes: Message = (issue) => `Érvénytelen grafémák: ${issue.expected} várt, de ${issue.received} kapott`;
 export const minLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
 export const minSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
 export const minValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;
@@ -75,7 +75,7 @@ export const nonTrimmed: Message = (issue) => `Érvénytelen térköz: ${issue.r
 export const notBytes: Message = (issue) => `Érvénytelen bájtok: ${issue.expected} várt, de ${issue.received} kapott`;
 export const notCodePoints: Message = (issue) => `Érvénytelen kódpontszám: ${issue.expected} várt, de ${issue.received} kapott`;
 export const notEntries: Message = (issue) => `Érvénytelen bejegyzésszám: ${issue.expected} várt, de ${issue.received} kapott`;
-export const notGraphemes: Message = (issue) => `Érvénytelen gráfémák: ${issue.expected} várt, de ${issue.received} kapott`;
+export const notGraphemes: Message = (issue) => `Érvénytelen grafémák: ${issue.expected} várt, de ${issue.received} kapott`;
 export const notLength: Message = (issue) => `Érvénytelen hosszúság: ${issue.expected} várt, de ${issue.received} kapott`;
 export const notSize: Message = (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`;
 export const notValue: Message = (issue) => `Érvénytelen érték: ${issue.expected} várt, de ${issue.received} kapott`;

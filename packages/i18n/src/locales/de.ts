@@ -22,7 +22,7 @@ export const endsWith: Message = (issue) => `Ungültiges Ende: ${issue.expected}
 export const entries: Message = (issue) => `Ungültige Einträge: ${issue.expected} erwartet aber ${issue.received} erhalten`;
 export const everyItem: Message = (issue) => `Ungültiges Element: ${issue.received} erhalten`;
 export const excludes: Message = (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`;
-export const finite: Message = (issue) => `Ungültiges Endliche: ${issue.received} erhalten`;
+export const finite: Message = (issue) => `Ungültige endliche Zahl: ${issue.received} erhalten`;
 export const graphemes: Message = (issue) => `Ungültige Grapheme: ${issue.expected} erwartet aber ${issue.received} erhalten`;
 export const gtValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
 export const guard: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;
@@ -84,7 +84,7 @@ export const notSize: Message = (issue) => `Ungültige Größe: ${issue.expected
 export const notValue: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
 export const notValues: Message = (issue) => `Ungültiger Wert: ${issue.expected} erwartet aber ${issue.received} erhalten`;
 export const notWords: Message = (issue) => `Ungültige Wörter: ${issue.expected} erwartet aber ${issue.received} erhalten`;
-export const octal: Message = (issue) => `Ungültiges Octal: ${issue.received} erhalten`;
+export const octal: Message = (issue) => `Ungültige Oktalzahl: ${issue.received} erhalten`;
 export const parseBoolean: Message = (issue) => `Ungültiger boolescher Wert: ${issue.received} erhalten`;
 export const parseJson: Message = (issue) => `Ungültiges JSON: ${issue.received} erhalten`;
 export const partialCheck: Message = (issue) => `Ungültige Eingabe: ${issue.received} erhalten`;

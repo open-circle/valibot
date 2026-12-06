@@ -41,7 +41,7 @@ export const isoDate: Message = (issue) => `Dată incorectă: S-a introdus ${iss
 export const isoDateTime: Message = (issue) => `Dată-timp incorect: S-a introdus ${issue.received}`;
 export const isoDateTimeSecond: Message = (issue) => `Dată-timp cu secunde incorect: S-a introdus ${issue.received}`;
 export const isoTime: Message = (issue) => `Timp incorect: S-a introdus ${issue.received}`;
-export const isoTimeSecond: Message = (issue) => `Secundă-timp incorect: S-a introdus ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Timp cu secunde incorect: S-a introdus ${issue.received}`;
 export const isoTimestamp: Message = (issue) => `Timestamp incorect: S-a introdus ${issue.received}`;
 export const isoWeek: Message = (issue) => `Săptămână incorectă: S-a introdus ${issue.received}`;
 export const isrc: Message = (issue) => `ISRC incorect: S-a introdus ${issue.received}`;

@@ -37,7 +37,7 @@ export const ipv4: Message = (issue) => `IPv4 نامعتبر: ${issue.received} 
 export const ipv6: Message = (issue) => `IPv6 نامعتبر: ${issue.received} دریافت شد`;
 export const isbn: Message = (issue) => `ISBN نامعتبر: ${issue.received} دریافت شد`;
 export const isoDate: Message = (issue) => `تاریخ ISO نامعتبر: ${issue.received} دریافت شد`;
-export const isoDateTime: Message = (issue) => `تاریخ‌ و زمان ISO نامعتبر: ${issue.received} دریافت شد`;
+export const isoDateTime: Message = (issue) => `تاریخ و زمان ISO نامعتبر: ${issue.received} دریافت شد`;
 export const isoDateTimeSecond: Message = (issue) => `تاریخ و زمان ISO با ثانیه نامعتبر: ${issue.received} دریافت شد`;
 export const isoTime: Message = (issue) => `زمان ISO نامعتبر: ${issue.received} دریافت شد`;
 export const isoTimeSecond: Message = (issue) => `ثانیه ISO نامعتبر: ${issue.received} دریافت شد`;
@@ -93,7 +93,10 @@ export const rawTransformAsync: Message = (issue) => `ورودی نامعتبر:
 export const regex: Message = (issue) => `قالب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
 export const rfcEmail: Message = (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`;
 export const safeInteger: Message = (issue) => `عدد صحیح امن نامعتبر: ${issue.received} دریافت شد`;
-export const schema: Message = (issue) => `نوع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
+export const schema: Message = (issue) =>
+  issue.path?.[0].origin === 'key'
+    ? `کلید نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`
+    : `نوع نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
 export const size: Message = (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`;
 export const slug: Message = (issue) => `اسلاگ نامعتبر: ${issue.received} دریافت شد`;
 export const someItem: Message = (issue) => `آیتم نامعتبر: ${issue.received} دریافت شد`;

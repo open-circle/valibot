@@ -32,7 +32,7 @@ registerLocale(de);
 v.setGlobalConfig({ lang: de.lang });
 ```
 
-To register individual messages, import them by name. A bundler with tree-shaking can omit the other messages in the locale.
+`registerLocale` includes the whole locale and references every Valibot action it registers, even if your schemas use only a few of them. If you only need individual messages, import them by name and register them directly as shown below. This lets a bundler with tree-shaking omit unused messages and actions.
 
 ```ts
 import { minLength, schema } from '@valibot/i18n/de';

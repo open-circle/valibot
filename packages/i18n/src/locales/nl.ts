@@ -12,7 +12,7 @@ export const checkItemsAsync: Message = (issue) => `Ongeldige item: ${issue.rece
 export const codePoints: Message = (issue) => `Ongeldig aantal codepunten: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const creditCard: Message = (issue) => `Ongeldige creditcard: ${issue.received} ontvangen`;
 export const cuid2: Message = (issue) => `Ongeldige Cuid2: ${issue.received} ontvangen`;
-export const decimal: Message = (issue) => `Ongeldige decimaal: ${issue.received} ontvangen`;
+export const decimal: Message = (issue) => `Ongeldig decimaal getal: ${issue.received} ontvangen`;
 export const digits: Message = (issue) => `Ongeldige cijfers: ${issue.received} ontvangen`;
 export const domain: Message = (issue) => `Ongeldig domein: ${issue.received} ontvangen`;
 export const email: Message = (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`;
@@ -22,13 +22,13 @@ export const endsWith: Message = (issue) => `Ongeldig einde: ${issue.expected} v
 export const entries: Message = (issue) => `Ongeldig aantal items: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const everyItem: Message = (issue) => `Ongeldig item: ${issue.received} ontvangen`;
 export const excludes: Message = (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
-export const finite: Message = (issue) => `Ongeldige eindige: ${issue.received} ontvangen`;
+export const finite: Message = (issue) => `Ongeldig eindig getal: ${issue.received} ontvangen`;
 export const graphemes: Message = (issue) => `Ongeldige grafemen: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const gtValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const guard: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;
 export const hash: Message = (issue) => `Ongeldige hash: ${issue.received} ontvangen`;
 export const hexColor: Message = (issue) => `Ongeldige hex kleur: ${issue.received} ontvangen`;
-export const hexadecimal: Message = (issue) => `Ongeldige hexadecimaal: ${issue.received} ontvangen`;
+export const hexadecimal: Message = (issue) => `Ongeldig hexadecimaal getal: ${issue.received} ontvangen`;
 export const imei: Message = (issue) => `Ongeldige IMEI: ${issue.received} ontvangen`;
 export const includes: Message = (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const integer: Message = (issue) => `Ongeldig geheel getal: ${issue.received} ontvangen`;
@@ -68,7 +68,7 @@ export const minLength: Message = (issue) => `Ongeldige lengte: ${issue.expected
 export const minSize: Message = (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const minValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const minWords: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
-export const multipleOf: Message = (issue) => `Ongeldige meervoudige: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
+export const multipleOf: Message = (issue) => `Ongeldig veelvoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const nanoid: Message = (issue) => `Ongeldige Nano ID: ${issue.received} ontvangen`;
 export const nonEmpty: Message = (issue) => `Ongeldige lengte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const nonTrimmed: Message = (issue) => `Ongeldige witruimte: ${issue.received} ontvangen`;
@@ -81,7 +81,7 @@ export const notSize: Message = (issue) => `Ongeldige grootte: ${issue.expected}
 export const notValue: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const notValues: Message = (issue) => `Ongeldige waarde: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
 export const notWords: Message = (issue) => `Ongeldige woorden: ${issue.expected} verwacht, maar ${issue.received} ontvangen`;
-export const octal: Message = (issue) => `Ongeldige octaal: ${issue.received} ontvangen`;
+export const octal: Message = (issue) => `Ongeldig octaal getal: ${issue.received} ontvangen`;
 export const parseBoolean: Message = (issue) => `Ongeldige booleaanse waarde: ${issue.received} ontvangen`;
 export const parseJson: Message = (issue) => `Ongeldige JSON: ${issue.received} ontvangen`;
 export const partialCheck: Message = (issue) => `Ongeldige invoer: ${issue.received} ontvangen`;

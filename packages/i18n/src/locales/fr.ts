@@ -22,7 +22,7 @@ export const endsWith: Message = (issue) => `Fin invalide: attendu ${issue.expec
 export const entries: Message = (issue) => `Entrées invalides: attendu ${issue.expected}, mais reçu ${issue.received}`;
 export const everyItem: Message = (issue) => `Élément invalide: reçu ${issue.received}`;
 export const excludes: Message = (issue) => `Contenu invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
-export const finite: Message = (issue) => `Entier invalide: reçu ${issue.received}`;
+export const finite: Message = (issue) => `Nombre fini invalide: reçu ${issue.received}`;
 export const graphemes: Message = (issue) => `Graphèmes invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
 export const gtValue: Message = (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`;
 export const guard: Message = (issue) => `Entrée invalide: reçu ${issue.received}`;

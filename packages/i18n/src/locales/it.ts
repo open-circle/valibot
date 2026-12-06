@@ -7,8 +7,8 @@ export const bic: Message = (issue) => `BIC non valido: Ricevuto ${issue.receive
 export const bytes: Message = (issue) => `Byte non validi: Previsto ${issue.expected} ma ricevuto ${issue.received}`;
 export const check: Message = (issue) => `Input non valido: Ricevuto ${issue.received}`;
 export const checkAsync: Message = (issue) => `Input non valido: Ricevuto ${issue.received}`;
-export const checkItems: Message = (issue) => `Elemento non valido: Input ${issue.received}`;
-export const checkItemsAsync: Message = (issue) => `Elemento non valido: Input ${issue.received}`;
+export const checkItems: Message = (issue) => `Elemento non valido: Ricevuto ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Elemento non valido: Ricevuto ${issue.received}`;
 export const codePoints: Message = (issue) =>
   `Numero di punti di codice non valido: Previsto ${issue.expected} ma ricevuto ${issue.received}`;
 export const creditCard: Message = (issue) => `Carta di credito non valida: Ricevuto ${issue.received}`;

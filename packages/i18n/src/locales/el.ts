@@ -17,7 +17,7 @@ export const digits: Message = (issue) => `Λάθος ψηφία: Ήρθε ${iss
 export const domain: Message = (issue) => `Λάθος τομέας: Ήρθε ${issue.received}`;
 export const email: Message = (issue) => `Λάθος email: Ήρθε ${issue.received}`;
 export const emoji: Message = (issue) => `Λάθος emoji: Ήρθε ${issue.received}`;
-export const empty: Message = (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
+export const empty: Message = (issue) => `Λάθος μήκος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
 export const endsWith: Message = (issue) => `Λάθος τέλος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
 export const entries: Message = (issue) => `Λάθος καταχωρήσεις: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`;
 export const everyItem: Message = (issue) => `Λάθος στοιχείο: Ήρθε ${issue.received}`;

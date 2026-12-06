@@ -7,8 +7,8 @@ export const bic: Message = (issue) => `BIC inválido: Se recibió ${issue.recei
 export const bytes: Message = (issue) => `Bytes inválidos: Se esperaba ${issue.expected} pero se recibió ${issue.received}`;
 export const check: Message = (issue) => `Valor inválido: Se recibió ${issue.received}`;
 export const checkAsync: Message = (issue) => `Valor inválido: Se recibió ${issue.received}`;
-export const checkItems: Message = (issue) => `Artículo inválidos: Se recibió ${issue.received}`;
-export const checkItemsAsync: Message = (issue) => `Artículo inválidos: Se recibió ${issue.received}`;
+export const checkItems: Message = (issue) => `Artículo inválido: Se recibió ${issue.received}`;
+export const checkItemsAsync: Message = (issue) => `Artículo inválido: Se recibió ${issue.received}`;
 export const codePoints: Message = (issue) =>
   `Número de puntos de código inválido: Se esperaba ${issue.expected} pero se recibió ${issue.received}`;
 export const creditCard: Message = (issue) => `Tarjeta de crédito inválida: Se recibió ${issue.received}`;

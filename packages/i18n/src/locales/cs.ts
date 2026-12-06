@@ -23,8 +23,7 @@ export const entries: Message = (issue) => `Neplatný počet položek: Očekáv�
 export const everyItem: Message = (issue) => `Neplatná položka: Obdrženo ${issue.received}`;
 export const excludes: Message = (issue) => `Neplatný obsah: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const finite: Message = (issue) => `Neplatné konečné číslo: Obdrženo ${issue.received}`;
-export const graphemes: Message = (issue) =>
-  `Překročena maximální délka grafémů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const graphemes: Message = (issue) => `Neplatný počet grafémů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const gtValue: Message = (issue) => `Neplatná hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const guard: Message = (issue) => `Neplatný vstup: Obdrženo ${issue.received}`;
 export const hash: Message = (issue) => `Neplatný hash: Obdrženo ${issue.received}`;
@@ -80,19 +79,16 @@ export const multipleOf: Message = (issue) => `Neplatný násobek: Očekáváno 
 export const nanoid: Message = (issue) => `Neplatné Nano ID: Obdrženo ${issue.received}`;
 export const nonEmpty: Message = (issue) => `Nedostatečná délka: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const nonTrimmed: Message = (issue) => `Neplatné bílé znaky: Obdrženo ${issue.received}`;
-export const notBytes: Message = (issue) =>
-  `Nedostatečná minimální délka bajtů (bytes): Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const notBytes: Message = (issue) => `Neplatný počet bajtů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const notCodePoints: Message = (issue) =>
   `Neplatný počet kódových bodů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const notEntries: Message = (issue) => `Neplatný počet položek: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
-export const notGraphemes: Message = (issue) =>
-  `Nedostatečná minimální délka grafémů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const notGraphemes: Message = (issue) => `Neplatný počet grafémů: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const notLength: Message = (issue) => `Nedostatečná délka: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
-export const notSize: Message = (issue) => `Nedostatečná minimální velikost: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
-export const notValue: Message = (issue) => `Nedostatečná minimální hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const notSize: Message = (issue) => `Neplatná velikost: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const notValue: Message = (issue) => `Neplatná hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const notValues: Message = (issue) => `Neplatná hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
-export const notWords: Message = (issue) =>
-  `Nedostatečná minimální délka slov: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const notWords: Message = (issue) => `Neplatný počet slov: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const octal: Message = (issue) => `Neplatné osmičkové číslo: Obdrženo ${issue.received}`;
 export const parseBoolean: Message = (issue) => `Neplatná logická hodnota: Obdrženo ${issue.received}`;
 export const parseJson: Message = (issue) => `Neplatný JSON: Obdrženo ${issue.received}`;
@@ -121,4 +117,4 @@ export const url: Message = (issue) => `Neplatná URL: Obdrženo ${issue.receive
 export const uuid: Message = (issue) => `Neplatné UUID: Obdrženo ${issue.received}`;
 export const value: Message = (issue) => `Neplatná hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
 export const values: Message = (issue) => `Neplatná hodnota: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
-export const words: Message = (issue) => `Překročena maximální délka slov: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;
+export const words: Message = (issue) => `Neplatný počet slov: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`;

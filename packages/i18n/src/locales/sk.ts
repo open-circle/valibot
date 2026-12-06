@@ -40,7 +40,7 @@ export const isoDate: Message = (issue) => `Neplatný dátum: Prijaté ${issue.r
 export const isoDateTime: Message = (issue) => `Neplatný dátum a čas: Prijaté ${issue.received}`;
 export const isoDateTimeSecond: Message = (issue) => `Neplatný dátum a čas so sekundami: Prijaté ${issue.received}`;
 export const isoTime: Message = (issue) => `Neplatný čas: Prijaté ${issue.received}`;
-export const isoTimeSecond: Message = (issue) => `Neplatný čas: Prijaté ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Neplatný čas so sekundami: Prijaté ${issue.received}`;
 export const isoTimestamp: Message = (issue) => `Neplatná časová značka: Prijaté ${issue.received}`;
 export const isoWeek: Message = (issue) => `Neplatný týždeň: Prijaté ${issue.received}`;
 export const isrc: Message = (issue) => `Neplatné ISRC: Prijaté ${issue.received}`;

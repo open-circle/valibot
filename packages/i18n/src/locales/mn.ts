@@ -40,7 +40,7 @@ export const isoDate: Message = (issue) => `Буруу огноо: ${issue.recei
 export const isoDateTime: Message = (issue) => `Буруу огноо-цаг: ${issue.received} ирлээ`;
 export const isoDateTimeSecond: Message = (issue) => `Буруу секундтэй огноо-цаг: ${issue.received} ирлээ`;
 export const isoTime: Message = (issue) => `Буруу цаг: ${issue.received} ирлээ`;
-export const isoTimeSecond: Message = (issue) => `Буруу цаг: ${issue.received} ирлээ`;
+export const isoTimeSecond: Message = (issue) => `Буруу секундтэй цаг: ${issue.received} ирлээ`;
 export const isoTimestamp: Message = (issue) => `Буруу ISO timestamp: ${issue.received} ирлээ`;
 export const isoWeek: Message = (issue) => `Буруу долоо хоног: ${issue.received} ирлээ`;
 export const isrc: Message = (issue) => `Буруу ISRC: ${issue.received} ирлээ`;
@@ -52,7 +52,8 @@ export const mac: Message = (issue) => `Буруу MAC: ${issue.received} ирл
 export const mac48: Message = (issue) => `Буруу 48-bit MAC: ${issue.received} ирлээ`;
 export const mac64: Message = (issue) => `Буруу 64-bit MAC: ${issue.received} ирлээ`;
 export const maxBytes: Message = (issue) => `Буруу байт хэмжээ: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
-export const maxCodePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const maxCodePoints: Message = (issue) =>
+  `Кодын цэгийн тоо дээд хязгаараас хэтэрсэн: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
 export const maxEntries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
 export const maxGraphemes: Message = (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
 export const maxLength: Message = (issue) => `Буруу урт: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
@@ -61,7 +62,8 @@ export const maxValue: Message = (issue) => `Буруу утга: ${issue.expect
 export const maxWords: Message = (issue) => `Буруу үгийн тоо: ${issue.expected} хэтрэхгүй байх ёстой ч ${issue.received} ирлээ`;
 export const mimeType: Message = (issue) => `Буруу MIME төрөл: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
 export const minBytes: Message = (issue) => `Буруу байт хэмжээ: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
-export const minCodePoints: Message = (issue) => `Буруу кодын цэгийн тоо: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
+export const minCodePoints: Message = (issue) =>
+  `Кодын цэгийн тоо доод хязгаарт хүрээгүй: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`;
 export const minEntries: Message = (issue) => `Буруу элементийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
 export const minGraphemes: Message = (issue) => `Буруу тэмдэгтийн тоо: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;
 export const minLength: Message = (issue) => `Буруу урт: ${issue.expected}-с багагүй байх ёстой ч ${issue.received} ирлээ`;

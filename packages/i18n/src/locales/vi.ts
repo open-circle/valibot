@@ -42,7 +42,7 @@ export const isoDate: Message = (issue) => `Ngày không hợp lệ: Nhận đư
 export const isoDateTime: Message = (issue) => `Ngày giờ không hợp lệ: Nhận được ${issue.received}`;
 export const isoDateTimeSecond: Message = (issue) => `Ngày giờ có giây không hợp lệ: Nhận được ${issue.received}`;
 export const isoTime: Message = (issue) => `Giờ không hợp lệ: Nhận được ${issue.received}`;
-export const isoTimeSecond: Message = (issue) => `Giây không hợp lệ: Nhận được ${issue.received}`;
+export const isoTimeSecond: Message = (issue) => `Giờ có giây không hợp lệ: Nhận được ${issue.received}`;
 export const isoTimestamp: Message = (issue) => `Dấu thời gian không hợp lệ: Nhận được ${issue.received}`;
 export const isoWeek: Message = (issue) => `Tuần không hợp lệ: Nhận được ${issue.received}`;
 export const isrc: Message = (issue) => `ISRC không hợp lệ: Nhận được ${issue.received}`;
@@ -72,7 +72,7 @@ export const minLength: Message = (issue) => `Độ dài không hợp lệ: Mong
 export const minSize: Message = (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const minValue: Message = (issue) => `Giá trị không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const minWords: Message = (issue) => `Từ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
-export const multipleOf: Message = (issue) => `Lựa chọn không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
+export const multipleOf: Message = (issue) => `Bội số không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const nanoid: Message = (issue) => `Nano ID không hợp lệ: Nhận được ${issue.received}`;
 export const nonEmpty: Message = (issue) => `Độ dài không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`;
 export const nonTrimmed: Message = (issue) => `Khoảng trắng không hợp lệ: Nhận được ${issue.received}`;

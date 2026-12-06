@@ -113,4 +113,4 @@ export const url: Message = (issue) => `URL inválido: Recebido ${issue.received
 export const uuid: Message = (issue) => `UUID inválido: Recebido ${issue.received}`;
 export const value: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
 export const values: Message = (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
-export const words: Message = (issue) => `Palavras inválidas: Recebido ${issue.received}`;
+export const words: Message = (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`;
