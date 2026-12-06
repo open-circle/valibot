@@ -24,6 +24,7 @@ import {
   flavor,
   minLength,
   minValue,
+  rawCheck,
   readonly,
   toNumber,
   transform,
@@ -445,6 +446,23 @@ describe('anyOf', () => {
         ],
       });
     });
+  });
+
+  test('should keep each failing option’s issues independent', () => {
+    let firstIssues: BaseIssue<unknown>[] | undefined;
+    const first = rawCheck<string>(({ dataset, addIssue }) => {
+      addIssue();
+      firstIssues = dataset.issues;
+    });
+    const result = safeParse(
+      pipe(string(), anyOf([first, email()])),
+      'invalid'
+    );
+    expect(firstIssues?.map((issue) => issue.type)).toEqual(['raw_check']);
+    expect(result.issues?.[0].issues?.map((issue) => issue.type)).toEqual([
+      'raw_check',
+      'email',
+    ]);
   });
 
   test('should retry with the original value after a failed conversion', () => {

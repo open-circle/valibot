@@ -4,6 +4,7 @@ import {
   anyOfAsync,
   type AnyOfIssue,
   type AnyOfOptionsAsync,
+  type BaseValidationAsync,
   brand,
   type Brand,
   checkAsync,
@@ -18,10 +19,24 @@ import {
   pipe,
   pipeAsync,
   string,
+  toNumber,
   transformAsync,
+  url,
 } from '../../index.ts';
 
 describe('anyOfAsync', () => {
+  test('should preserve the output of a validation with a wider output type', () => {
+    const inner = anyOfAsync([toNumber(), email()]);
+    const action: BaseValidationAsync<
+      string,
+      string | number,
+      InferIssue<typeof inner>
+    > = inner;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const schema = pipeAsync(string(), anyOfAsync([action, url()]));
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string | number>();
+  });
+
   test('should infer message and issue types for mixed options', () => {
     const options = [
       email<string>(),

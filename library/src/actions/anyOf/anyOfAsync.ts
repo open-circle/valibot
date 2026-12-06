@@ -3,7 +3,7 @@ import type {
   BaseValidationAsync,
   ErrorMessage,
   MaybeReadonly,
-  OutputDataset,
+  PartialDataset,
 } from '../../types/index.ts';
 import type {
   AnyOfIssue,
@@ -62,7 +62,8 @@ export interface AnyOfActionAsync<
 /**
  * Creates an asynchronous any of validation action.
  *
- * Awaits each option in order and returns the first successful output.
+ * Tries options in order, awaits asynchronous options, and returns the first
+ * successful output.
  * If all alternatives fail, their issues become subissues of one any of issue.
  *
  * @param options The any of options.
@@ -117,29 +118,36 @@ export function anyOfAsync(
       }
 
       const input = dataset.value;
-      let datasets: OutputDataset<unknown, BaseIssue<unknown>>[] | undefined;
+      let issues: [BaseIssue<unknown>, ...BaseIssue<unknown>[]] | undefined;
+      let partial: PartialDataset<unknown, BaseIssue<unknown>> | undefined;
 
       for (const option of options) {
-        const optionDataset = await option['~run'](
-          { typed: true, value: input },
-          config
-        );
+        const branch = { typed: true, value: input } as const;
+        const optionDataset = option.async
+          ? await option['~run'](branch, config)
+          : option['~run'](branch, config);
 
         if (optionDataset.typed && !optionDataset.issues) {
-          // Copy the matching option's value onto the incoming dataset so
-          // value-changing transforms take effect, but keep returning the
-          // incoming dataset so issues already present on it (added earlier
-          // in the pipe) aren't discarded.
+          // Keep any issues already collected by the pipeline.
           dataset.value = optionDataset.value;
           return dataset as typeof optionDataset;
         }
 
         if (optionDataset.issues) {
-          (datasets ??= []).push(optionDataset);
+          if (optionDataset.typed) {
+            partial ??= optionDataset;
+          }
+          if (issues) {
+            for (const issue of optionDataset.issues) {
+              issues.push(issue);
+            }
+          } else {
+            issues = [...optionDataset.issues];
+          }
         }
       }
 
-      return _finishAnyOfFailure(this, dataset, config, datasets);
+      return _finishAnyOfFailure(this, dataset, config, issues, partial);
     },
   };
 }

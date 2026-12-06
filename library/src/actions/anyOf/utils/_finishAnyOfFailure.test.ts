@@ -20,11 +20,17 @@ describe('_finishAnyOfFailure', () => {
       value: 'x',
       issues: [issue],
     };
-    const result = _finishAnyOfFailure(action, dataset, {}, [
-      { typed: false, value: null, issues: [{ ...issue, message: 'first' }] },
-      { typed: true, value: 0, issues: [{ ...issue, message: 'second' }] },
-      { typed: true, value: 1, issues: [{ ...issue, message: 'third' }] },
-    ]);
+    const result = _finishAnyOfFailure(
+      action,
+      dataset,
+      {},
+      [
+        { ...issue, message: 'first' },
+        { ...issue, message: 'second' },
+        { ...issue, message: 'third' },
+      ],
+      { typed: true, value: 0, issues: [issue] }
+    );
     expect(result).toBe(dataset);
     expect(result).toMatchObject({
       typed: true,
@@ -46,7 +52,13 @@ describe('_finishAnyOfFailure', () => {
 
   test('should reject failures without issues', () => {
     expect(() =>
-      _finishAnyOfFailure(action, { typed: true, value: 'x' }, {}, undefined)
+      _finishAnyOfFailure(
+        action,
+        { typed: true, value: 'x' },
+        {},
+        undefined,
+        undefined
+      )
     ).toThrow('must return issues when they fail');
   });
 });

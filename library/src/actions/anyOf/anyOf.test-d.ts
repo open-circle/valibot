@@ -1,8 +1,15 @@
 import { describe, expectTypeOf, test } from 'vitest';
 import { pipe } from '../../methods/index.ts';
-import { map, number, string, type StringIssue } from '../../schemas/index.ts';
+import {
+  literal,
+  map,
+  number,
+  string,
+  type StringIssue,
+} from '../../schemas/index.ts';
 import type {
   BaseIssue,
+  BaseValidation,
   InferInput,
   InferIssue,
   InferOutput,
@@ -92,6 +99,29 @@ describe('anyOf', () => {
         [BaseIssue<unknown>, ...BaseIssue<unknown>[]]
       >();
     });
+  });
+
+  test('should preserve the output of a validation with a wider output type', () => {
+    const inner = anyOf([toNumber(), email()]);
+    const action: BaseValidation<
+      string,
+      string | number,
+      InferIssue<typeof inner>
+    > = inner;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const schema = pipe(string(), anyOf([action, url()]));
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string | number>();
+  });
+
+  test('should brand the literal pipe input', () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const schema = pipe(
+      literal('abc'),
+      anyOf([brand<string, 'id'>('id'), toNumber()])
+    );
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<
+      ('abc' & Brand<'id'>) | number
+    >();
   });
 
   test('should infer correct type in pipe', () => {

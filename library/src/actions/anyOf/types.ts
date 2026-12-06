@@ -7,12 +7,14 @@ import type {
   InferInput,
   InferIssue,
   InferOutput,
+  IsAny,
   IsNever,
   MaybeReadonly,
+  ReadonlyActionShape,
   UnionToIntersect,
 } from '../../types/index.ts';
-import type { BrandAction } from '../brand/index.ts';
-import type { FlavorAction } from '../flavor/index.ts';
+import type { Brand, BrandName } from '../brand/index.ts';
+import type { Flavor, FlavorName } from '../flavor/index.ts';
 import type { ReadonlyAction } from '../readonly/index.ts';
 
 export type AnyOfOption = GenericValidation | GenericTransformation;
@@ -51,21 +53,34 @@ export type InferAnyOfInput<TOptions extends readonly unknown[]> =
     : never;
 
 /**
- * Validations preserve the shared input. Type-only transformations with an
- * inferred unknown input apply their output type to that shared input.
+ * Value-preserving validations keep the narrower pipeline input. A validation
+ * with a different declared output (e.g. a widened anyOf) supplies that type.
  */
+type InferValidationOutput<TInput, TOptionInput, TOutput> =
+  IsAny<TOptionInput | TOutput> extends true
+    ? TOutput
+    : [TOptionInput, TOutput] extends [TOutput, TOptionInput]
+      ? TInput
+      : TOutput;
+
 export type InferAnyOfOptionOutput<TOption, TInput> = TOption extends {
   readonly type: 'any_of';
   readonly options: infer TOptions extends AnyOfOptionsConstraint;
 }
   ? InferAnyOfOptionOutput<TOptions[number], TInput>
   : TOption extends GenericValidation | GenericValidationAsync
-    ? TInput
-    : TOption extends BrandAction<unknown, infer TName>
-      ? InferOutput<BrandAction<TInput, TName>>
-      : TOption extends FlavorAction<unknown, infer TName>
-        ? InferOutput<FlavorAction<TInput, TName>>
-        : TOption extends ReadonlyAction<unknown>
+    ? InferValidationOutput<TInput, InferInput<TOption>, InferOutput<TOption>>
+    : TOption extends {
+          readonly type: 'brand';
+          readonly name: infer TName extends BrandName;
+        }
+      ? TInput & Brand<TName>
+      : TOption extends {
+            readonly type: 'flavor';
+            readonly name: infer TName extends FlavorName;
+          }
+        ? TInput & Flavor<TName>
+        : TOption extends ReadonlyActionShape
           ? InferOutput<ReadonlyAction<TInput>>
           : TOption extends AnyOfOptionAsync
             ? InferOutput<TOption>

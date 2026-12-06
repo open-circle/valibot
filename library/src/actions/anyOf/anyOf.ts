@@ -3,7 +3,7 @@ import type {
   BaseValidation,
   ErrorMessage,
   MaybeReadonly,
-  OutputDataset,
+  PartialDataset,
 } from '../../types/index.ts';
 import type {
   AnyOfIssue,
@@ -124,7 +124,8 @@ export function anyOf(
       }
 
       const input = dataset.value;
-      let datasets: OutputDataset<unknown, BaseIssue<unknown>>[] | undefined;
+      let issues: [BaseIssue<unknown>, ...BaseIssue<unknown>[]] | undefined;
+      let partial: PartialDataset<unknown, BaseIssue<unknown>> | undefined;
 
       for (const option of options) {
         const optionDataset = option['~run'](
@@ -133,20 +134,26 @@ export function anyOf(
         );
 
         if (optionDataset.typed && !optionDataset.issues) {
-          // Copy the matching option's value onto the incoming dataset so
-          // value-changing transforms take effect, but keep returning the
-          // incoming dataset so issues already present on it (added earlier
-          // in the pipe) aren't discarded.
+          // Keep any issues already collected by the pipeline.
           dataset.value = optionDataset.value;
           return dataset as typeof optionDataset;
         }
 
         if (optionDataset.issues) {
-          (datasets ??= []).push(optionDataset);
+          if (optionDataset.typed) {
+            partial ??= optionDataset;
+          }
+          if (issues) {
+            for (const issue of optionDataset.issues) {
+              issues.push(issue);
+            }
+          } else {
+            issues = [...optionDataset.issues];
+          }
         }
       }
 
-      return _finishAnyOfFailure(this, dataset, config, datasets);
+      return _finishAnyOfFailure(this, dataset, config, issues, partial);
     },
   };
 }

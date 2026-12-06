@@ -42,6 +42,14 @@ describe('anyOfAsync', () => {
     expect(last).not.toHaveBeenCalled();
   });
 
+  test('should try synchronous alternatives in the same turn', async () => {
+    const second = vi.fn(() => true);
+    const action = anyOfAsync([check(() => false), check(second)]);
+    const result = action['~run']({ typed: true, value: 'abc' }, {});
+    expect(second).toHaveBeenCalledOnce();
+    await expect(result).resolves.toEqual({ typed: true, value: 'abc' });
+  });
+
   test('should skip an async lookup after a sync match', async () => {
     const lookup = vi.fn(() => Promise.resolve(false));
     const schema = pipeAsync(
