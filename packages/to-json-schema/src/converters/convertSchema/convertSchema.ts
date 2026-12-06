@@ -552,6 +552,7 @@ export function convertSchema(
     case 'picklist': {
       const options = valibotSchema.options;
       if (options.length === 0) {
+        jsonSchema.type = 'string';
         jsonSchema.not = {};
         break;
       }
