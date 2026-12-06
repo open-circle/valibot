@@ -29,6 +29,7 @@ All notable changes to the library will be documented in this file.
 - Fix `base64` action to not throw a `RangeError` for long strings in V8 (pull request #1733)
 - Fix `jwsCompact` action to not throw a `RangeError` for long strings in V8 (pull request #1774)
 - Fix `getDotPath` util and `flatten` method to preserve empty string keys in dot paths (pull request #1698)
+- Fix `flatten` method to keep an own `__proto__` key in `nested` errors instead of replacing the prototype of the result (pull request #1780)
 
 ## v1.5.0 (September 09, 2026)
 
