@@ -18,8 +18,8 @@ describe('toJsonSchemaDefs', () => {
   test('should preserve an own __proto__ definition', () => {
     const key = '__proto__';
     const dictionary = toJsonSchemaDefs({ [key]: v.string() });
-    expect(Object.getOwnPropertyDescriptor(dictionary, key)?.value).toEqual({
-      type: 'string',
+    expect(JSON.parse(JSON.stringify(dictionary))).toStrictEqual({
+      [key]: { type: 'string' },
     });
     expect(Object.getPrototypeOf(dictionary)).toBe(Object.prototype);
   });
