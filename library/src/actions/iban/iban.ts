@@ -145,7 +145,7 @@ export function iban(
       let structure = '';
       let cursor = 0;
       let size = 2;
-      let type = 97;
+      let type = 'a';
       let space = true;
 
       // Validate characters against segments of IBAN structure and calculate
@@ -166,18 +166,17 @@ export function iban(
         if (!size) {
           if (count === 2) {
             size = 2;
-            type = 110;
+            type = 'n';
           } else {
-            while ((type = structure.charCodeAt(cursor++)) < 58) {
-              size = size * 10 + type - 48;
-            }
-
-            // Reject characters after the end of the structure, where the
-            // size is negative for the separating space or zero for the end
-            // of the string
-            if (size < 1) {
+            if (cursor === structure.length || structure[cursor] === ' ') {
               return false;
             }
+
+            // Read the segment length followed by its character type
+            while (structure[cursor] >= '0' && structure[cursor] <= '9') {
+              size = size * 10 + structure.charCodeAt(cursor++) - 48;
+            }
+            type = structure[cursor++];
           }
         }
         size--;
@@ -186,7 +185,10 @@ export function iban(
         // check that the character matches the type of the segment
         const value =
           charCode < 58 ? charCode - 48 : charCode > 64 ? charCode - 55 : -1;
-        if (value < (type === 97 ? 10 : 0) || value > (type === 110 ? 9 : 35)) {
+        if (
+          value < (type === 'a' ? 10 : 0) ||
+          value > (type === 'n' ? 9 : 35)
+        ) {
           return false;
         }
 
@@ -215,7 +217,7 @@ export function iban(
       return (
         !space &&
         !size &&
-        !(structure.charCodeAt(cursor) > 47) &&
+        (cursor === structure.length || structure[cursor] === ' ') &&
         checkDigits === 98 - ((remainder * 1000000 + prefix - checkDigits) % 97)
       );
     },
