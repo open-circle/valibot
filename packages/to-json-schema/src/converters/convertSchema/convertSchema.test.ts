@@ -1332,6 +1332,17 @@ describe('convertSchema', () => {
       }
     );
 
+    test('should convert empty enum and picklist schemas to { not: {} }', () => {
+      enum EmptyEnum {}
+      for (const schema of [v.enum(EmptyEnum), v.picklist([])]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    });
+
     test('should convert supported picklist schema', () => {
       expect(
         convertSchema(
