@@ -88,11 +88,15 @@ export function entriesFromObjects<
 // @__NO_SIDE_EFFECTS__
 export function entriesFromObjects(
   schemas: [Schema, ...Schema[]]
-): MergedEntries<[Schema, ...Schema[]]> {
-  const entries = {};
-  for (const schema of schemas) {
-    Object.assign(entries, schema.entries);
+): ObjectEntriesAsync {
+  const entries = { ...schemas[0]?.entries, ...schemas[1]?.entries };
+  if (schemas.length > 2) {
+    // Merge additional entries without invoking inherited setters
+    Object.setPrototypeOf(entries, null);
+    for (let index = 2; index < schemas.length; index++) {
+      Object.assign(entries, schemas[index].entries);
+    }
+    Object.setPrototypeOf(entries, Object.prototype);
   }
-  // @ts-expect-error
   return entries;
 }

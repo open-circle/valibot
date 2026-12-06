@@ -15,6 +15,18 @@ import { expectNoSchemaIssueAsync } from '../../vitest/index.ts';
 import { requiredAsync } from './requiredAsync.ts';
 
 describe('requiredAsync', () => {
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = requiredAsync(
+      objectAsync({ [key]: optional(field) })
+    ).entries;
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(
+      expect.objectContaining({ type: 'non_optional' })
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   const entries = {
     key1: optional(string()),
     key2: optional(number()),

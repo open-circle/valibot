@@ -14,6 +14,16 @@ import {
 import { getDefaults } from './getDefaults.ts';
 
 describe('getDefaults', () => {
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = getDefaults(object({ [key]: optional(field, 'value') }));
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(
+      'value'
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   test('should return undefined', () => {
     expect(getDefaults(string())).toBeUndefined();
     expect(getDefaults(number())).toBeUndefined();

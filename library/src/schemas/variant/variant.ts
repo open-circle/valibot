@@ -139,10 +139,20 @@ export function variant(
               // Check if all discriminator keys are valid and collect
               // information about invalid discriminator keys if not
               for (const currentKey of allKeys) {
+                if (
+                  !Object.prototype.hasOwnProperty.call(
+                    schema.entries,
+                    currentKey
+                  )
+                ) {
+                  keysAreValid = false;
+                  break;
+                }
+
                 // If any discriminator is invalid, mark keys as invalid
                 const discriminatorSchema = schema.entries[currentKey];
                 if (
-                  currentKey in input
+                  Object.prototype.hasOwnProperty.call(input, currentKey)
                     ? discriminatorSchema['~run'](
                         // @ts-expect-error
                         { typed: false, value: input[currentKey] },
@@ -162,8 +172,14 @@ export function variant(
                     invalidDiscriminatorKey !== currentKey &&
                     (maxDiscriminatorPriority < currentPriority ||
                       (maxDiscriminatorPriority === currentPriority &&
-                        currentKey in input &&
-                        !(invalidDiscriminatorKey in input)))
+                        Object.prototype.hasOwnProperty.call(
+                          input,
+                          currentKey
+                        ) &&
+                        !Object.prototype.hasOwnProperty.call(
+                          input,
+                          invalidDiscriminatorKey
+                        )))
                   ) {
                     maxDiscriminatorPriority = currentPriority;
                     invalidDiscriminatorKey = currentKey;
@@ -173,9 +189,7 @@ export function variant(
                   // If invalid discriminator key is equal to current key,
                   // store its expected value
                   if (invalidDiscriminatorKey === currentKey) {
-                    expectedDiscriminators.push(
-                      schema.entries[currentKey].expects
-                    );
+                    expectedDiscriminators.push(discriminatorSchema.expects);
                   }
 
                   // Break loop on first invalid discriminator key
@@ -220,9 +234,15 @@ export function variant(
         }
 
         // Otherwise, add discriminator issue
+        const value = Object.prototype.hasOwnProperty.call(
+          input,
+          invalidDiscriminatorKey
+        )
+          ? // @ts-expect-error
+            input[invalidDiscriminatorKey]
+          : undefined;
         _addIssue(this, 'type', dataset, config, {
-          // @ts-expect-error
-          input: input[invalidDiscriminatorKey],
+          input: value,
           expected: _joinExpects(expectedDiscriminators, '|'),
           path: [
             {
@@ -230,8 +250,7 @@ export function variant(
               origin: 'value',
               input: input as Record<string, unknown>,
               key: invalidDiscriminatorKey,
-              // @ts-expect-error
-              value: input[invalidDiscriminatorKey],
+              value,
             },
           ],
         });

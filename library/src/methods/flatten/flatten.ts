@@ -6,7 +6,7 @@ import type {
   IssueDotPath,
   Prettify,
 } from '../../types/index.ts';
-import { getDotPath } from '../../utils/index.ts';
+import { _setObjectKey, getDotPath } from '../../utils/index.ts';
 
 /**
  * Flat errors type.
@@ -104,8 +104,7 @@ export function flatten(
         if (Object.prototype.hasOwnProperty.call(flatErrors.nested, dotPath)) {
           flatErrors.nested![dotPath]!.push(issue.message);
         } else {
-          // @ts-expect-error
-          flatErrors.nested![dotPath] = [issue.message];
+          _setObjectKey(flatErrors.nested!, dotPath, [issue.message]);
         }
 
         // Otherwise, add message to other errors
