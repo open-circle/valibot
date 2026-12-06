@@ -7,6 +7,23 @@ import { toJsonSchemaDefs } from './toJsonSchemaDefs.ts';
 console.warn = vi.fn();
 
 describe('toJsonSchemaDefs', () => {
+  test('should export inherited enumerable definitions', () => {
+    const text = v.string();
+    const definitions = Object.create({ text });
+    expect(toJsonSchemaDefs(definitions)).toStrictEqual({
+      text: { type: 'string' },
+    });
+  });
+
+  test('should preserve an own __proto__ definition', () => {
+    const key = '__proto__';
+    const dictionary = toJsonSchemaDefs({ [key]: v.string() });
+    expect(JSON.parse(JSON.stringify(dictionary))).toStrictEqual({
+      [key]: { type: 'string' },
+    });
+    expect(Object.getPrototypeOf(dictionary)).toBe(Object.prototype);
+  });
+
   describe('should convert schema', () => {
     test('for simple schema', () => {
       expect(

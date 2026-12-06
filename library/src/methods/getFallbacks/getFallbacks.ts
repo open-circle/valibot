@@ -23,6 +23,7 @@ import type {
   ObjectEntries,
   TupleItems,
 } from '../../types/index.ts';
+import { _setObjectKey } from '../../utils/index.ts';
 import { getFallback } from '../getFallback/index.ts';
 import type { InferFallbacks } from './types.ts';
 
@@ -67,8 +68,8 @@ export function getFallbacks<
   // If it is an object schema, return fallbacks of entries
   if ('entries' in schema) {
     const object: Record<string, unknown> = {};
-    for (const key in schema.entries) {
-      object[key] = getFallbacks(schema.entries[key]);
+    for (const key of Object.keys(schema.entries)) {
+      _setObjectKey(object, key, getFallbacks(schema.entries[key]));
     }
     return object as InferFallbacks<TSchema>;
   }

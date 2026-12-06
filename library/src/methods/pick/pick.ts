@@ -32,7 +32,7 @@ import type {
   StandardProps,
   UnknownDataset,
 } from '../../types/index.ts';
-import { _standardSchema } from '../../utils/index.ts';
+import { _setObjectKey, _standardSchema } from '../../utils/index.ts';
 
 /**
  * The schema type.
@@ -478,8 +478,9 @@ export function pick<
   // @ts-expect-error
   const entries: Pick<TSchema['entries'], TKeys[number]> = {};
   for (const key of keys) {
-    // @ts-expect-error
-    entries[key] = schema.entries[key];
+    if (Object.prototype.hasOwnProperty.call(schema.entries, key)) {
+      _setObjectKey(entries, key, schema.entries[key]);
+    }
   }
 
   // Return modified copy of schema

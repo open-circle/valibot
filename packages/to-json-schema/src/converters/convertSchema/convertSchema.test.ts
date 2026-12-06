@@ -7,6 +7,20 @@ import { convertSchema } from './convertSchema.ts';
 console.warn = vi.fn();
 
 describe('convertSchema', () => {
+  test('should preserve an own __proto__ property', () => {
+    const key = '__proto__';
+    const dictionary = convertSchema(
+      {},
+      v.object({ [key]: v.string() }),
+      undefined,
+      createContext()
+    ).properties!;
+    expect(Object.getOwnPropertyDescriptor(dictionary, key)?.value).toEqual({
+      type: 'string',
+    });
+    expect(Object.getPrototypeOf(dictionary)).toBe(Object.prototype);
+  });
+
   describe('definitions', () => {
     test('should convert schema using definitions', () => {
       const schema = v.string();

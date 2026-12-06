@@ -28,7 +28,7 @@ import type {
   StandardProps,
   UnknownDataset,
 } from '../../types/index.ts';
-import { _standardSchema } from '../../utils/index.ts';
+import { _setObjectKey, _standardSchema } from '../../utils/index.ts';
 
 /**
  * Schema type.
@@ -292,12 +292,14 @@ export function partialAsync(
 ): SchemaWithPartialAsync<Schema, ObjectKeys<Schema> | undefined> {
   // Create modified object entries
   const entries: PartialEntries<ObjectEntriesAsync, ObjectKeys<Schema>> = {};
-  for (const key in schema.entries) {
-    // @ts-expect-error
-    entries[key] =
+  for (const key of Object.keys(schema.entries)) {
+    _setObjectKey(
+      entries,
+      key,
       !keys || keys.includes(key)
         ? optionalAsync(schema.entries[key])
-        : schema.entries[key];
+        : schema.entries[key]
+    );
   }
 
   // Return modified copy of schema

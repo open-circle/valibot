@@ -23,6 +23,27 @@ import { string } from '../string/index.ts';
 import { variantAsync, type VariantSchemaAsync } from './variantAsync.ts';
 
 describe('variantAsync', () => {
+  test('should skip an option with an inherited discriminator schema', async () => {
+    const entries = { kind: literal('a') };
+    const inherited: typeof entries = Object.create(entries);
+    const schema = variantAsync('kind', [object(inherited), object(entries)]);
+    const result = await schema['~run']({ value: { kind: 'a' } }, {});
+    expect(result.issues).toBeUndefined();
+    expect(result.value).toStrictEqual({ kind: 'a' });
+  });
+
+  test('should treat an inherited discriminator as missing', async () => {
+    const schema = variantAsync('kind', [object({ kind: literal('a') })]);
+    const result = await schema['~run'](
+      { value: Object.create({ kind: 'a' }) },
+      {}
+    );
+    expect(result.issues?.[0]).toMatchObject({
+      type: 'variant',
+      path: [{ key: 'kind', value: undefined }],
+    });
+  });
+
   describe('should return schema object', () => {
     const key = 'type' as const;
     type Key = typeof key;
