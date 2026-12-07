@@ -2,7 +2,7 @@
 cover: AI Tooling
 title: How Valibot Schemas Are Finding Their Way into AI and Developer Tooling
 description: Explore how Valibot schemas work with AI SDKs, MCP servers, frontend frameworks and developer tools through Standard Schema and JSON Schema.
-published: 2026-10-31
+published: 2026-12-07
 authors:
   - flySewa
 ---
@@ -31,7 +31,7 @@ With the Vercel AI SDK, a Valibot schema can be passed directly to a tool as its
 ```ts
 import { openai } from '@ai-sdk/openai';
 import { valibotSchema } from '@ai-sdk/valibot';
-import { generateText, stepCountIs, tool } from 'ai';
+import { generateText, isStepCount, tool } from 'ai';
 import * as v from 'valibot';
 
 const GetWeatherSchema = v.object({
@@ -42,7 +42,7 @@ const GetWeatherSchema = v.object({
 const result = await generateText({
   model: openai('gpt-4o'),
   prompt: 'What is the weather in Paris?',
-  stopWhen: stepCountIs(2),
+  stopWhen: isStepCount(2),
   tools: {
     getWeather: tool({
       description: 'Get the current weather for a location',
@@ -65,7 +65,7 @@ For a validation library to work with the wider ecosystem, other tools need to b
 
 ### JSON Schema as the Handoff Layer
 
-Using `@valibot/to-json-schema`, you can turn an executable JavaScript schema into standard JSON Schema. The conversion doesn't capture every runtime behavior, such as transformation actions that have no JSON Schema equivalent, but it gives external systems a portable representation they can work with for things like AI, API documentation, and code generation.
+Using `@valibot/to-json-schema`, you can turn an executable JavaScript schema into standard JSON Schema. By default, the conversion throws an error when it hits something like a transformation action, which has no JSON Schema equivalent, but you can set it to ignore those parts. It gives external systems a portable representation they can work with for things like AI, API documentation, and code generation.
 
 This means a tool outside the JavaScript application can understand the structure of a schema without having to execute or depend on Valibot itself.
 
