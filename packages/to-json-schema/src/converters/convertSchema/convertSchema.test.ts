@@ -1091,6 +1091,23 @@ describe('convertSchema', () => {
       expect(onUnhandledRejection).not.toHaveBeenCalled();
     });
 
+    test('should skip thenable default value with throwing then', () => {
+      const thenable = {
+        then: () => {
+          throw new Error('foo');
+        },
+      } as unknown as PromiseLike<string>;
+      expect(
+        convertSchema(
+          {},
+          // @ts-expect-error
+          v.optionalAsync(v.string(), () => thenable),
+          { errorMode: 'ignore' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string' });
+    });
+
     test('should not check default value of sync schema', () => {
       const promise = Promise.resolve('foo');
       expect(

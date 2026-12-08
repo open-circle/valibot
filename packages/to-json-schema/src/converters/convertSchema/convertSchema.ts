@@ -668,7 +668,7 @@ export function convertSchema(
   // its rejection so that dropping it does not cause an unhandled rejection.
   const defaultValue = jsonSchema.default as PromiseLike<unknown> | undefined;
   if (valibotSchema.async && typeof defaultValue?.then === 'function') {
-    defaultValue.then(undefined, () => undefined);
+    Promise.resolve(defaultValue).catch(() => undefined);
     delete jsonSchema.default;
     errors = addError(
       errors,
