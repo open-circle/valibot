@@ -665,15 +665,32 @@ export function convertSchema(
 
   // Hint: Async default values of async schemas resolve to a promise or
   // another thenable, which cannot be represented in JSON Schema. We handle
-  // its rejection so that dropping it does not cause an unhandled rejection.
-  const defaultValue = jsonSchema.default as PromiseLike<unknown> | undefined;
-  if (valibotSchema.async && typeof defaultValue?.then === 'function') {
-    Promise.resolve(defaultValue).catch(() => undefined);
-    delete jsonSchema.default;
-    errors = addError(
-      errors,
-      `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
-    );
+  // its rejection so that dropping it does not cause an unhandled rejection,
+  // and treat a value whose `then` cannot be read like a rejecting thenable.
+  if (valibotSchema.async && jsonSchema.default !== undefined) {
+    let isAsyncDefault: boolean;
+    try {
+      const defaultValue = jsonSchema.default as PromiseLike<unknown> | null;
+      isAsyncDefault = typeof defaultValue?.then === 'function';
+      if (isAsyncDefault) {
+        if (defaultValue instanceof Promise) {
+          Promise.prototype.then.call(defaultValue, undefined, () => undefined);
+        } else {
+          new Promise((resolve) => resolve(defaultValue)).catch(
+            () => undefined
+          );
+        }
+      }
+    } catch {
+      isAsyncDefault = true;
+    }
+    if (isAsyncDefault) {
+      delete jsonSchema.default;
+      errors = addError(
+        errors,
+        `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
+      );
+    }
   }
 
   // Override JSON Schema if specified and necessary

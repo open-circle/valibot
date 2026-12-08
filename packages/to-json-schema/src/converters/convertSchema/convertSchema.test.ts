@@ -1108,6 +1108,34 @@ describe('convertSchema', () => {
       ).toStrictEqual({ type: 'string' });
     });
 
+    test('should skip async default value whose then cannot be used', async () => {
+      const onUnhandledRejection = vi.fn();
+      process.on('unhandledRejection', onUnhandledRejection);
+      const getterThenable = {
+        get then() {
+          throw new Error('foo');
+        },
+      };
+      const overriddenPromise = Promise.reject(new Error('foo'));
+      overriddenPromise.then = () => {
+        throw new Error('foo');
+      };
+      for (const value of [getterThenable, overriddenPromise]) {
+        expect(
+          convertSchema(
+            {},
+            // @ts-expect-error
+            v.optionalAsync(v.string(), () => value),
+            { errorMode: 'ignore' },
+            createContext()
+          )
+        ).toStrictEqual({ type: 'string' });
+      }
+      await new Promise((resolve) => setTimeout(resolve));
+      process.off('unhandledRejection', onUnhandledRejection);
+      expect(onUnhandledRejection).not.toHaveBeenCalled();
+    });
+
     test('should not check default value of sync schema', () => {
       const promise = Promise.resolve('foo');
       expect(
