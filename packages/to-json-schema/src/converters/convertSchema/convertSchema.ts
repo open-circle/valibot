@@ -500,10 +500,21 @@ export function convertSchema(
 
       // Add default value to JSON Schema, if available
       if (valibotSchema.default !== undefined) {
-        jsonSchema.default =
+        const defaultValue =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
             : valibotSchema.default;
+
+        // Hint: Async default values of async schemas resolve to a promise,
+        // which cannot be represented in JSON Schema.
+        if (defaultValue instanceof Promise) {
+          errors = addError(
+            errors,
+            `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
+          );
+        } else {
+          jsonSchema.default = defaultValue;
+        }
       }
 
       break;
@@ -522,10 +533,21 @@ export function convertSchema(
 
       // Add default value to JSON Schema, if available
       if (valibotSchema.default !== undefined) {
-        jsonSchema.default =
+        const defaultValue =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
             : valibotSchema.default;
+
+        // Hint: Async default values of async schemas resolve to a promise,
+        // which cannot be represented in JSON Schema.
+        if (defaultValue instanceof Promise) {
+          errors = addError(
+            errors,
+            `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
+          );
+        } else {
+          jsonSchema.default = defaultValue;
+        }
       }
 
       break;
@@ -598,6 +620,16 @@ export function convertSchema(
     }
 
     case 'lazy': {
+      // Hint: The getter of an async lazy schema may return a promise, so the
+      // wrapped schema cannot be resolved synchronously.
+      if (valibotSchema.async) {
+        errors = addError(
+          errors,
+          'The "lazy" schema with an async getter cannot be converted to JSON Schema.'
+        );
+        break;
+      }
+
       // Get wrapped Valibot schema
       let wrappedValibotSchema = context.getterMap.get(valibotSchema.getter);
 

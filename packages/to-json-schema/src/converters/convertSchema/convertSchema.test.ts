@@ -1025,6 +1025,38 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should throw error for async default value', () => {
+      for (const schema of [
+        v.nullableAsync(v.string(), async () => 'foo'),
+        v.nullishAsync(v.string(), async () => 'foo'),
+        v.exactOptionalAsync(v.string(), async () => 'foo'),
+        v.optionalAsync(v.string(), async () => 'foo'),
+        v.undefinedableAsync(v.string(), async () => 'foo'),
+      ]) {
+        expect(() =>
+          // @ts-expect-error
+          convertSchema({}, schema, undefined, createContext())
+        ).toThrowError(
+          `The async default value of the "${schema.type}" schema cannot be converted to JSON Schema.`
+        );
+      }
+    });
+
+    test('should convert async schema with sync default', () => {
+      expect(
+        convertSchema(
+          {},
+          // @ts-expect-error
+          v.optionalAsync(v.string(), () => 'foo'),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        default: 'foo',
+      });
+    });
+
     test('should convert supported literal schema', () => {
       expect(
         convertSchema({}, v.literal(true), undefined, createContext())
@@ -1757,6 +1789,18 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({ $ref: '#/$custom/reference' });
+    });
+
+    test('should throw error for async lazy schema', () => {
+      const lazyGetter = async () => v.string();
+      const context = createContext();
+      expect(() =>
+        // @ts-expect-error
+        convertSchema({}, v.lazyAsync(lazyGetter), undefined, context)
+      ).toThrowError(
+        'The "lazy" schema with an async getter cannot be converted to JSON Schema.'
+      );
+      expect(context.getterMap.size).toBe(0);
     });
   });
 

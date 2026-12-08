@@ -80,4 +80,35 @@ describe('toStandardJsonSchema', () => {
       });
     });
   });
+
+  describe('should support async schema', () => {
+    test('converts async schema to JSON Schema', () => {
+      const result = toStandardJsonSchema(
+        v.objectAsync({
+          name: v.pipeAsync(
+            v.string(),
+            v.checkAsync(async () => true)
+          ),
+        })
+      );
+
+      const options = {
+        target: 'draft-07',
+        libraryOptions: { ignoreActions: ['check'] },
+      };
+      const expected = {
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'object',
+        properties: { name: { type: 'string' } },
+        required: ['name'],
+      };
+
+      expect(result['~standard'].jsonSchema.input(options)).toStrictEqual(
+        expected
+      );
+      expect(result['~standard'].jsonSchema.output(options)).toStrictEqual(
+        expected
+      );
+    });
+  });
 });

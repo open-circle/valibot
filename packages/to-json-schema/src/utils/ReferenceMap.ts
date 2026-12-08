@@ -5,7 +5,8 @@ import type { JsonSchema } from '../types/index.ts';
  * Schema reference map with collision-free reference ID allocation.
  */
 export class ReferenceMap extends Map<
-  v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+  | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+  | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>,
   string
 > {
   /**
@@ -36,7 +37,9 @@ export class ReferenceMap extends Map<
    * @returns The reference map.
    */
   override set(
-    schema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+    schema:
+      | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+      | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>,
     referenceId: string
   ): this {
     this.usedIds.add(referenceId);

@@ -18,7 +18,8 @@ import { ReferenceMap } from '../../utils/index.ts';
 export function toJsonSchemaDefs<
   TDefinitions extends Record<
     string,
-    v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>
   >,
 >(
   definitions: TDefinitions,

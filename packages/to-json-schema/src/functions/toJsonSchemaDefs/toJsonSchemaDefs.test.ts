@@ -17,6 +17,20 @@ describe('toJsonSchemaDefs', () => {
       });
     });
 
+    test('for async schema', () => {
+      expect(
+        toJsonSchemaDefs({
+          foo: v.objectAsync({ bar: v.arrayAsync(v.string()) }),
+        })
+      ).toStrictEqual({
+        foo: {
+          type: 'object',
+          properties: { bar: { type: 'array', items: { type: 'string' } } },
+          required: ['bar'],
+        },
+      });
+    });
+
     test('for complex schema with linked definitions', () => {
       const stringSchema = v.string();
       const complexSchema = v.pipe(

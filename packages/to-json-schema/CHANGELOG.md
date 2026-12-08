@@ -2,6 +2,12 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Add support for async schemas to `toJsonSchema`, `toJsonSchemaDefs`, `toStandardJsonSchema`, `addGlobalDefs` and the `definitions` config (issue #1515)
+- Add error for async default values of `exactOptionalAsync`, `nullableAsync`, `nullishAsync`, `optionalAsync` and `undefinedableAsync` schemas, which were previously converted to an empty object (issue #1515)
+- Add clear error for `lazyAsync` schemas (issue #1515)
+
 ## v1.8.1 (December 04, 2026)
 
 - Fix `typeMode: 'input'` to stop the conversion before `parseBoolean` and `mapItems` actions (pull request #1751)

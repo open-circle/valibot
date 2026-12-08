@@ -121,7 +121,8 @@ export interface ConversionConfig {
    */
   readonly definitions?: Record<
     string,
-    v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>
   >;
   /**
    * Overrides the JSON Schema conversion for a specific Valibot schema.

@@ -2,7 +2,11 @@ import type * as v from 'valibot';
 
 // Create global definitions store
 let store:
-  | Record<string, v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>
+  | Record<
+      string,
+      | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+      | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>
+    >
   | undefined;
 
 /**
@@ -15,7 +19,8 @@ let store:
 export function addGlobalDefs(
   definitions: Record<
     string,
-    v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>
   >
 ): void {
   store = { ...(store ?? {}), ...definitions };
@@ -29,7 +34,11 @@ export function addGlobalDefs(
  * @beta
  */
 export function getGlobalDefs():
-  | Record<string, v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>
+  | Record<
+      string,
+      | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+      | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>
+    >
   | undefined {
   return store;
 }
