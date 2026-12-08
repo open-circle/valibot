@@ -4,7 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
-- Fix `ip` and `ipv6` actions to accept zone IDs on every valid link-local address form and reject malformed addresses with a zone ID (pull request #XXXX)
+- Fix `ip` and `ipv6` actions to accept `fe80` addresses with a zone ID in full or partly compressed form and to reject malformed ones (pull request #XXXX)
 
 ## v1.6.0 (December 04, 2026)
 
