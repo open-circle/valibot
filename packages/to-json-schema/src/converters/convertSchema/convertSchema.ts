@@ -663,9 +663,12 @@ export function convertSchema(
     }
   }
 
-  // Hint: Async default values of async schemas resolve to a promise, which
-  // cannot be represented in JSON Schema.
-  if (jsonSchema.default instanceof Promise) {
+  // Hint: Async default values of async schemas resolve to a promise or
+  // another thenable, which cannot be represented in JSON Schema. We handle
+  // its rejection so that dropping it does not cause an unhandled rejection.
+  const defaultValue = jsonSchema.default as PromiseLike<unknown> | undefined;
+  if (valibotSchema.async && typeof defaultValue?.then === 'function') {
+    defaultValue.then(undefined, () => undefined);
     delete jsonSchema.default;
     errors = addError(
       errors,

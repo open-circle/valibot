@@ -1057,6 +1057,52 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should throw error for thenable default value', () => {
+      const thenable: PromiseLike<string> = {
+        then: (resolve) => Promise.resolve('foo').then(resolve),
+      };
+      expect(() =>
+        convertSchema(
+          {},
+          // @ts-expect-error
+          v.optionalAsync(v.string(), () => thenable),
+          undefined,
+          createContext()
+        )
+      ).toThrowError(
+        'The async default value of the "optional" schema cannot be converted to JSON Schema.'
+      );
+    });
+
+    test('should handle rejection of skipped async default value', async () => {
+      const onUnhandledRejection = vi.fn();
+      process.on('unhandledRejection', onUnhandledRejection);
+      expect(
+        convertSchema(
+          {},
+          // @ts-expect-error
+          v.optionalAsync(v.string(), () => Promise.reject(new Error('foo'))),
+          { errorMode: 'ignore' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string' });
+      await new Promise((resolve) => setTimeout(resolve));
+      process.off('unhandledRejection', onUnhandledRejection);
+      expect(onUnhandledRejection).not.toHaveBeenCalled();
+    });
+
+    test('should not check default value of sync schema', () => {
+      const promise = Promise.resolve('foo');
+      expect(
+        convertSchema(
+          {},
+          v.optional(v.unknown(), () => promise),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({ default: promise });
+    });
+
     test('should convert supported literal schema', () => {
       expect(
         convertSchema({}, v.literal(true), undefined, createContext())
