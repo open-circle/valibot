@@ -500,21 +500,10 @@ export function convertSchema(
 
       // Add default value to JSON Schema, if available
       if (valibotSchema.default !== undefined) {
-        const defaultValue =
+        jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
             : valibotSchema.default;
-
-        // Hint: Async default values of async schemas resolve to a promise,
-        // which cannot be represented in JSON Schema.
-        if (defaultValue instanceof Promise) {
-          errors = addError(
-            errors,
-            `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
-          );
-        } else {
-          jsonSchema.default = defaultValue;
-        }
       }
 
       break;
@@ -533,21 +522,10 @@ export function convertSchema(
 
       // Add default value to JSON Schema, if available
       if (valibotSchema.default !== undefined) {
-        const defaultValue =
+        jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
             : valibotSchema.default;
-
-        // Hint: Async default values of async schemas resolve to a promise,
-        // which cannot be represented in JSON Schema.
-        if (defaultValue instanceof Promise) {
-          errors = addError(
-            errors,
-            `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
-          );
-        } else {
-          jsonSchema.default = defaultValue;
-        }
       }
 
       break;
@@ -683,6 +661,16 @@ export function convertSchema(
         `The "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
       );
     }
+  }
+
+  // Hint: Async default values of async schemas resolve to a promise, which
+  // cannot be represented in JSON Schema.
+  if (jsonSchema.default instanceof Promise) {
+    delete jsonSchema.default;
+    errors = addError(
+      errors,
+      `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
+    );
   }
 
   // Override JSON Schema if specified and necessary

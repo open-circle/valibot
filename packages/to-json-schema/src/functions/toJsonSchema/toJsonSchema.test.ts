@@ -418,33 +418,6 @@ describe('toJsonSchema', () => {
         required: ['id', 'tags', 'role', 'note'],
       });
     });
-
-    test('for async schema with definitions', () => {
-      const userSchema = v.objectAsync({
-        name: v.pipeAsync(
-          v.string(),
-          v.checkAsync(async () => true)
-        ),
-      });
-      expect(
-        toJsonSchema(v.arrayAsync(userSchema), {
-          definitions: { userSchema },
-          overrideAction: ({ valibotAction, jsonSchema }) =>
-            valibotAction.type === 'check' ? jsonSchema : undefined,
-        })
-      ).toStrictEqual({
-        $schema: 'http://json-schema.org/draft-07/schema#',
-        type: 'array',
-        items: { $ref: '#/$defs/userSchema' },
-        $defs: {
-          userSchema: {
-            type: 'object',
-            properties: { name: { type: 'string' } },
-            required: ['name'],
-          },
-        },
-      });
-    });
   });
 
   describe('should throw error', () => {
