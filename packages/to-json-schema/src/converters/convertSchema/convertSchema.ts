@@ -551,6 +551,11 @@ export function convertSchema(
     case 'enum':
     case 'picklist': {
       const options = valibotSchema.options;
+      if (!options.length) {
+        // An empty enum is invalid, so reject every value with "not".
+        jsonSchema.not = {};
+        break;
+      }
       if (
         !options.every(
           (option) =>

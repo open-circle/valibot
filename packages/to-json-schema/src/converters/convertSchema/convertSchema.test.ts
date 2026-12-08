@@ -1284,6 +1284,17 @@ describe('convertSchema', () => {
     });
 
     test.each(['draft-07', 'draft-2020-12', 'openapi-3.0'] as const)(
+      'should convert empty enum schema for %s',
+      (target) => {
+        expect(
+          convertSchema({}, v.enum({}), { target }, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    );
+
+    test.each(['draft-07', 'draft-2020-12', 'openapi-3.0'] as const)(
       'should throw error for non-finite enum option for %s',
       (target) => {
         for (const option of [NaN, Infinity, -Infinity]) {
@@ -1401,6 +1412,17 @@ describe('convertSchema', () => {
         enum: [123, 456],
       });
     });
+
+    test.each(['draft-07', 'draft-2020-12', 'openapi-3.0'] as const)(
+      'should convert empty picklist schema for %s',
+      (target) => {
+        expect(
+          convertSchema({}, v.picklist([]), { target }, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    );
 
     test('should throw error for unsupported picklist schema', () => {
       const schema = v.picklist([123n, 456n]);
