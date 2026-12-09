@@ -1,5 +1,5 @@
-import { component$, useComputed$ } from '@builder.io/qwik';
-import { useDocumentHead, useLocation } from '@builder.io/qwik-city';
+import { component$, useComputed$ } from '@qwik.dev/core';
+import { useDocumentHead, useLocation } from '@qwik.dev/router';
 import { CHAPTERS_HIDDEN_CLASS, CHAPTERS_KEY } from '../routes/plugin@chapters';
 import { THEME_KEY } from '../routes/plugin@theme';
 

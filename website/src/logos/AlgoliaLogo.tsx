@@ -1,7 +1,7 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 import clsx from 'clsx';
 
-export const AlgoliaLogo = component$<HTMLAttributes<SVGSVGElement>>(
+export const AlgoliaLogo = component$<QwikJSX.IntrinsicElements['div']>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 135 64"

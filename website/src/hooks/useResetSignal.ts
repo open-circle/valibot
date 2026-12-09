@@ -1,4 +1,4 @@
-import { useSignal, useTask$ } from '@builder.io/qwik';
+import { useSignal, useTask$ } from '@qwik.dev/core';
 
 /**
  * Creates a signal that resets to its initial value after a delay.
@@ -18,7 +18,9 @@ export function useResetSignal<T>(initialValue: T, delay = 1000) {
       const timeout = setTimeout(() => {
         signal.value = initialValue;
       }, delay);
-      cleanup(() => clearTimeout(timeout));
+      cleanup(() => {
+        void (() => clearTimeout(timeout))();
+      });
     }
   });
 

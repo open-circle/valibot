@@ -1,5 +1,5 @@
-import { qwikCity } from '@builder.io/qwik-city/vite';
-import { qwikVite } from '@builder.io/qwik/optimizer';
+import { qwikRouter } from '@qwik.dev/router/vite';
+import { qwikVite } from '@qwik.dev/core/optimizer';
 import rehypeShiki from '@shikijs/rehype/core';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ await Promise.all([
 export default defineConfig(({ isSsrBuild }) => {
   return {
     plugins: [
-      qwikCity({
+      qwikRouter({
         mdxPlugins: {
           remarkGfm: true,
           rehypeSyntaxHighlight: false,
@@ -56,6 +56,7 @@ export default defineConfig(({ isSsrBuild }) => {
             [rehypeExternalLinks, { rel: 'noreferrer', target: '_blank' }],
           ],
         },
+        strictLoaders: false,
       }),
       qwikVite(),
       tsconfigPaths(),

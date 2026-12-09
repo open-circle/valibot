@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const MotionLogo = component$<HTMLAttributes<SVGSVGElement>>((props) => (
+export const MotionLogo = component$<QwikJSX.IntrinsicElements['div']>((props) => (
   <svg
     viewBox="0 0 152 64"
     role="img"

@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const MenuIcon = component$<HTMLAttributes<SVGSVGElement>>((props) => (
+export const MenuIcon = component$<QwikJSX.IntrinsicElements['div']>((props) => (
   <svg
     viewBox="0 0 48 48"
     role="img"

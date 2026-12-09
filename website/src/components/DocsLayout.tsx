@@ -2,16 +2,14 @@ import {
   $,
   component$,
   type QRL,
-  type ReadonlySignal,
   Slot,
-  useComputed$,
-} from '@builder.io/qwik';
+  useComputed$, type Signal } from '@qwik.dev/core';
 import {
   type ContentMenu,
   useContent,
   useDocumentHead,
   useLocation,
-} from '@builder.io/qwik-city';
+} from '@qwik.dev/router';
 import clsx from 'clsx';
 import {
   ArrowLeftIcon,
@@ -199,7 +197,7 @@ interface NavButtonsBaseProps {
 }
 
 interface NavButtonsWithChaptersProps extends NavButtonsBaseProps {
-  chapters: ReadonlySignal<boolean>;
+  chapters: Readonly<Signal<boolean>>;
   chaptersToggle: QRL<() => void>;
 }
 

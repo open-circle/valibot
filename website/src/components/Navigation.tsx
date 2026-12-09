@@ -1,14 +1,12 @@
 import {
   component$,
-  type ReadonlySignal,
   useSignal,
-  useVisibleTask$,
-} from '@builder.io/qwik';
+  useVisibleTask$, type Signal } from '@qwik.dev/core';
 import {
   type ContentMenu,
   useContent,
   useLocation,
-} from '@builder.io/qwik-city';
+} from '@qwik.dev/router';
 import clsx from 'clsx';
 import { Link } from './Link';
 
@@ -40,7 +38,7 @@ export const Navigation = component$<NavigationProps>((props) => {
 });
 
 export type NavItemProps = {
-  navElement: ReadonlySignal<HTMLElement | undefined>;
+  navElement: Readonly<Signal<HTMLElement | undefined>>;
   text: string;
   items?: ContentMenu[];
 };

@@ -1,4 +1,4 @@
-import { component$, Fragment } from '@builder.io/qwik';
+import { component$, Fragment } from '@qwik.dev/core';
 import clsx from 'clsx';
 import { Link } from './Link';
 

@@ -1,5 +1,6 @@
-import { component$, Slot, useSignal } from '@builder.io/qwik';
+import { component$, Slot, useSignal } from '@qwik.dev/core';
 import { DocSearch, Footer, Header, RoutingIndicator } from '~/components';
+import { routeLoader$ } from '@qwik.dev/router';
 
 export default component$(() => {
   // Use search open signal
@@ -15,3 +16,4 @@ export default component$(() => {
     </>
   );
 });
+export const useV1NavigationProbe = routeLoader$(() => null);

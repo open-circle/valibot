@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const HashtagIcon = component$<HTMLAttributes<SVGSVGElement>>(
+export const HashtagIcon = component$<QwikJSX.IntrinsicElements['div']>(
   (props) => (
     <svg
       viewBox="0 0 39 48"

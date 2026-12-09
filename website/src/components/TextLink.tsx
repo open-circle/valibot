@@ -1,4 +1,4 @@
-import { component$, Slot } from '@builder.io/qwik';
+import { component$, Slot } from '@qwik.dev/core';
 import clsx from 'clsx';
 import { type LinkButtonProps, UnstyledButton } from './UnstyledButton';
 

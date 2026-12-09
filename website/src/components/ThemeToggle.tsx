@@ -1,4 +1,4 @@
-import { $, component$, useComputed$ } from '@builder.io/qwik';
+import { $, component$, useComputed$ } from '@qwik.dev/core';
 import { NightIcon, SunIcon } from '~/icons';
 import { useTheme, useThemeToggle } from '~/routes/plugin@theme';
 import { disableTransitions, trackEvent } from '~/utils';

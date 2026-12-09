@@ -10,8 +10,8 @@ import {
   useSignal,
   useTask$,
   useVisibleTask$,
-} from '@builder.io/qwik';
-import { isBrowser } from '@builder.io/qwik/build';
+} from '@qwik.dev/core';
+import { isBrowser } from '@qwik.dev/core/build';
 import clsx from 'clsx';
 import * as monaco from 'monaco-editor';
 import { wireTmGrammars } from 'monaco-editor-textmate';

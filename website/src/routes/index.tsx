@@ -1,11 +1,11 @@
-import { component$, useSignal } from '@builder.io/qwik';
-import { type DocumentHead } from '@builder.io/qwik-city';
+import { component$, useSignal } from '@qwik.dev/core';
+import { type DocumentHead } from '@qwik.dev/router';
 import clsx from 'clsx';
 import { ActionButton, ButtonGroup, Expandable, TextLink } from '~/components';
 import { PlayIcon, PlusIcon } from '~/icons';
 import { valibotTalkDarkUrl, valibotTalkLigthUrl } from '~/images';
 
-export const head: DocumentHead = {
+export const head: DocumentHead = () => ({
   title: 'Valibot: The modular and type safe schema library',
   meta: [
     {
@@ -14,7 +14,7 @@ export const head: DocumentHead = {
         'Validate unknown data with Valibot, the open source schema library with bundle size, type safety and developer experience in mind.',
     },
   ],
-};
+});
 
 export default component$(() => {
   // Index of the currently open FAQ entry

@@ -1,6 +1,6 @@
-import { component$, Slot } from '@builder.io/qwik';
-import type { LinkProps } from '@builder.io/qwik-city';
-import { Link as RouterLink } from '@builder.io/qwik-city';
+import { component$, Slot } from '@qwik.dev/core';
+import type { LinkProps } from '@qwik.dev/router';
+import { Link as RouterLink } from '@qwik.dev/router';
 
 /**
  * Thin wrapper around Qwik's Link component with prefetch disabled by default.

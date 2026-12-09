@@ -1,5 +1,5 @@
-import { useSignal, useTask$, useVisibleTask$ } from '@builder.io/qwik';
-import { isBrowser } from '@builder.io/qwik/build';
+import { useSignal, useTask$, useVisibleTask$ } from '@qwik.dev/core';
+import { isBrowser } from '@qwik.dev/core/build';
 
 /**
  * Creates a signal that is synchronized with localStorage.

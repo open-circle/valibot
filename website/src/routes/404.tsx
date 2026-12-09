@@ -1,8 +1,8 @@
-import { component$ } from '@builder.io/qwik';
-import { type DocumentHead } from '@builder.io/qwik-city';
+import { component$ } from '@qwik.dev/core';
+import { type DocumentHead } from '@qwik.dev/router';
 import { ActionButton, ButtonGroup } from '~/components';
 
-export const head: DocumentHead = {
+export const head: DocumentHead = () => ({
   title: 'Page not found',
   meta: [
     {
@@ -11,7 +11,7 @@ export const head: DocumentHead = {
         "Sorry, the page you are looking for could not be found. You can write us a message if you can't find what you are looking for or return to the home page.",
     },
   ],
-};
+});
 
 export default component$(() => (
   <main class="flex w-full max-w-(--breakpoint-lg) flex-1 flex-col self-center py-12 md:py-20 lg:py-32">

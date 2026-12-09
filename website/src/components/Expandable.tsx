@@ -1,5 +1,5 @@
-import { $, component$, Slot, useSignal, useTask$ } from '@builder.io/qwik';
-import { isBrowser } from '@builder.io/qwik/build';
+import { $, component$, Slot, useSignal, useTask$ } from '@qwik.dev/core';
+import { isBrowser } from '@qwik.dev/core/build';
 import clsx from 'clsx';
 
 type ExpandableProps = {

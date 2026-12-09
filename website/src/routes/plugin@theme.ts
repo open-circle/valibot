@@ -7,7 +7,7 @@ import {
   useContextProvider,
   useSignal,
   useVisibleTask$,
-} from '@builder.io/qwik';
+} from '@qwik.dev/core';
 
 type Theme = 'dark' | 'light';
 

@@ -1,12 +1,12 @@
-import { component$ } from '@builder.io/qwik';
+import { component$ } from '@qwik.dev/core';
 import {
   type DocumentHead,
   type DocumentHeadValue,
   routeLoader$,
-} from '@builder.io/qwik-city';
+} from '@qwik.dev/router';
 import { PostList } from '~/components';
 
-export const head: DocumentHead = {
+export const head: DocumentHead = () => ({
   title: 'Blog',
   meta: [
     {
@@ -15,7 +15,7 @@ export const head: DocumentHead = {
         "Official announcements, project updates and insightful content directly from the Valibot core team. We're excited to share our journey with you! Let's validate together!",
     },
   ],
-};
+});
 
 type PostFrontmatter = {
   cover: string;

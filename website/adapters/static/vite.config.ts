@@ -1,5 +1,5 @@
-import { staticAdapter } from '@builder.io/qwik-city/adapters/static/vite';
-import { extendConfig } from '@builder.io/qwik-city/vite';
+import { ssgAdapter } from '@qwik.dev/router/adapters/ssg/vite';
+import { extendConfig } from '@qwik.dev/router/vite';
 import baseConfig from '../../vite.config.ts';
 
 export default extendConfig(baseConfig, () => {
@@ -7,11 +7,11 @@ export default extendConfig(baseConfig, () => {
     build: {
       ssr: true,
       rollupOptions: {
-        input: ['src/entry.ssr.tsx', '@qwik-city-plan'],
+        input: ['src/entry.ssr.tsx', '@qwik-router-config'],
       },
     },
     plugins: [
-      staticAdapter({
+      ssgAdapter({
         origin: 'https://valibot.dev',
         sitemapOutFile: null,
       }),

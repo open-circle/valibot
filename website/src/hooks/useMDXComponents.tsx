@@ -4,7 +4,7 @@ import {
   Slot,
   useSignal,
   useVisibleTask$,
-} from '@builder.io/qwik';
+} from '@qwik.dev/core';
 import lz from 'lz-string';
 import { IconButton } from '~/components';
 import { useResetSignal } from '~/hooks';

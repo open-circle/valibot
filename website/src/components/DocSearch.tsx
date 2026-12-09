@@ -6,9 +6,9 @@ import {
   useComputed$,
   useSignal,
   useTask$,
-} from '@builder.io/qwik';
-import { useLocation, useNavigate } from '@builder.io/qwik-city';
-import { isBrowser } from '@builder.io/qwik/build';
+} from '@qwik.dev/core';
+import { useLocation, useNavigate } from '@qwik.dev/router';
+import { isBrowser } from '@qwik.dev/core/build';
 import clsx from 'clsx';
 import { useFocusTrap, useStorageSignal } from '~/hooks';
 import {
@@ -267,7 +267,9 @@ export const DocSearch = component$<DocSearchProps>(({ open }) => {
           loading.value = true;
 
           // Clear timeout if the input has changed in the meantime
-          cleanup(() => clearTimeout(timeout));
+          cleanup(() => {
+            void (() => clearTimeout(timeout))();
+          });
         }
 
         // Otherwise if input is empty, reset state

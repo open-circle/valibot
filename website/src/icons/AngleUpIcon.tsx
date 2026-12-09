@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const AngleUpIcon = component$<HTMLAttributes<SVGSVGElement>>(
+export const AngleUpIcon = component$<QwikJSX.IntrinsicElements['div']>(
   (props) => (
     <svg
       viewBox="0 0 36 48"

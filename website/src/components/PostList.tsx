@@ -1,4 +1,4 @@
-import { component$ } from '@builder.io/qwik';
+import { component$ } from '@qwik.dev/core';
 import { Link } from './Link';
 import { PostCover } from './PostCover';
 import { PostMeta } from './PostMeta';

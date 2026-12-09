@@ -4,8 +4,8 @@ import {
   useSignal,
   useTask$,
   useVisibleTask$,
-} from '@builder.io/qwik';
-import { useContent } from '@builder.io/qwik-city';
+} from '@qwik.dev/core';
+import { useContent } from '@qwik.dev/router';
 import clsx from 'clsx';
 
 /**
@@ -91,7 +91,9 @@ export const Chapters = component$(() => {
     );
 
     // Disconnect observer on cleanup
-    cleanup(() => observer.disconnect());
+    cleanup(() => {
+      void (() => observer.disconnect())();
+    });
   });
 
   // Update indicator style when active ID changes

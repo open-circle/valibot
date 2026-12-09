@@ -1,7 +1,7 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 import clsx from 'clsx';
 
-export const VercelLogo = component$<HTMLAttributes<SVGSVGElement>>(
+export const VercelLogo = component$<QwikJSX.IntrinsicElements['div']>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 139 64"

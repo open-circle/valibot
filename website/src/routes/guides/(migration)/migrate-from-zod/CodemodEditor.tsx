@@ -4,7 +4,7 @@ import {
   type NoSerialize,
   useSignal,
   useVisibleTask$,
-} from '@builder.io/qwik';
+} from '@qwik.dev/core';
 import transform from '@valibot/zod-to-valibot';
 import jscodeshift from 'jscodeshift';
 import * as monaco from 'monaco-editor';

@@ -1,5 +1,5 @@
-import { component$ } from '@builder.io/qwik';
-import { QwikCityProvider, RouterOutlet } from '@builder.io/qwik-city';
+import { component$, useStyles$ } from '@qwik.dev/core';
+import { QwikRouterProvider, RouterOutlet } from '@qwik.dev/router';
 import { Head } from './components';
 import { useChaptersProvider } from './routes/plugin@chapters.ts';
 import { useThemeProvider } from './routes/plugin@theme.ts';
@@ -17,8 +17,9 @@ const Providers = component$(() => {
  * and renders the routed page tree.
  */
 export default component$(() => {
+  useStyles$(`:root{view-transition-name:none}`);
   return (
-    <QwikCityProvider>
+    <QwikRouterProvider viewTransition={true}>
       <Head />
       <body
         class="font-lexend flex min-h-screen flex-col bg-white text-slate-600 dark:bg-gray-900 dark:text-slate-400"
@@ -37,6 +38,6 @@ export default component$(() => {
         </div>
         <Providers />
       </body>
-    </QwikCityProvider>
+    </QwikRouterProvider>
   );
 });

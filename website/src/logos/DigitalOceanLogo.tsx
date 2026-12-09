@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const DigitalOceanLogo = component$<HTMLAttributes<SVGSVGElement>>(
+export const DigitalOceanLogo = component$<QwikJSX.IntrinsicElements['div']>(
   ({ ...props }) => (
     <svg
       viewBox="0 0 200 64"

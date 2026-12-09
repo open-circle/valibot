@@ -1,6 +1,6 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 
-export const CopyIcon = component$<HTMLAttributes<SVGSVGElement>>((props) => (
+export const CopyIcon = component$<QwikJSX.IntrinsicElements['div']>((props) => (
   <svg
     viewBox="0 0 43 48"
     role="img"

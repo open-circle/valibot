@@ -1,5 +1,5 @@
-import { component$, useSignal, useTask$ } from '@builder.io/qwik';
-import { useLocation } from '@builder.io/qwik-city';
+import { component$, useSignal, useTask$ } from '@qwik.dev/core';
+import { useLocation } from '@qwik.dev/router';
 import clsx from 'clsx';
 
 type State = 'start' | 'loading' | 'end';
@@ -19,7 +19,9 @@ export const RoutingIndicator = component$(() => {
     } else if (state.value === 'loading') {
       state.value = 'end';
       const timeout = setTimeout(() => (state.value = 'start'), 750);
-      cleanup(() => clearTimeout(timeout));
+      cleanup(() => {
+        void (() => clearTimeout(timeout))();
+      });
     }
   });
 

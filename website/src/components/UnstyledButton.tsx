@@ -1,4 +1,4 @@
-import { component$, type QRLEventHandlerMulti, Slot } from '@builder.io/qwik';
+import { component$, type QRLEventHandlerMulti, Slot } from '@qwik.dev/core';
 import { Link } from './Link';
 
 export type LinkButtonProps = {

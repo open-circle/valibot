@@ -13,9 +13,10 @@
 import {
   renderToStream,
   type RenderToStreamOptions,
-} from '@builder.io/qwik/server';
-import { manifest } from '@qwik-client-manifest';
+} from '@qwik.dev/core/server';
 import Root from './root';
+import { getClientManifest } from '@qwik.dev/core';
+const manifest = getClientManifest();
 
 export default function (opts: RenderToStreamOptions) {
   return renderToStream(<Root />, {
@@ -27,5 +28,6 @@ export default function (opts: RenderToStreamOptions) {
       class: 'dark',
       ...opts.containerAttributes,
     },
+    streaming: { ...opts.streaming, inOrder: { strategy: 'auto', maximumInitialChunk: 50000, maximumChunk: 30000 } },
   });
 }

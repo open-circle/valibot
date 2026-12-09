@@ -7,12 +7,12 @@ import {
   sync$,
   useSignal,
   useVisibleTask$,
-} from '@builder.io/qwik';
+} from '@qwik.dev/core';
 import {
   type DocumentHead,
   useLocation,
   useNavigate,
-} from '@builder.io/qwik-city';
+} from '@qwik.dev/router';
 import clsx from 'clsx';
 import lz from 'lz-string';
 import type * as monaco from 'monaco-editor';
@@ -38,7 +38,7 @@ type MessageEventData = {
   log: [LogLevel, string];
 };
 
-export const head: DocumentHead = {
+export const head: DocumentHead = () => ({
   title: 'Playground',
   meta: [
     {
@@ -47,7 +47,7 @@ export const head: DocumentHead = {
         "Write, test, and share your Valibot schemas instantly. Unleash your creativity with Valibot's online code editor.",
     },
   ],
-};
+});
 
 export default component$(() => {
   // Use navigate and side bar toggle

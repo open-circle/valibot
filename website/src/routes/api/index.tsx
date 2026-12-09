@@ -1,8 +1,8 @@
-import { component$, Fragment } from '@builder.io/qwik';
-import { type DocumentHead, useContent } from '@builder.io/qwik-city';
+import { component$, Fragment } from '@qwik.dev/core';
+import { type DocumentHead, useContent } from '@qwik.dev/router';
 import { ApiList } from '~/components';
 
-export const head: DocumentHead = {
+export const head: DocumentHead = () => ({
   title: 'API reference',
   meta: [
     {
@@ -14,7 +14,7 @@ export const head: DocumentHead = {
   frontmatter: {
     contributors: ['fabian-hiller'],
   },
-};
+});
 
 export default component$(() => {
   // Use content

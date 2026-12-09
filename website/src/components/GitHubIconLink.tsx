@@ -1,4 +1,4 @@
-import { component$ } from '@builder.io/qwik';
+import { component$ } from '@qwik.dev/core';
 import { GitHubIcon } from '~/icons';
 import { SystemIcon } from './SystemIcon';
 

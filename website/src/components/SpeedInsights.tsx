@@ -4,8 +4,8 @@ import {
   type NoSerialize,
   useSignal,
   useVisibleTask$,
-} from '@builder.io/qwik';
-import { useLocation } from '@builder.io/qwik-city';
+} from '@qwik.dev/core';
+import { useLocation } from '@qwik.dev/router';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 
 /**

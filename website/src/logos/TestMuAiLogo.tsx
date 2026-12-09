@@ -1,7 +1,7 @@
-import { component$, HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 import { clsx } from 'clsx';
 
-export const TestMuAiLogo = component$<HTMLAttributes<SVGSVGElement>>(
+export const TestMuAiLogo = component$<QwikJSX.IntrinsicElements['div']>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 176 64"

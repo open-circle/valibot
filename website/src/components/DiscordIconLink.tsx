@@ -1,4 +1,4 @@
-import { component$ } from '@builder.io/qwik';
+import { component$ } from '@qwik.dev/core';
 import { DiscordIcon } from '~/icons';
 import { SystemIcon } from './SystemIcon';
 

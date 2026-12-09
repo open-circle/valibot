@@ -1,4 +1,4 @@
-import { type Signal, useTask$ } from '@builder.io/qwik';
+import { type Signal, useTask$ } from '@qwik.dev/core';
 
 /**
  * Creates a focus trap for a specific area for better accessibility when the

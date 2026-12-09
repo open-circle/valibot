@@ -1,8 +1,8 @@
-import { component$, type HTMLAttributes } from '@builder.io/qwik';
+import { component$, type QwikJSX } from '@qwik.dev/core';
 import clsx from 'clsx';
 import { stainlessIconUrl } from '~/images';
 
-export const StainlessLogo = component$<HTMLAttributes<SVGSVGElement>>(
+export const StainlessLogo = component$<QwikJSX.IntrinsicElements['div']>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 175 64"
