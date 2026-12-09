@@ -11,9 +11,9 @@ authors:
   - flySewa
 ---
 
-import { Link } from '#app/components/index.ts';
-import SchemaConstructionDark from './schema-construction-dark.webp?jsx';
-import SchemaConstructionLight from './schema-construction-light.webp?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import SchemaConstructionDarkImage from './schema-construction-dark.webp?meta';
+import SchemaConstructionLightImage from './schema-construction-light.webp?meta';
 
 Valibot v1.5 is here with a major improvement to schema construction speed, new ways to measure strings, a new identifier format, and tighter validation across several actions and schemas.
 
@@ -36,11 +36,13 @@ The difference is especially noticeable on a fresh start, where reducing the tim
 
 For comparison, the same benchmark puts Zod 4.5 at about 208 µs for the same schema, compared with 2.7 µs for Valibot. That makes Valibot's schema construction roughly 77 times faster than Zod's in this benchmark.
 
-<SchemaConstructionDark
+<Image
+  src={SchemaConstructionDarkImage}
   alt="Schema construction time: Zod 4.5 takes 208 µs and Valibot 1.5 takes 2.7 µs. Less is better."
   class="hidden dark:block"
 />
-<SchemaConstructionLight
+<Image
+  src={SchemaConstructionLightImage}
   alt="Schema construction time: Zod 4.5 takes 208 µs and Valibot 1.5 takes 2.7 µs. Less is better."
   class="dark:hidden"
 />

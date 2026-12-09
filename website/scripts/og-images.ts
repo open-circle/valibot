@@ -10,7 +10,7 @@ import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { html } from 'satori-html';
 import sharp from 'sharp';
-import { findNestedFiles } from './utils/index.ts';
+import { findNestedFiles } from './utils/findNestedFiles.ts';
 
 interface RouteInfo {
   /** Path component (e.g. "guides_quick-start") or "index" for "/". */
@@ -21,13 +21,13 @@ interface RouteInfo {
   description?: string;
 }
 
-const ROUTES_DIR = path.join('src', 'routes');
+const ROUTES_DIR = path.join('app', 'pages');
 const OUT_DIR = path.join('public', 'og');
 
 function urlPathFromFilePath(filePath: string): string {
   return filePath
     .replace(/\\/g, '/')
-    .replace(/src\/routes\//, '')
+    .replace(/app\/pages\//, '')
     .replace(/\(.+?\)\//g, '')
     .replace(/index\.(tsx|mdx)$/, '');
 }

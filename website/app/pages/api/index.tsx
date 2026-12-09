@@ -1,24 +1,32 @@
-import { component$, Fragment } from '@qwik.dev/core';
-import { type DocumentHead, useContent } from '@qwik.dev/router';
 import { ApiList } from '#app/components/index.ts';
+import { menuOf } from '#app/utils/menu.ts';
+import { useHead, useRoute } from '@hamur/adapter-qwik';
+import { component$, Fragment } from '@qwik.dev/core';
+import type { PageMeta } from 'hamur/app';
 
-export const head: DocumentHead = () => ({
-  title: 'API reference',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'This section of our website contains detailed reference documentation for working with Valibot.',
-    },
-  ],
+const TITLE = 'API reference';
+const DESCRIPTION =
+  'This section of our website contains detailed reference documentation for working with Valibot.';
+
+export const meta = {
   frontmatter: {
     contributors: ['fabian-hiller'],
   },
-});
+} satisfies PageMeta;
 
 export default component$(() => {
-  // Use content
-  const content = useContent();
+  useHead({
+    title: TITLE,
+    meta: [
+      { name: 'description', content: DESCRIPTION },
+      { property: 'og:title', content: TITLE },
+      { property: 'og:description', content: DESCRIPTION },
+    ],
+  });
+
+  // Use menu of the route
+  const route = useRoute();
+  const menu = menuOf(route.path);
 
   return (
     <>
@@ -36,7 +44,7 @@ export default component$(() => {
         if you are missing any information.
       </p>
 
-      {content.menu?.items?.map(
+      {menu?.items?.map(
         (item) =>
           item.items && (
             <Fragment key={item.text}>

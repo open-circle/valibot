@@ -1,7 +1,7 @@
-import { $, component$, useComputed$ } from '@qwik.dev/core';
 import { NightIcon, SunIcon } from '#app/icons/index.ts';
-import { useTheme, useThemeToggle } from '#app/plugin@theme';
+import { useTheme, useThemeToggle } from '#app/plugin@theme.ts';
 import { disableTransitions, trackEvent } from '#app/utils/index.ts';
+import { $, component$, useComputed$ } from '@qwik.dev/core';
 import { SystemIcon } from './SystemIcon';
 
 interface ThemeToggleProps {

@@ -9,8 +9,7 @@ authors:
   - fabian-hiller
 ---
 
-import clsx from 'clsx';
-import { Link } from '#app/components/index.ts';
+import { Image, Link } from '#app/components/index.ts';
 import { PlayIcon } from '#app/icons/index.ts';
 import { valibotTalkDarkUrl, valibotTalkLigthUrl } from '#app/images/index.ts';
 import {
@@ -25,7 +24,8 @@ import {
   StainlessLogo,
   VercelLogo,
 } from '#app/logos/index.ts';
-import ValibotTalk from './valibot-talk.webp?jsx';
+import clsx from 'clsx';
+import ValibotTalkImage from './valibot-talk.webp?meta';
 
 I am excited to announce the release of Valibot v1. Valibot is a modular and fully tree-shakable schema library that helps you describe and validate your data with a type-safe and easy-to-remember API. As a 1 kB alternative to Zod, Valibot is perfect for validating forms and securing backend-frontend communication with a single source of truth.
 
@@ -36,7 +36,8 @@ Some of you may remember my [introduction post](https://www.builder.io/blog/intr
 If all this makes you curious, you should definitely check out the talk I gave last October at the web development meetup I hosted with Miško Hevery and Rich Harris at Pace University.
 
 <div class="relative mx-3 flex aspect-video items-center justify-center overflow-hidden rounded-2xl lg:mx-10 lg:rounded-3xl 2xl:mx-0">
-  <ValibotTalk
+  <Image
+    src={ValibotTalkImage}
     class="absolute -z-10 h-full w-full"
     alt="Talk: Going fully modular with Valibot"
   />

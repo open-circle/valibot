@@ -10,9 +10,9 @@ authors:
   - fabian-hiller
 ---
 
-import { Link } from '#app/components/index.ts';
-import MentalModelDark from './mental-model-dark.jpg?jsx';
-import MentalModelLight from './mental-model-light.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import MentalModelDarkImage from './mental-model-dark.jpg?meta';
+import MentalModelLightImage from './mental-model-light.jpg?meta';
 
 Valibot is one of the most compelling schema libraries you can use today. It combines excellent startup performance, strong type safety, a very clear mental model, and a modular architecture that scales from simple form validation to advanced schema tooling.
 
@@ -40,11 +40,13 @@ It is also interesting to see that even Zod now offers Zod Mini. This is a sign 
 
 One of the main reasons Valibot feels easy to use is that its mental model is very clear. The API is reduced to **schemas**, **methods**, and **actions**.
 
-<MentalModelDark
+<Image
+  src={MentalModelDarkImage}
   alt="Code example with a schema, method and actions"
   class="hidden dark:block"
 />
-<MentalModelLight
+<Image
+  src={MentalModelLightImage}
   alt="Code example with a schema, method and actions"
   class="dark:hidden"
 />

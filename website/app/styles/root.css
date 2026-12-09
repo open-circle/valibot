@@ -127,7 +127,8 @@
   }
 
   /* Images */
-  .mdx > img {
+  /* hamur 0.0.5: each route level sits in a Qwik Catch host, <div q:cc>, inside the .mdx element */
+  :is(.mdx, .mdx > [q\:cc]) > img {
     @apply w-auto rounded-2xl border-2 border-slate-200 lg:rounded-3xl lg:border-[3px] dark:border-slate-800;
   }
 
@@ -180,24 +181,24 @@
   }
 
   /* Horizontal spacing */
-  .mdx > :is(h1, h2, h3, h4, p, blockquote) {
+  :is(.mdx, .mdx > [q\:cc]) > :is(h1, h2, h3, h4, p, blockquote) {
     @apply mx-8 lg:mx-10;
   }
-  .mdx > :is(ul, ol) {
+  :is(.mdx, .mdx > [q\:cc]) > :is(ul, ol) {
     @apply mr-8 ml-12 lg:mr-10 lg:ml-14;
   }
-  .mdx > :is(img, .code-wrapper, .table-wrapper) {
+  :is(.mdx, .mdx > [q\:cc]) > :is(img, .code-wrapper, .table-wrapper) {
     @apply mx-3 lg:mx-10 2xl:mx-0;
   }
 
   /* Vertical spacing */
-  .mdx > :is(h1, h2, h3, h4, p) + p {
+  :is(.mdx, .mdx > [q\:cc]) > :is(h1, h2, h3, h4, p) + p {
     @apply mt-7 md:mt-9 lg:mt-11;
   }
-  .mdx > * + * {
+  :is(.mdx, .mdx > [q\:cc]) > * + * {
     @apply mt-10 md:mt-12 lg:mt-14;
   }
-  .mdx > * + h2 {
+  :is(.mdx, .mdx > [q\:cc]) > * + h2 {
     @apply mt-12 md:mt-14 lg:mt-16;
   }
 }

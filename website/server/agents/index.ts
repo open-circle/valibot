@@ -1,11 +1,23 @@
 /**
- * Cloudflare Worker that runs in front of our static assets to make the
- * website easier to consume for AI agents. It serves the Markdown version of
- * our documentation pages via content negotiation, provides an MCP server,
- * and adds discovery headers to our HTML pages.
- *
- * https://developers.cloudflare.com/workers/static-assets/routing/worker-script/
+ * Pipeline stage that runs in front of the website to make it easier to
+ * consume for AI agents. It serves the Markdown version of our documentation
+ * pages via content negotiation, provides an MCP server, and adds discovery
+ * headers to our HTML pages. The Markdown files and the search index are
+ * public files that the build scripts write, read through the assets binding
+ * of the Cloudflare Worker.
  */
+import {
+  middleware,
+  notFound,
+  pages,
+  pipeline,
+  routeRules,
+  type Stage,
+  serverRoutes,
+  staticFiles,
+} from 'hamur/pipeline';
+import { slashRedirects } from '#app/compat.ts';
+import redirects from '../../redirects.json';
 import { DOCS_PATH_REGEX } from './docs';
 import { setHeader, withHeaders } from './headers';
 import { prefersMarkdown, serveMarkdown } from './markdown';
@@ -26,8 +38,14 @@ export interface Env {
   ASSETS: { fetch: typeof fetch };
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+/**
+ * Answers the requests of AI agents and passes every other request on.
+ */
+const agents: Stage = async (request, { event }, next) => {
+    const env = event.runtime.env as Env | undefined;
+    if (!env?.ASSETS) {
+      return next();
+    }
     const url = new URL(request.url);
 
     // Serve MCP server with tools to search and read our documentation
@@ -43,7 +61,7 @@ export default {
         response = await serveMarkdown(env, request, '/llms.txt');
       }
       if (!response) {
-        response = withHeaders(await env.ASSETS.fetch(request), {
+        response = withHeaders(await next(), {
           Vary: 'Accept',
         });
       }
@@ -96,14 +114,28 @@ export default {
       }
 
       // Otherwise, serve HTML page with a link to its Markdown version
-      const response = await env.ASSETS.fetch(request);
+      const response = await next();
       return withHeaders(response, {
         Link: `<${markdownPath}>; rel="alternate"; type="text/markdown"`,
         Vary: 'Accept',
       });
     }
 
-    // Serve all other requests directly from our static assets
-    return env.ASSETS.fetch(request);
-  },
+    // Serve all other requests as the website does
+    return next();
 };
+
+/**
+ * The request pipeline of the website: the agent stage in front of Hamur's
+ * default stages.
+ */
+export const agentsFetch = pipeline(
+  slashRedirects(redirects as Parameters<typeof slashRedirects>[0]),
+  agents,
+  staticFiles(),
+  routeRules(),
+  middleware(),
+  serverRoutes(),
+  pages(),
+  notFound()
+);

@@ -1,5 +1,4 @@
-import { component$ } from '@qwik.dev/core';
-import { useDocumentHead } from '@qwik.dev/router';
+import { useFrontmatter } from '#app/hooks/index.ts';
 import {
   AlgoliaLogo,
   AnthropicLogo,
@@ -13,16 +12,17 @@ import {
   PaceLogo,
   TestMuAiLogo,
 } from '#app/logos/index.ts';
+import { component$ } from '@qwik.dev/core';
 
 /**
  * Displays the contributors of the current page as well as partners and
  * sponsors of the project.
  */
 export const Credits = component$(() => {
-  const head = useDocumentHead<{ contributors?: string[] }>();
+  const frontmatter = useFrontmatter();
   return (
     <footer class="mx-8 mt-12 border-t-2 border-slate-200 pt-2 md:mt-16 md:pt-4 lg:mx-10 lg:mt-20 lg:pt-6 dark:border-slate-800">
-      {!!head.frontmatter.contributors?.length && (
+      {!!frontmatter.value.contributors?.length && (
         <>
           <h3 class="mt-10 text-lg font-medium text-slate-900 md:mt-12 md:text-xl lg:mt-14 lg:text-2xl dark:text-slate-200">
             Contributors
@@ -31,7 +31,7 @@ export const Credits = component$(() => {
             Thanks to all the contributors who helped make this page better!
           </p>
           <ul class="mt-4 flex flex-wrap gap-2 md:mt-5 lg:mt-6 lg:gap-3">
-            {head.frontmatter.contributors.map((contributor) => (
+            {frontmatter.value.contributors.map((contributor) => (
               <li key={contributor}>
                 <a
                   href={`https://github.com/${contributor}`}

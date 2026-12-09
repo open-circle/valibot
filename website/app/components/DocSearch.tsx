@@ -1,15 +1,3 @@
-import {
-  $,
-  component$,
-  type Signal,
-  sync$,
-  useComputed$,
-  useSignal,
-  useTask$,
-} from '@qwik.dev/core';
-import { useLocation, useNavigate } from '@qwik.dev/router';
-import { isBrowser } from '@qwik.dev/core/build';
-import clsx from 'clsx';
 import { useFocusTrap, useStorageSignal } from '#app/hooks/index.ts';
 import {
   AngleRightIcon,
@@ -20,6 +8,18 @@ import {
 } from '#app/icons/index.ts';
 import { AlgoliaLogo } from '#app/logos/index.ts';
 import { trackEvent } from '#app/utils/index.ts';
+import { useRoute, useRouter } from '@hamur/adapter-qwik';
+import {
+  $,
+  component$,
+  type Signal,
+  sync$,
+  useComputed$,
+  useSignal,
+  useTask$,
+} from '@qwik.dev/core';
+import { isBrowser } from '@qwik.dev/core/build';
+import clsx from 'clsx';
 import { Link } from './Link';
 import { SystemIcon } from './SystemIcon';
 import { TextLink } from './TextLink';
@@ -80,9 +80,9 @@ type DocSearchProps = {
  * Provides a search box for the documentation.
  */
 export const DocSearch = component$<DocSearchProps>(({ open }) => {
-  // Use location and navigate
-  const location = useLocation();
-  const navigate = useNavigate();
+  // Use route and router
+  const route = useRoute();
+  const router = useRouter();
 
   // Use input, loading, active index and error signal
   const input = useSignal('');
@@ -150,7 +150,7 @@ export const DocSearch = component$<DocSearchProps>(({ open }) => {
 
   // Close search when location changes
   useTask$(({ track }) => {
-    track(() => location.prevUrl);
+    track(() => route.path);
     if (isBrowser) {
       open.value = false;
     }
@@ -285,7 +285,7 @@ export const DocSearch = component$<DocSearchProps>(({ open }) => {
    * Handles the click on a search item.
    */
   const handleClick = $((item: SearchItem) => {
-    if (item.path === location.url.pathname) {
+    if (item.path === route.path) {
       open.value = false;
     }
     clicked.value = item;
@@ -322,10 +322,10 @@ export const DocSearch = component$<DocSearchProps>(({ open }) => {
         const item = searchItems.value[activeIndex.value];
 
         if (item) {
-          if (item.path === location.url.pathname) {
+          if (item.path === route.path) {
             open.value = false;
           } else {
-            navigate(item.path);
+            router.navigate(item.path);
           }
           clicked.value = item;
         }

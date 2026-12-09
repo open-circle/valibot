@@ -1,17 +1,4 @@
 import {
-  $,
-  component$,
-  type QRL,
-  Slot,
-  useComputed$, type Signal } from '@qwik.dev/core';
-import {
-  type ContentMenu,
-  useContent,
-  useDocumentHead,
-  useLocation,
-} from '@qwik.dev/router';
-import clsx from 'clsx';
-import {
   ArrowLeftIcon,
   ArrowRightIcon,
   GitHubIcon,
@@ -19,8 +6,19 @@ import {
   MenuIcon,
   PenIcon,
 } from '#app/icons/index.ts';
-import { useChapters, useChaptersToggle } from '#app/plugin@chapters';
+import { useChapters, useChaptersToggle } from '#app/plugin@chapters.ts';
 import { trackEvent } from '#app/utils/index.ts';
+import { type ContentMenu, menuOf } from '#app/utils/menu.ts';
+import { useMarkdownPage, useRoute } from '@hamur/adapter-qwik';
+import {
+  $,
+  component$,
+  type QRL,
+  type Signal,
+  Slot,
+  useComputed$,
+} from '@qwik.dev/core';
+import clsx from 'clsx';
 import { Chapters } from './Chapters';
 import { Credits } from './Credits';
 import { IconButton } from './IconButton';
@@ -35,10 +33,9 @@ type NavItem = ContentMenu & { group: string };
  * Provides the layout for the documentation pages.
  */
 export const DocsLayout = component$(() => {
-  // Use location, content, docuemnt head and chapters
-  const location = useLocation();
-  const content = useContent();
-  const documentHead = useDocumentHead();
+  // Use route, Markdown page and chapters
+  const route = useRoute();
+  const markdownPage = useMarkdownPage();
   const chapters = useChapters();
 
   // Use side bar and chapters toggle
@@ -48,7 +45,7 @@ export const DocsLayout = component$(() => {
   // Compute navigation items
   const navItems = useComputed$(
     () =>
-      content.menu?.items?.reduce<NavItem[]>(
+      menuOf(route.path)?.items?.reduce<NavItem[]>(
         (list, { text, items }) =>
           items
             ? [...list, ...items.map((item) => ({ ...item, group: text }))]
@@ -59,7 +56,7 @@ export const DocsLayout = component$(() => {
 
   // Compute current navigation index
   const navIndex = useComputed$(() =>
-    navItems.value.findIndex((item) => item.href === location.url.pathname)
+    navItems.value.findIndex((item) => item.href === route.path)
   );
 
   // Compute previous, current and next page
@@ -75,8 +72,8 @@ export const DocsLayout = component$(() => {
 
   // Compute Markdown path from current location
   const markdownPath = useComputed$(() =>
-    MDX_PATH_REGEX.test(location.url.pathname)
-      ? `${location.url.pathname.replace(/\/$/, '')}.md`
+    MDX_PATH_REGEX.test(route.path)
+      ? `${route.path.replace(/\/$/, '')}.md`
       : undefined
   );
 
@@ -102,7 +99,9 @@ export const DocsLayout = component$(() => {
         >
           <NavButtons
             pageIndex={navIndex.value}
-            sourcePath={documentHead.frontmatter.source}
+            sourcePath={
+              markdownPage.value?.frontmatter.source as string | undefined
+            }
             markdownPath={markdownPath.value}
             prevPage={prevPage.value}
             nextPage={nextPage.value}
@@ -165,7 +164,9 @@ export const DocsLayout = component$(() => {
         <div q:slot="buttons" class="mr-4 flex gap-6 lg:hidden">
           <NavButtons
             pageIndex={navIndex.value}
-            sourcePath={documentHead.frontmatter.source}
+            sourcePath={
+              markdownPage.value?.frontmatter.source as string | undefined
+            }
             markdownPath={markdownPath.value}
             prevPage={prevPage.value}
             nextPage={nextPage.value}
@@ -207,8 +208,7 @@ interface NavButtonsWithoutChaptersProps extends NavButtonsBaseProps {
 }
 
 type NavButtonsProps =
-  | NavButtonsWithChaptersProps
-  | NavButtonsWithoutChaptersProps;
+  NavButtonsWithChaptersProps | NavButtonsWithoutChaptersProps;
 
 /**
  * Buttons to navigate to the previous or next page.

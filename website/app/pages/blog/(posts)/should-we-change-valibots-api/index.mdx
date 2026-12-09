@@ -10,11 +10,15 @@ authors:
   - xcfox
 ---
 
-import NpmDownloads from './npm-downloads.jpg?jsx';
+import { Image } from '#app/components/index.ts';
+import NpmDownloadsImage from './npm-downloads.jpg?meta';
 
 Hi folks, I am [Fabian](https://github.com/fabian-hiller), the creator and maintainer of Valibot. Today I am writing this message to you to discuss the further development of Valibot's API. With currently more than 80,000 weekly downloads, the library is growing into a serious open source project used by thousands of JavaScript and TypeScript developers around the world.
 
-<NpmDownloads alt="Daily downloads from August 2023 to March 2024" />
+<Image
+  src={NpmDownloadsImage}
+  alt="Daily downloads from August 2023 to March 2024"
+/>
 
 In the last few days I received two [API proposals](https://github.com/open-circle/valibot/discussions/453) from [@Demivan](https://github.com/Demivan) and [@xcfox](https://github.com/xcfox). Both of them addressed similar pain points of Valibot's current API design. As our v1 release is getting closer and closer, it is important to me to involve the community in such a big decision.
 
@@ -105,10 +109,7 @@ const NumberSchema = pipe(
 );
 
 // With Valibot's current API
-const NumberSchema = transform(
-  string([toTrimmed(), decimal()]),
-  parseInt
-);
+const NumberSchema = transform(string([toTrimmed(), decimal()]), parseInt);
 ```
 
 Besides that, the `pipe` function would also allow us to easily add a [metadata feature](https://github.com/open-circle/valibot/issues/373) to Valibot. This could be interesting when working with databases to define SQL properties like `PRIMARY KEY`.

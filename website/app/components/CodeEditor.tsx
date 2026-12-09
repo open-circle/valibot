@@ -1,3 +1,4 @@
+import { useTheme } from '#app/plugin@theme.ts';
 import {
   $,
   component$,
@@ -15,15 +16,14 @@ import { isBrowser } from '@qwik.dev/core/build';
 import clsx from 'clsx';
 import * as monaco from 'monaco-editor';
 import { wireTmGrammars } from 'monaco-editor-textmate';
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker.js?worker';
+import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker.js?worker';
 import { Registry } from 'monaco-textmate';
 import { loadWASM } from 'onigasm';
 import onigasm from 'onigasm/lib/onigasm.wasm?url';
 import prettierPluginEstree from 'prettier/plugins/estree';
 import prettierPluginTypeScript from 'prettier/plugins/typescript';
 import { formatWithCursor } from 'prettier/standalone';
-import { useTheme } from '#app/plugin@theme';
 import valibotTypes from '../../../library/dist/index.d.mts?raw';
 import valibotPackageJson from '../../../library/package.json?raw';
 import valibotToJsonSchemaTypes from '../../../packages/to-json-schema/dist/index.d.mts?raw';
@@ -113,7 +113,7 @@ export const CodeEditor = component$<CodeEditorProps>(
 
     // Update value of model on change
     useTask$(({ track }) => {
-      track(value);
+      track(() => value.value);
       if (isBrowser && model.value && value.value !== model.value.getValue()) {
         model.value.setValue(value.value);
       }

@@ -1,3 +1,5 @@
+import { menuOf } from '#app/utils/menu.ts';
+import { useMarkdownPage, useRoute } from '@hamur/adapter-qwik';
 import {
   component$,
   useComputed$,
@@ -5,15 +7,15 @@ import {
   useTask$,
   useVisibleTask$,
 } from '@qwik.dev/core';
-import { useContent } from '@qwik.dev/router';
 import clsx from 'clsx';
 
 /**
  * Navigation list used to display the current page's content structure.
  */
 export const Chapters = component$(() => {
-  // Use content and active ID signal
-  const content = useContent();
+  // Use Markdown page, route and active ID signal
+  const markdownPage = useMarkdownPage();
+  const route = useRoute();
   const activeId = useSignal<string>();
 
   // Use list element and indicator style signal
@@ -27,9 +29,9 @@ export const Chapters = component$(() => {
   const headings = useComputed$(
     () =>
       // Use level 2 headings for subpages
-      content.headings?.filter((heading) => heading.level === 2) ||
+      markdownPage.value?.headings.filter((heading) => heading.depth === 2) ||
       // Or use main menu items for top level pages
-      content.menu?.items?.map((heading) => ({
+      menuOf(route.path)?.items?.map((heading) => ({
         text: heading.text,
         id: heading.text.toLowerCase(),
       })) ||

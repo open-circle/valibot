@@ -1,21 +1,28 @@
-import { component$, useSignal } from '@qwik.dev/core';
-import clsx from 'clsx';
-import { ActionButton, ButtonGroup, Expandable, TextLink } from '#app/components/index.ts';
+import {
+  ActionButton,
+  ButtonGroup,
+  Expandable,
+  TextLink,
+} from '#app/components/index.ts';
 import { PlayIcon, PlusIcon } from '#app/icons/index.ts';
 import { valibotTalkDarkUrl, valibotTalkLigthUrl } from '#app/images/index.ts';
 import { useHead } from '@hamur/adapter-qwik';
+import { component$, useSignal } from '@qwik.dev/core';
+import clsx from 'clsx';
+
+const TITLE = 'Valibot: The modular and type safe schema library';
+const DESCRIPTION =
+  'Validate unknown data with Valibot, the open source schema library with bundle size, type safety and developer experience in mind.';
 
 export default component$(() => {
-  useHead(() => ({
-  title: 'Valibot: The modular and type safe schema library',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Validate unknown data with Valibot, the open source schema library with bundle size, type safety and developer experience in mind.',
-    },
-  ],
-}));
+  useHead({
+    title: TITLE,
+    meta: [
+      { name: 'description', content: DESCRIPTION },
+      { property: 'og:title', content: TITLE },
+      { property: 'og:description', content: DESCRIPTION },
+    ],
+  });
   // Index of the currently open FAQ entry
   const faqIndex = useSignal(0);
 

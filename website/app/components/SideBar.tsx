@@ -1,3 +1,6 @@
+import { useFocusTrap } from '#app/hooks/index.ts';
+import { AngleUpIcon } from '#app/icons/index.ts';
+import { useRoute } from '@hamur/adapter-qwik';
 import {
   $,
   component$,
@@ -6,10 +9,7 @@ import {
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
-import { useLocation } from '@qwik.dev/router';
 import clsx from 'clsx';
-import { useFocusTrap } from '#app/hooks/index.ts';
-import { AngleUpIcon } from '#app/icons/index.ts';
 
 /**
  * Returns a signal that controls the open state of the side bar.
@@ -27,8 +27,8 @@ interface SideBarProps {
  * displayed on the side next to the main content on larger ones.
  */
 export const SideBar = component$<SideBarProps>(({ ref, toggle, ...props }) => {
-  // Use location and element signal
-  const location = useLocation();
+  // Use route and element signal
+  const route = useRoute();
   const element = useSignal<HTMLElement>();
 
   // Use focus trap for sidebar
@@ -36,14 +36,8 @@ export const SideBar = component$<SideBarProps>(({ ref, toggle, ...props }) => {
 
   // Close side bar when location pathname changes
   useTask$(({ track }) => {
-    track(() => location.prevUrl);
-    if (
-      toggle.value &&
-      location.prevUrl &&
-      location.url.pathname !== location.prevUrl.pathname
-    ) {
-      toggle.value = false;
-    }
+    track(() => route.path);
+    toggle.value = false;
   });
 
   /**

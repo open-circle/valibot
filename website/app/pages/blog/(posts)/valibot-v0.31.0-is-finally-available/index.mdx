@@ -9,13 +9,13 @@ authors:
   - fabian-hiller
 ---
 
-import { Link } from '#app/components/index.ts';
-import IssueTypeDark from './issue-type-dark.jpg?jsx';
-import IssueTypeLight from './issue-type-light.jpg?jsx';
-import MentalModelDark from './mental-model-dark.jpg?jsx';
-import MentalModelLight from './mental-model-light.jpg?jsx';
-import StringSizeDark from './string-size-dark.jpg?jsx';
-import StringSizeLight from './string-size-light.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import IssueTypeDarkImage from './issue-type-dark.jpg?meta';
+import IssueTypeLightImage from './issue-type-light.jpg?meta';
+import MentalModelDarkImage from './mental-model-dark.jpg?meta';
+import MentalModelLightImage from './mental-model-light.jpg?meta';
+import StringSizeDarkImage from './string-size-dark.jpg?meta';
+import StringSizeLightImage from './string-size-light.jpg?meta';
 
 After 3 months of hard work I am happy to announce that Valibot v0.31.0 is finally available. This is not a regular release as we have rewritten the whole library from scratch.
 
@@ -33,11 +33,13 @@ Methods help you either modify or use a schema. For example, the new <Link href=
 
 Finally, there are actions. Actions are used exclusively in the pipeline of a schema. They can be used to further validate or transform a particular data type. For example, the following schema can be used to trim a string and check if it is a valid email address.
 
-<MentalModelDark
+<Image
+  src={MentalModelDarkImage}
   alt="Code example with a schema, method and actions"
   class="hidden dark:block"
 />
-<MentalModelLight
+<Image
+  src={MentalModelLightImage}
   alt="Code example with a schema, method and actions"
   class="dark:hidden"
 />
@@ -52,11 +54,13 @@ After increasing the initial bundle size by introducing new features to the core
 
 For example, the <Link href="/api/string/">`string`</Link> schema required 800 bytes in the previous version, while the same schema now requires only 560 bytes. This is a reduction of 30%. As the library is optimized for compression, and most of these bytes are shared across all schemas and actions, the bundle size increases only slightly when adding more schemas or actions.
 
-<StringSizeDark
+<Image
+  src={StringSizeDarkImage}
   alt="Comparison of string schema bundle size between v0.30.0 and v0.31.0"
   class="hidden dark:block"
 />
-<StringSizeLight
+<Image
+  src={StringSizeLightImage}
   alt="Comparison of string schema bundle size between v0.30.0 and v0.31.0"
   class="dark:hidden"
 />
@@ -100,11 +104,13 @@ Previously, many parts were only typed generically. An example is the issues tha
 
 This changes with this release. Wherever possible, we have tried to achieve 100% type safety. You can even infer the issue type of any schema or action used. We expect this improvement to result in a better developer experience and fewer bugs.
 
-<IssueTypeDark
+<Image
+  src={IssueTypeDarkImage}
   alt="Code example showing how the issue type of a schema is automatically inferred"
   class="hidden dark:block"
 />
-<IssueTypeLight
+<Image
+  src={IssueTypeLightImage}
   alt="Code example showing how the issue type of a schema is automatically inferred"
   class="dark:hidden"
 />

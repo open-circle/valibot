@@ -1,4 +1,20 @@
 import {
+  CodeEditor,
+  IconButton,
+  SideBar,
+  useSideBarToggle,
+} from '#app/components/index.ts';
+import { useResetSignal } from '#app/hooks/index.ts';
+import {
+  BinIcon,
+  CheckIcon,
+  CopyIcon,
+  PlayIcon,
+  ShareIcon,
+} from '#app/icons/index.ts';
+import { trackEvent } from '#app/utils/index.ts';
+import { useHead, useRouter } from '@hamur/adapter-qwik';
+import {
   $,
   component$,
   type NoSerialize,
@@ -8,25 +24,16 @@ import {
   useSignal,
   useVisibleTask$,
 } from '@qwik.dev/core';
-import { useLocation, useNavigate } from '@qwik.dev/router';
 import clsx from 'clsx';
 import lz from 'lz-string';
 import type * as monaco from 'monaco-editor';
 import { transform } from 'sucrase';
-import {
-  CodeEditor,
-  IconButton,
-  SideBar,
-  useSideBarToggle,
-} from '#app/components/index.ts';
-import { useResetSignal } from '#app/hooks/index.ts';
-import { BinIcon, CheckIcon, CopyIcon, PlayIcon, ShareIcon } from '#app/icons/index.ts';
-import { trackEvent } from '#app/utils/index.ts';
-import valibotCode from '../../../../library/dist/index.min.mjs?url';
-import valibotToJsonSchemaCode from '../../../../packages/to-json-schema/dist/index.min.mjs?url';
 import editorCode from './editorCode.ts?raw';
 import iframeCode from './iframeCode.js?raw';
-import { useHead } from '@hamur/adapter-qwik';
+
+const TITLE = 'Playground';
+const DESCRIPTION =
+  "Write, test, and share your Valibot schemas instantly. Unleash your creativity with Valibot's online code editor.";
 
 type LogLevel = 'log' | 'info' | 'debug' | 'warn' | 'error';
 
@@ -36,18 +43,17 @@ type MessageEventData = {
 };
 
 export default component$(() => {
-  useHead(() => ({
-  title: 'Playground',
-  meta: [
-    {
-      name: 'description',
-      content:
-        "Write, test, and share your Valibot schemas instantly. Unleash your creativity with Valibot's online code editor.",
-    },
-  ],
-}));
-  // Use navigate and side bar toggle
-  const navigate = useNavigate();
+  useHead({
+    title: TITLE,
+    meta: [
+      { name: 'description', content: DESCRIPTION },
+      { property: 'og:title', content: TITLE },
+      { property: 'og:description', content: DESCRIPTION },
+    ],
+  });
+
+  // Use router and side bar toggle
+  const router = useRouter();
   const toggle = useSideBarToggle();
 
   // Use editor and side bar elements signals
@@ -124,10 +130,12 @@ export default component$(() => {
    */
   const saveCode = $(async () => {
     // Add compressed code to search params
-    await navigate(
-      `?code=${lz.compressToEncodedURIComponent(model.value!.getValue())}`,
-      { replaceState: true }
-    );
+    await router.replace({
+      query: (search) => ({
+        ...search,
+        code: lz.compressToEncodedURIComponent(model.value!.getValue()),
+      }),
+    });
 
     // Track playground event
     trackEvent('save_playground_code');
@@ -307,8 +315,8 @@ export default component$(() => {
               <script type="importmap">
                 {
                   "imports": {
-                    "valibot": "${valibotCode}",
-                    "@valibot/to-json-schema": "${valibotToJsonSchemaCode}"
+                    "valibot": "/bundles/valibot.min.mjs",
+                    "@valibot/to-json-schema": "/bundles/to-json-schema.min.mjs"
                   }
                 }
               </script>
@@ -332,9 +340,8 @@ type EditorButtonsProps = {
 
 const EditorButtons = component$<EditorButtonsProps>(
   ({ model, executeCode$, ...props }) => {
-    // Use navigate and location
-    const navigate = useNavigate();
-    const location = useLocation();
+    // Use router
+    const router = useRouter();
 
     // Use copied and shared reset signal
     const copied = useResetSignal(false);
@@ -357,13 +364,15 @@ const EditorButtons = component$<EditorButtonsProps>(
      */
     const shareCode = $(async () => {
       // Add compressed code to search params
-      await navigate(
-        `?code=${lz.compressToEncodedURIComponent(model.value!.getValue())}`,
-        { replaceState: true }
-      );
+      await router.replace({
+        query: (search) => ({
+          ...search,
+          code: lz.compressToEncodedURIComponent(model.value!.getValue()),
+        }),
+      });
 
       // Get current URL with search params
-      const url = location.url.href;
+      const url = window.location.href;
 
       // Share URL or copy it to clipboard
       if (navigator.share) {

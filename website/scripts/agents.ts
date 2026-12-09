@@ -10,7 +10,7 @@ import {
   SERVER_INFO,
   SUPPORTED_VERSIONS,
   TRANSPORT_TYPE,
-} from '../worker/mcp-info';
+} from '../server/agents/mcp-info.ts';
 
 // URL of the official Valibot agent skill (our single source of truth)
 const skillUrl =

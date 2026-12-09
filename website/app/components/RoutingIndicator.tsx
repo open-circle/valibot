@@ -1,5 +1,5 @@
+import { useNavigation } from '@hamur/adapter-qwik';
 import { component$, useSignal, useTask$ } from '@qwik.dev/core';
-import { useLocation } from '@qwik.dev/router';
 import clsx from 'clsx';
 
 type State = 'start' | 'loading' | 'end';
@@ -8,13 +8,13 @@ type State = 'start' | 'loading' | 'end';
  * Loading animation that gives visual feedback that the route is being changed.
  */
 export const RoutingIndicator = component$(() => {
-  // Use location and create state signal
-  const location = useLocation();
+  // Use navigation and create state signal
+  const navigation = useNavigation();
   const state = useSignal<State>('start');
 
   // Update state when location changes
   useTask$(({ track, cleanup }) => {
-    if (track(() => location.isNavigating)) {
+    if (track(() => navigation.state !== 'idle')) {
       state.value = 'loading';
     } else if (state.value === 'loading') {
       state.value = 'end';
@@ -35,7 +35,7 @@ export const RoutingIndicator = component$(() => {
           'opacity-0 [transition:scale_.5s_ease-in,opacity_.5s_linear_.25s]'
       )}
       role="status"
-      aria-label={`App is ${location.isNavigating ? '' : 'not'} navigating`}
+      aria-label={`App is ${navigation.state !== 'idle' ? '' : 'not'} navigating`}
     />
   );
 });

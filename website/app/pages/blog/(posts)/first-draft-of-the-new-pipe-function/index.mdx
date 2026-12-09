@@ -10,8 +10,8 @@ authors:
   - Demivan
 ---
 
-import { Link } from '#app/components/index.ts';
-import TypeSafeIssues from './type-safe-issues.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import TypeSafeIssuesImage from './type-safe-issues.jpg?meta';
 
 One month after I published my <Link href="../should-we-change-valibots-api/">last post</Link> to discuss Valibot's API, it is finally time to share a first draft with you. I have not only implemented the `pipe` functions. In the end, I basically rewrote the whole library. I improved many things while keeping performance, bundle size and developer experience in mind.
 
@@ -108,7 +108,7 @@ A concrete example is the issues that Valibot returns when the data does not mat
 
 With this rewrite, each schema and validation function brings its own issues type. This way each schema knows exactly what kind of issues can occur. We also added the `isOfKind` and `isOfType` util functions to filter and handle specific objects in a type-safe way.
 
-<TypeSafeIssues alt="Code example of a type safe issue" />
+<Image src={TypeSafeIssuesImage} alt="Code example of a type safe issue" />
 
 ## Unit tests
 

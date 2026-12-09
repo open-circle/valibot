@@ -8,19 +8,21 @@ contributors:
   - BastiDood
 ---
 
-import { Link } from '#app/components/index.ts';
-import MentalModelDark from './mental-model-dark.jpg?jsx';
-import MentalModelLight from './mental-model-light.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import MentalModelDarkImage from './mental-model-dark.jpg?meta';
+import MentalModelLightImage from './mental-model-light.jpg?meta';
 
 # Mental model
 
 Valibot's mental model is mainly divided between **schemas**, **methods**, and **actions**. Since each functionality is imported as its own function, it is crucial to understand this concept as it makes working with the modular API design much easier.
 
-<MentalModelDark
+<Image
+  src={MentalModelDarkImage}
   alt="Code example with a schema, method and actions"
   class="hidden dark:block"
 />
-<MentalModelLight
+<Image
+  src={MentalModelLightImage}
   alt="Code example with a schema, method and actions"
   class="dark:hidden"
 />

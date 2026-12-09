@@ -1,3 +1,6 @@
+import { useFocusTrap } from '#app/hooks/index.ts';
+import { LogoIcon } from '#app/icons/index.ts';
+import { useRoute } from '@hamur/adapter-qwik';
 import {
   $,
   component$,
@@ -5,10 +8,7 @@ import {
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
-import { useLocation } from '@qwik.dev/router';
 import clsx from 'clsx';
-import { useFocusTrap } from '#app/hooks/index.ts';
-import { LogoIcon } from '#app/icons/index.ts';
 import { DiscordIconLink } from './DiscordIconLink';
 import { GitHubIconLink } from './GitHubIconLink';
 import { Link } from './Link';
@@ -24,8 +24,8 @@ interface HeaderProps {
  * Fixed header with logo, main navigation and theme toogle.
  */
 export const Header = component$<HeaderProps>(({ searchOpen }) => {
-  // Use location, root element and scrolled signal
-  const location = useLocation();
+  // Use route, root element and scrolled signal
+  const route = useRoute();
   const rootElement = useSignal<HTMLElement>();
   const windowScrolled = useSignal(false);
 
@@ -37,14 +37,8 @@ export const Header = component$<HeaderProps>(({ searchOpen }) => {
 
   // Close main menu when location pathname changes
   useTask$(({ track }) => {
-    track(() => location.prevUrl);
-    if (
-      isOpen.value &&
-      location.prevUrl &&
-      location.url.pathname !== location.prevUrl.pathname
-    ) {
-      isOpen.value = false;
-    }
+    track(() => route.path);
+    isOpen.value = false;
   });
 
   /**
@@ -137,7 +131,7 @@ export const Header = component$<HeaderProps>(({ searchOpen }) => {
               key={href}
               class={clsx(
                 'focus-ring mx-4 rounded-lg px-4 py-3 text-lg transition-colors hover:text-slate-900 lg:px-3 lg:py-2 lg:text-[17px] lg:font-medium dark:hover:text-slate-200',
-                location.url.pathname.startsWith(match) &&
+                route.path.startsWith(match) &&
                   'docsearch-lvl0 text-slate-900 dark:text-slate-200'
               )}
               href={href}

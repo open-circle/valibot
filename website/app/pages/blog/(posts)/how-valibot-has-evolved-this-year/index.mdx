@@ -9,10 +9,10 @@ authors:
   - fabian-hiller
 ---
 
-import { Link } from '#app/components/index.ts';
-import MonthlyDownloads from './monthly-downloads.jpg?jsx';
-import PlaygroundDark from './playground-dark.jpg?jsx';
-import PlaygroundLight from './playground-light.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import MonthlyDownloadsImage from './monthly-downloads.jpg?meta';
+import PlaygroundDarkImage from './playground-dark.jpg?meta';
+import PlaygroundLightImage from './playground-light.jpg?meta';
 
 In the context of an independent study at the [Seidenberg School of Computer Science and Information Systems](https://www.pace.edu/seidenberg) at Pace University in New York I continued the maintenance, research and development for my open source project Valibot, which I started 11 months ago with Miško Hevery and Ryan Carniato as part of my [bachelor's thesis](/thesis.pdf) at the Stuttgart Media University. Especially in the last months the project has evolved a lot. In this blog post I would like to look back on our efforts and achievements.
 
@@ -20,7 +20,10 @@ In the context of an independent study at the [Seidenberg School of Computer Sci
 
 Last year, Valibot was downloaded 350k times via the npm registry. With 210k monthly downloads in January, the project started very successfully into the new year. I am very happy to report that we were able to increase the total downloads to over 3 million and the monthly downloads to almost 800k. This means that in less than 6 months the total downloads and the monthly downloads have increased by more than 500%.
 
-<MonthlyDownloads alt="Monthly downloads of Valibot in the past 12 months" />
+<Image
+  src={MonthlyDownloadsImage}
+  alt="Monthly downloads of Valibot in the past 12 months"
+/>
 
 Our website, which contains a detailed documentation of the library, has been visited more than 60k times with more than 400k page views since the beginning of this year. According to our website statistics, Valibot is used all over the world. The top countries with more than 4% share of visits are the United States, Japan, Germany, France and India.
 
@@ -32,11 +35,13 @@ In December 2023 we started to add a detailed <Link href="/api/">API reference</
 
 Another highlight is the new <Link href="/playground/">playground</Link> that I added in February with the help of [Milo](https://github.com/milomg), a SolidJS core team member and student at the University of Toronto. The playground can be used to write, test, and share schemas directly on our website. Since then, the button to execute code has been clicked more than 13k times.
 
-<PlaygroundDark
+<Image
+  src={PlaygroundDarkImage}
   alt="The new playground to write, test and share schemas"
   class="hidden dark:block"
 />
-<PlaygroundLight
+<Image
+  src={PlaygroundLightImage}
   alt="The new playground to write, test and share schemas"
   class="dark:hidden"
 />

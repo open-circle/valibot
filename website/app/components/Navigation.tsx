@@ -1,12 +1,11 @@
+import { type ContentMenu, menuOf } from '#app/utils/menu.ts';
+import { useRoute } from '@hamur/adapter-qwik';
 import {
   component$,
+  type Signal,
   useSignal,
-  useVisibleTask$, type Signal } from '@qwik.dev/core';
-import {
-  type ContentMenu,
-  useContent,
-  useLocation,
-} from '@qwik.dev/router';
+  useVisibleTask$,
+} from '@qwik.dev/core';
 import clsx from 'clsx';
 import { Link } from './Link';
 
@@ -19,8 +18,8 @@ type NavigationProps = {
  * website.
  */
 export const Navigation = component$<NavigationProps>((props) => {
-  // Use content and nav element signal
-  const content = useContent();
+  // Use route and nav element signal
+  const route = useRoute();
   const navElement = useSignal<HTMLElement>();
 
   return (
@@ -29,7 +28,7 @@ export const Navigation = component$<NavigationProps>((props) => {
       class={clsx('h-full overflow-auto overscroll-contain', props.class)}
     >
       <ul class="flex flex-col gap-9 lg:gap-12">
-        {content.menu?.items?.map((item) => (
+        {menuOf(route.path)?.items?.map((item) => (
           <NavItem {...item} navElement={navElement} key={item.text} />
         ))}
       </ul>
@@ -47,8 +46,8 @@ export type NavItemProps = {
  * Single navigation main point that displays a heading and a navigation list.
  */
 const NavItem = component$<NavItemProps>(({ navElement, text, items }) => {
-  // Use location
-  const location = useLocation();
+  // Use route
+  const route = useRoute();
 
   // Use list element and indicator style signal
   const listElement = useSignal<HTMLUListElement>();
@@ -62,7 +61,7 @@ const NavItem = component$<NavItemProps>(({ navElement, text, items }) => {
   useVisibleTask$(
     ({ track }) => {
       // Track URL pathname
-      const pathname = track(() => location.url.pathname);
+      const pathname = track(() => route.path);
 
       // Get active list element by pathname and href
       const activeElement = [...listElement.value!.children].find((e) =>
@@ -112,8 +111,7 @@ const NavItem = component$<NavItemProps>(({ navElement, text, items }) => {
         <h4
           class={clsx(
             'text-lg font-medium text-slate-900 dark:text-slate-200',
-            items?.some(({ href }) => location.url.pathname === href) &&
-              'docsearch-lvl1'
+            items?.some(({ href }) => route.path === href) && 'docsearch-lvl1'
           )}
         >
           {text}
@@ -130,11 +128,11 @@ const NavItem = component$<NavItemProps>(({ navElement, text, items }) => {
               <Link
                 class={clsx(
                   'focus-ring relative -left-0.5 block truncate border-l-2 border-l-transparent pl-4 transition-colors hover:border-l-slate-400 focus-visible:rounded-md hover:dark:border-l-slate-600',
-                  location.url.pathname === href
+                  route.path === href
                     ? 'text-sky-600 dark:text-sky-400'
                     : 'hover:text-slate-800 dark:hover:text-slate-300'
                 )}
-                href={href}
+                href={href!}
               >
                 {text}
               </Link>

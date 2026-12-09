@@ -1,3 +1,7 @@
+import { CodeEditor, IconButton } from '#app/components/index.ts';
+import { useResetSignal } from '#app/hooks/index.ts';
+import { CheckIcon, CopyIcon, PlayIcon } from '#app/icons/index.ts';
+import { trackEvent } from '#app/utils/index.ts';
 import {
   $,
   component$,
@@ -8,10 +12,6 @@ import {
 import transform from '@valibot/zod-to-valibot';
 import jscodeshift from 'jscodeshift';
 import * as monaco from 'monaco-editor';
-import { CodeEditor, IconButton } from '#app/components/index.ts';
-import { useResetSignal } from '#app/hooks/index.ts';
-import { CheckIcon, CopyIcon, PlayIcon } from '#app/icons/index.ts';
-import { trackEvent } from '#app/utils/index.ts';
 import zodCode from './zod/code.ts?raw';
 import zod3Types from './zod/v3/index.d.ts?raw';
 import zod3PackageJson from './zod/v3/package.json?raw';
@@ -25,6 +25,7 @@ export const CodemodEditor = component$(() => {
   // Use model and copied signals
   const model = useSignal<NoSerialize<monaco.editor.ITextModel>>();
   const copied = useResetSignal(false);
+  const code = useSignal(zodCode);
 
   // Initialize Monaco editor with Zod types
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -83,7 +84,7 @@ export const CodemodEditor = component$(() => {
     <div class="relative flex aspect-square sm:aspect-video">
       <CodeEditor
         class="border-y-2 border-slate-200 lg:rounded-3xl lg:border-[3px] dark:border-slate-800"
-        value={{ value: zodCode }}
+        value={code}
         model={model}
       />
       <div class="absolute top-10 right-10 z-10 flex gap-6">

@@ -10,18 +10,21 @@ authors:
   - EltonLobo07
 ---
 
-import { Link } from '#app/components/index.ts';
-import ChapterNavDark from './chapter-nav-dark.jpg?jsx';
-import ChapterNavLight from './chapter-nav-light.jpg?jsx';
-import MentalModelDark from './mental-model-dark.jpg?jsx';
-import MentalModelLight from './mental-model-light.jpg?jsx';
-import MonthlyDownloads from './monthly-downloads.webp?jsx';
-import ObjectFixDark from './object-fix-dark.jpg?jsx';
-import ObjectFixLight from './object-fix-light.jpg?jsx';
+import { Image, Link } from '#app/components/index.ts';
+import ChapterNavDarkImage from './chapter-nav-dark.jpg?meta';
+import ChapterNavLightImage from './chapter-nav-light.jpg?meta';
+import MentalModelDarkImage from './mental-model-dark.jpg?meta';
+import MentalModelLightImage from './mental-model-light.jpg?meta';
+import MonthlyDownloadsImage from './monthly-downloads.webp?meta';
+import ObjectFixDarkImage from './object-fix-dark.jpg?meta';
+import ObjectFixLightImage from './object-fix-light.jpg?meta';
 
 After taking three steps back about a year ago to rewrite the entire library from scratch, Valibot has come back stronger than ever. In the past 12 months, the project has grown from 300k monthly downloads on npm to now more than 4.5 million. Many of you have been waiting for our first stable release, and with this blog post I am happy to announce that we are very very close.
 
-<MonthlyDownloads alt="Monthly downloads of Valibot in the past 12 months" />
+<Image
+  src={MonthlyDownloadsImage}
+  alt="Monthly downloads of Valibot in the past 12 months"
+/>
 
 With this announcement post we want to look back on our work of the last months and show you the new features and functions you will enjoy when you upgrade to Valibot v1 RC.
 
@@ -29,11 +32,13 @@ With this announcement post we want to look back on our work of the last months 
 
 In June 2024 we released v0.31.0, introducing our new <Link href="/api/pipe/">`pipe`</Link> API and massively improving Valibot's type safety. I recommend reading <Link href="../valibot-v0.31.0-is-finally-available/">the blog post</Link> we published at the time to learn more. Even though it was a big change, we got a lot of positive feedback. That's why we kept <Link href="/guides/mental-model/">the new mental model</Link> and have continued to improve the new API since then.
 
-<MentalModelDark
+<Image
+  src={MentalModelDarkImage}
   alt="Code example with a schema, method and actions"
   class="hidden dark:block"
 />
-<MentalModelLight
+<Image
+  src={MentalModelLightImage}
   alt="Code example with a schema, method and actions"
   class="dark:hidden"
 />
@@ -61,11 +66,13 @@ Our initial object schema implementation was good, but not perfect. It could not
 
 Over the past few weeks, we have fixed these issues and are now able to fully support TypeScript's [`exactOptionalPropertyTypes` configuration](https://www.typescriptlang.org/tsconfig/#exactOptionalPropertyTypes). We also fixed the order of optional properties in the generated TypeScript types. Thanks to [@andersk](https://github.com/andersk) for driving this effort!
 
-<ObjectFixDark
+<Image
+  src={ObjectFixDarkImage}
   alt="Code example showing the order fix of optional object properties"
   class="hidden dark:block"
 />
-<ObjectFixLight
+<Image
+  src={ObjectFixLightImage}
   alt="Code example showing the order fix of optional object properties"
   class="dark:hidden"
 />
@@ -78,11 +85,13 @@ Over the past few weeks, we have fixed these issues and are now able to fully su
 
 A few weeks ago we made some nice UI and UX improvements to Valibot's documentation and playground. For example, there is now a "play" button to open the code snippets of our guides directly in our playground. Also, you can now enable chapter navigation in Valibot's documentation to make it easier to navigate through the content of a large page.
 
-<ChapterNavDark
+<Image
+  src={ChapterNavDarkImage}
   alt="Screenshot of our new chapter navigation feature"
   class="hidden dark:block"
 />
-<ChapterNavLight
+<Image
+  src={ChapterNavLightImage}
   alt="Screenshot of our new chapter navigation feature"
   class="dark:hidden"
 />
