@@ -1,8 +1,8 @@
-import { component$, type QwikJSX } from '@qwik.dev/core';
-import clsx from 'clsx';
 import { stainlessIconUrl } from '#app/images/index.ts';
+import { component$, type PropsOf } from '@qwik.dev/core';
+import clsx from 'clsx';
 
-export const StainlessLogo = component$<QwikJSX.IntrinsicElements['div']>(
+export const StainlessLogo = component$<PropsOf<'svg'>>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 175 64"

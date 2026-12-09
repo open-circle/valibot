@@ -1,7 +1,7 @@
-import { component$, type QwikJSX } from '@qwik.dev/core';
+import { component$, type PropsOf } from '@qwik.dev/core';
 import clsx from 'clsx';
 
-export const BoltLogo = component$<QwikJSX.IntrinsicElements['div']>(
+export const BoltLogo = component$<PropsOf<'svg'>>(
   ({ class: className, ...props }) => (
     <svg
       viewBox="0 0 132 64"

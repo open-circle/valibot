@@ -1,6 +1,6 @@
-import { component$, type QwikJSX } from '@qwik.dev/core';
+import { component$, type PropsOf } from '@qwik.dev/core';
 
-export const SunIcon = component$<QwikJSX.IntrinsicElements['div']>((props) => (
+export const SunIcon = component$<PropsOf<'svg'>>((props) => (
   <svg
     viewBox="0 0 48 48"
     role="img"

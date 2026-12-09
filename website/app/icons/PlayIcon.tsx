@@ -1,6 +1,6 @@
-import { component$, type QwikJSX } from '@qwik.dev/core';
+import { component$, type PropsOf } from '@qwik.dev/core';
 
-export const PlayIcon = component$<QwikJSX.IntrinsicElements['div']>((props) => (
+export const PlayIcon = component$<PropsOf<'svg'>>((props) => (
   <svg
     viewBox="0 0 47 48"
     role="img"

@@ -1,6 +1,6 @@
-import { component$, type QwikJSX } from '@qwik.dev/core';
+import { component$, type PropsOf } from '@qwik.dev/core';
 
-export const PageIcon = component$<QwikJSX.IntrinsicElements['div']>((props) => (
+export const PageIcon = component$<PropsOf<'svg'>>((props) => (
   <svg
     viewBox="0 0 39 48"
     role="img"
