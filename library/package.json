@@ -47,7 +47,6 @@
     "access": "public"
   },
   "scripts": {
-    "prepack": "node ./scripts/prepare-skill.mjs",
     "play": "tsm ./playground.ts",
     "test": "vitest --typecheck",
     "coverage": "vitest run --coverage --isolate",
@@ -55,7 +54,7 @@
     "lint.fix": "eslint \"src/**/*.ts*\" --fix",
     "format": "prettier --write ./src",
     "format.check": "prettier --check ./src",
-    "build": "tsdown"
+    "build": "tsdown && node ./scripts/prepare-skill.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
