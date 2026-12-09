@@ -111,7 +111,7 @@ const language: Language = {
     uuid:              (issue) => `UUID invalide: reçu ${issue.received}`,
     value:             (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
     values:            (issue) => `Valeur invalide: attendu ${issue.expected}, mais reçu ${issue.received}`,
-    words:             (issue) => `Mots invalide: reçu ${issue.received}`,
+    words:             (issue) => `Mots invalides: attendu ${issue.expected}, mais reçu ${issue.received}`,
   },
 };
 
