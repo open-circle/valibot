@@ -1,0 +1,105 @@
+---
+title: entriesFromList
+description: Creates an object entries definition from a list of keys and a schema.
+source: /utils/entriesFromList/entriesFromList.ts
+contributors:
+  - fabian-hiller
+---
+
+import { ApiList, Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# entriesFromList
+
+Creates an object entries definition from a list of keys and a schema.
+
+```ts
+const entries = v.entriesFromList<TList, TSchema>(list, schema);
+```
+
+## Generics
+
+- `TList` <Property {...properties.TList} />
+- `TSchema` <Property {...properties.TSchema} />
+
+## Parameters
+
+- `list` <Property {...properties.list} />
+- `schema` <Property {...properties.schema} />
+
+## Returns
+
+- `entries` <Property {...properties.entries} />
+
+## Examples
+
+The following example show how `entriesFromList` can be used.
+
+```ts
+const ObjectSchema = v.object(
+  v.entriesFromList(['foo', 'bar', 'baz'], v.string())
+);
+
+const ObjectSchemaWithSpread = v.object({
+  name: v.string(),
+  ...v.entriesFromList(
+    ['foo', 'bar', 'baz'],
+    v.pipe(v.string(), v.digits(), v.transform(Number))
+  ),
+});
+```
+
+## Related
+
+The following APIs can be combined with `entriesFromList`.
+
+### Schemas
+
+<ApiList
+  items={[
+    'any',
+    'array',
+    'bigint',
+    'blob',
+    'boolean',
+    'custom',
+    'date',
+    'enum',
+    'exactOptional',
+    'file',
+    'function',
+    'instance',
+    'intersect',
+    'literal',
+    'looseObject',
+    'looseTuple',
+    'map',
+    'nan',
+    'never',
+    'nonNullable',
+    'nonNullish',
+    'nonOptional',
+    'null',
+    'nullable',
+    'nullish',
+    'number',
+    'object',
+    'objectWithRest',
+    'optional',
+    'picklist',
+    'promise',
+    'record',
+    'set',
+    'strictObject',
+    'strictTuple',
+    'string',
+    'symbol',
+    'tuple',
+    'undefined',
+    'undefinedable',
+    'union',
+    'unknown',
+    'variant',
+    'void',
+  ]}
+/>

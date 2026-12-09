@@ -1,0 +1,30 @@
+---
+title: MapSchemaAsync
+description: Map schema async interface.
+contributors:
+  - fabian-hiller
+  - EltonLobo07
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# MapSchemaAsync
+
+Map schema async interface.
+
+## Generics
+
+- `TKey` <Property {...properties.TKey} />
+- `TValue` <Property {...properties.TValue} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Definition
+
+- `MapSchemaAsync` <Property {...properties.BaseSchemaAsync} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `expects` <Property {...properties.expects} />
+  - `key` <Property {...properties.key} />
+  - `value` <Property {...properties.value} />
+  - `message` <Property {...properties.message} />

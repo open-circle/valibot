@@ -1,10 +1,10 @@
 import { component$, useStyles$ } from '@qwik.dev/core';
 import { QwikRouterProvider, RouterOutlet } from '@qwik.dev/router';
-import { Head } from './components';
-import { useChaptersProvider } from './routes/plugin@chapters.ts';
-import { useThemeProvider } from './routes/plugin@theme.ts';
-import './styles/root.css';
-import { disableTransitions } from './utils';
+import { Head } from '../app/components/index';
+import { useChaptersProvider } from '../app/plugin@chapters.ts';
+import { useThemeProvider } from '../app/plugin@theme.ts';
+import '../app/styles/root.css';
+import { disableTransitions } from '../app/utils/index';
 
 const Providers = component$(() => {
   useThemeProvider();

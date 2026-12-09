@@ -10,6 +10,9 @@
     "url": "https://github.com/open-circle/valibot"
   },
   "type": "module",
+  "imports": {
+    "#app/*": "./app/*"
+  },
   "scripts": {
     "build": "qwik build",
     "build.client": "vite build",

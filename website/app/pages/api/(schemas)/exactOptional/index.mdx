@@ -1,0 +1,188 @@
+---
+title: exactOptional
+description: Creates an exact optional schema.
+source: /schemas/exactOptional/exactOptional.ts
+contributors:
+  - fabian-hiller
+---
+
+import { ApiList, Link, Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# exactOptional
+
+Creates an exact optional schema.
+
+```ts
+const Schema = v.exactOptional<TWrapped, TDefault>(wrapped, default_);
+```
+
+## Generics
+
+- `TWrapped` <Property {...properties.TWrapped} />
+- `TDefault` <Property {...properties.TDefault} />
+
+## Parameters
+
+- `wrapped` <Property {...properties.wrapped} />
+- `default_` {/* prettier-ignore */}<Property {...properties.default_} />
+
+### Explanation
+
+With `exactOptional` the validation of your schema will pass missing object entries, and if you specify a `default_` input value, the schema will use it if the object entry is missing. For this reason, the output type may differ from the input type of the schema.
+
+> **Important**: When used in object schemas, if a key is missing and no `default_` value is provided, the schema's pipe (including transformations) will not be executed. To ensure pipes run for missing keys, provide a `default_` value.
+
+> The difference to <Link href="../optional/">`optional`</Link> is that this schema function follows the implementation of TypeScript's [`exactOptionalPropertyTypes` configuration](https://www.typescriptlang.org/tsconfig/#exactOptionalPropertyTypes) and only allows missing but not undefined object entries.
+
+## Returns
+
+- `Schema` <Property {...properties.Schema} />
+
+## Examples
+
+The following examples show how `exactOptional` can be used.
+
+### Exact optional object entries
+
+Object schema with exact optional entries.
+
+> By using a function as the `default_` parameter, the schema will return a new [`Date`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) instance each time the input is `undefined`.
+
+```ts
+const OptionalEntrySchema = v.object({
+  key1: v.exactOptional(v.string()),
+  key2: v.exactOptional(v.string(), "I'm the default!"),
+  key3: v.exactOptional(v.date(), () => new Date()),
+});
+```
+
+### Unwrap exact optional schema
+
+Use <Link href="../unwrap/">`unwrap`</Link> to undo the effect of `exactOptional`.
+
+```ts
+const OptionalNumberSchema = v.exactOptional(v.number());
+const NumberSchema = v.unwrap(OptionalNumberSchema);
+```
+
+### Exact optional with pipes
+
+When using `exactOptional` in a <Link href="/api/pipe/">`pipe`</Link>, the pipe actions only execute if a `default_` value is provided or the key is present. This applies to all pipe actions including <Link href="/api/transform/">`transform`</Link>, <Link href="/api/check/">`check`</Link>, and others.
+
+```ts
+const SchemaWithoutDefault = v.object({
+  isEnabled: v.pipe(
+    v.exactOptional(v.string()),
+    v.transform((value) => value === '1') // Does not run for missing keys
+  ),
+}); // Output type: { isEnabled?: boolean }
+
+const SchemaWithDefault = v.object({
+  isEnabled: v.pipe(
+    v.exactOptional(v.string(), '0'), // Default value provided
+    v.transform((value) => value === '1') // Runs for missing keys too
+  ),
+}); // Output type: { isEnabled: boolean }
+```
+
+## Related
+
+The following APIs can be combined with `exactOptional`.
+
+### Schemas
+
+<ApiList
+  items={[
+    'any',
+    'array',
+    'bigint',
+    'blob',
+    'boolean',
+    'custom',
+    'date',
+    'enum',
+    'file',
+    'function',
+    'instance',
+    'intersect',
+    'lazy',
+    'literal',
+    'looseObject',
+    'looseTuple',
+    'map',
+    'nan',
+    'never',
+    'nonNullable',
+    'nonNullish',
+    'nonOptional',
+    'null',
+    'nullable',
+    'nullish',
+    'number',
+    'object',
+    'objectWithRest',
+    'optional',
+    'picklist',
+    'promise',
+    'record',
+    'set',
+    'strictObject',
+    'strictTuple',
+    'string',
+    'symbol',
+    'tuple',
+    'tupleWithRest',
+    'undefined',
+    'undefinedable',
+    'union',
+    'unknown',
+    'variant',
+    'void',
+  ]}
+/>
+
+### Methods
+
+<ApiList
+  items={[
+    'assert',
+    'config',
+    'fallback',
+    'getDefault',
+    'getDefaults',
+    'getFallback',
+    'getFallbacks',
+    'is',
+    'message',
+    'parse',
+    'parser',
+    'pipe',
+    'safeParse',
+    'safeParser',
+    'unwrap',
+  ]}
+/>
+
+### Actions
+
+<ApiList
+  items={[
+    'check',
+    'brand',
+    'description',
+    'flavor',
+    'guard',
+    'metadata',
+    'partialCheck',
+    'rawCheck',
+    'rawTransform',
+    'readonly',
+    'title',
+    'transform',
+  ]}
+/>
+
+### Utils
+
+<ApiList items={['entriesFromList', 'isOfKind', 'isOfType']} />
