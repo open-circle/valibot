@@ -15,4 +15,8 @@ public/api/
 public/blog/
 .wrangler
 
-
+# Hamur
+!/server/
+.hamur
+.output
+public/bundles/

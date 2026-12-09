@@ -2,12 +2,7 @@
   "extends": "./.hamur/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    "lib": [
-      "es2022",
-      "DOM",
-      "WebWorker",
-      "DOM.Iterable"
-    ],
+    "lib": ["es2022", "DOM", "WebWorker", "DOM.Iterable"],
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "esModuleInterop": true
@@ -18,10 +13,7 @@
     ".hamur/types",
     "hamur.config.ts",
     "scripts",
-    "worker",
     "*.d.ts"
   ],
-  "exclude": [
-    "app/pages/guides/(migration)/migrate-from-zod/zod"
-  ]
+  "exclude": ["app/pages/guides/(migration)/migrate-from-zod/zod"]
 }

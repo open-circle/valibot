@@ -1,0 +1,22 @@
+[
+  { "from": "/guides", "to": "/guides/introduction/", "status": 302 },
+  { "from": "/guides/errors", "to": "/guides/issues/", "status": 302 },
+  {
+    "from": "/guides/migrate-from-v0.30.0",
+    "to": "/guides/migrate-to-v0.31.0/",
+    "status": 301
+  },
+  { "from": "/guides/llms-txt", "to": "/guides/coding-agents/", "status": 301 },
+  {
+    "from": "/guides/llms-txt.md",
+    "to": "/guides/coding-agents.md",
+    "status": 301
+  },
+  { "from": "/og-image", "to": "/og/index.png", "status": 301 },
+  { "from": "/apple-touch-icon.png", "to": "/icon-180px.jpg", "status": 301 },
+  {
+    "from": "/apple-touch-icon-precomposed.png",
+    "to": "/icon-180px.jpg",
+    "status": 301
+  }
+]
