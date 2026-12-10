@@ -5,6 +5,8 @@ Lighthouse 12.8.2, Chromium 149, headless, on one Namespace instance (8 vCPU, 16
 Mobile is Lighthouse's default (simulated slow 4G, 4x CPU); desktop is `--preset=desktop`. Each cell is the median of 3 runs.
 Measured 2026-12-10 against https://valibot.dev and https://valibot-hamur.srvrun.workers.dev, twice: "port, before" is the first run (Hamur 0.0.5 as released), "port, now" is the second, on a fresh instance after the port was redeployed on Hamur main (productdevbook/hamur#207, #208, #210, #211, #213, #215). Both sites were measured again in the second run, so the original rows are the second run's.
 
+A third run measured clicks only (`nav.mjs`, `nav-idle.mjs`; `perf-findings.md` 5.3 to 5.5); the Lighthouse tables below are the second run's, because the page weight at load did not change (397 KB against 399 KB) and neither did the idle fetch.
+
 The copy is `noindex` on purpose, which is why its SEO score is lower.
 KB is Lighthouse's total byte weight: the original prefetches its client code on load; the copy now fetches its client runtime once the page is idle (productdevbook/hamur#215), which is why its KB went up from 217 to 334 on `/`. The columns TTFB, requests and HTML KB were not recorded for "port, before" in this table (see `perf-findings.md` 2.1).
 

@@ -82,3 +82,9 @@ What: the generated `.hamur/tsconfig.json` sets `"types": ["bun"]`, but neither 
 Reproduction: `hamur migrate qwik-city --write` on an app without `@types/bun`, then `hamur typecheck`.
 
 Read: `src/build/typegen.ts:1221-1240`; `docs/directory-structure.md:363` names `@types/bun` only for import declarations.
+
+## 8. Raw-tarball build of the Qwik adapter: every click is a full document load
+
+What: a port built with the adapter installed from `bun pm pack` tarballs (`.tsx` sources, no `dist/*.qwik.mjs`) serves pages whose first click always falls back to a full document load. The hover dispatches `hamur--start`, the document's `q-d:hamur--start="_#s12898"` makes the Qwik loader import the chunk `_`, and `GET /_hamur/_` answers 404. Cause: the optimizer took the adapter's files only from a checkout, and under `node_modules` only `*.qwik.mjs`, so the adapter's own `$()` handlers ran as unoptimized runtime QRLs.
+
+Status on Hamur main: fixed (productdevbook/hamur#217). The port was also redeployed from the published-layout preview packages. In the third run no click makes a document request or a failed request, on desktop and on Fast 4G with 4x CPU; the page-by-page numbers are in `perf-findings.md` sections 5.3 to 5.5.
