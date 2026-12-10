@@ -3,17 +3,21 @@
 Original: https://valibot.dev (Qwik City 1, static assets plus a small negotiation Worker).
 Port: https://valibot-hamur.srvrun.workers.dev (hamur 0.0.5, @hamur/adapter-qwik 0.0.4, `cloudflare` preset, build in
 `website/.output`). Code references are to `productdevbook/hamur` `origin/main` (`517bf14d`) unless they
-name the port. Measured 2026-12-10.
+name the port. Measured 2026-12-10 (sections 1 to 4, the first run); re-measured the same day after the port was redeployed
+on Hamur main with the fixes below (section 5). Where a number appears twice, the first is the first run.
+
+Status after the second run: causes 2, 3 and 4 are fixed and the fixes measured; causes 1 and 5 are fixed in code but not
+confirmed in the deployed port, because a new fault (section 5.5) turns every click into a full document load.
 
 ## Summary
 
-| #   | Cause                                                                                                       | Where                                                                    | Cost measured                                                                                   | Fix (recommended)                                                                                                    |
-| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 1   | A client render of a Qwik page loads its segment chunks one after another                                   | adapter-qwik (`src/optimize.ts:38`), core preload (`runtime/preload.ts`) | first click 0.86 s desktop, **5.5 s** Fast 4G + 4x CPU (original 0.27 s / 0.85 s); 61 requests | the adapter lists each route's render segments; the navigator preloads them in one round at navigation (and on hover) |
-| 2   | Every link to `/api/*` is a full document load                                                              | core, `build/client-paths.ts:22,41-60,182`                               | 818 API pages never navigate in the app: 155–211 KB of HTML per click, page flashes white       | never collapse a `public/` directory into `/<dir>/**` when a page route lies under it                                 |
-| 3   | The import map names all 3,704 chunk and CSS keys, in every document                                        | core, `build/chunks.ts:686-693`, `build/client.ts:267`, `build/manifest.ts:289-303` | 41 KB gzip per page: 64 % of `/`, 45 % of `/guides/introduction/`                              | the map keeps only statically imported chunks; `import()` and CSS keys resolve through the lazily loaded chunk graph |
-| 4   | The Worker is 16 MB, nearly all of it page code that never runs at request time                              | core, `build/modules.ts:613-614,1505` (every page in the server route table) | TTFB 0.5–1.06 s in Lighthouse (original 0.04–0.16 s); cold import 243 ms                         | the deployed server bundle leaves out the modules of pages that are only ever served as prerendered files            |
-| 5   | The first click first downloads the whole client runtime                                                    | core, start trigger (`runtime/start-trigger.ts:19`, `runtime/handler.ts:1468,2477`) | ~160 KB gzip in 3 serial round trips before the payload fetch (~1 s on Fast 4G)                 | fetch (not run) the entry's static closure once the page is idle                                                     |
+| #   | Status | Cause                                                                                                       | Where                                                                    | Cost measured                                                                                   | Fix (recommended)                                                                                                    |
+| --- | --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Fix merged (productdevbook/hamur#208); effect not confirmed, see 5.5 | A client render of a Qwik page loads its segment chunks one after another                                   | adapter-qwik (`src/optimize.ts:38`), core preload (`runtime/preload.ts`) | first click 0.86 s desktop, **5.5 s** Fast 4G + 4x CPU (original 0.27 s / 0.85 s); 61 requests | the adapter lists each route's render segments; the navigator preloads them in one round at navigation (and on hover) |
+| 2   | **Fixed** (productdevbook/hamur#207) | Every link to `/api/*` is a full document load                                                              | core, `build/client-paths.ts:22,41-60,182`                               | 818 API pages never navigate in the app: 155–211 KB of HTML per click, page flashes white       | never collapse a `public/` directory into `/<dir>/**` when a page route lies under it                                 |
+| 3   | **Fixed** (productdevbook/hamur#211) | The import map names all 3,704 chunk and CSS keys, in every document                                        | core, `build/chunks.ts:686-693`, `build/client.ts:267`, `build/manifest.ts:289-303` | 41 KB gzip per page: 64 % of `/`, 45 % of `/guides/introduction/`                              | the map keeps only statically imported chunks; `import()` and CSS keys resolve through the lazily loaded chunk graph |
+| 4   | **Fixed** (productdevbook/hamur#210, #213) | The Worker is 16 MB, nearly all of it page code that never runs at request time                              | core, `build/modules.ts:613-614,1505` (every page in the server route table) | TTFB 0.5–1.06 s in Lighthouse (original 0.04–0.16 s); cold import 243 ms                         | the deployed server bundle leaves out the modules of pages that are only ever served as prerendered files            |
+| 5   | Fix merged (productdevbook/hamur#215); idle fetch confirmed, click effect not confirmed, see 5.5 | The first click first downloads the whole client runtime                                                    | core, start trigger (`runtime/start-trigger.ts:19`, `runtime/handler.ts:1468,2477`) | ~160 KB gzip in 3 serial round trips before the payload fetch (~1 s on Fast 4G)                 | fetch (not run) the entry's static closure once the page is idle                                                     |
 
 The port's own code adds nothing measurable: the Qwik City app was moved as it was. Its `cloudflare.runWorkerFirst` (every
 `/guides/*`, `/api/*`, `/blog/*` and `/` through the Worker, for Markdown negotiation) is what exposes cause 4 on every page view,
@@ -303,4 +307,86 @@ only its event handlers use) that never runs at request time.
    ~0.1 s in busy colos. Core, server build and presets.
 5. **Cause 5 (idle preload of the entry):** −~0.7 s from the first click on Fast 4G after 1 and 2 are done.
 
-Nothing here was changed or committed; Namespace instance only had scripts added under `~/navm`.
+## 5. Re-measured on Hamur main
+
+Same method as section 2.1 and 1.1, on a fresh Namespace instance (8 vCPU, 16 GB, Wolfi, Chromium 149, Node 24.22, Lighthouse
+12.8.2), 3 runs, medians, both sites measured again in the same batch. Fixes in the deployed port, all in `productdevbook/hamur`:
+a route's render imports preloaded in one round (#208), the import map holding only what must resolve at once (#211),
+prerendered pages left out of the deployed server bundle (#210, #213), the client runtime preloaded once the page is idle
+(#215), a public folder with a page under it no longer collapsed (#207), no second trailing-slash redirect for a path the
+redirects file already redirects (#205). The `_redirects` workaround (`scripts/compat-redirects.ts`) is removed.
+
+### 5.1 Status of each finding
+
+| # | Cause | Status | Evidence |
+| - | ----- | ------ | -------- |
+| 1 | Segment waterfall on a client render | Fix merged (productdevbook/hamur#208); **not confirmed** | every click now falls back to a full document load (5.5), so no client render happens |
+| 2 | `/api/**` treated as a public file tree | **Fixed** (productdevbook/hamur#207) | the entry's path list names 761 `/api/<Name>.md` files and no `/api/**` |
+| 3 | Import map of 3,704 keys | **Fixed** (productdevbook/hamur#211) | 19 keys in the map; HTML of `/` 64.0 -> 22.7 KB gzip, `/guides/introduction/` 91.6 -> 49.7 KB gzip |
+| 4 | 16 MB Worker | **Fixed** (productdevbook/hamur#210, #213) | 15,766 -> 3,819 KiB, gzip 2,805 -> 871 KiB; startup 40 -> 24 ms; 835 of 844 pages file-only |
+| 5 | First click downloads the runtime first | Fix merged (productdevbook/hamur#215); idle fetch **confirmed**, click effect **not confirmed** | 266 KB of JS fetched within 5 s of load (5.3); the click then fails (5.5) |
+| redirects | second `_redirects` rule for `/guides` | **Fixed** (productdevbook/hamur#205) | `compat-redirects.ts` removed, the build output is accepted as written |
+
+### 5.2 Lighthouse, mobile and desktop
+
+The full tables are in `lighthouse.md`. Medians of 3, port before -> now, original now:
+
+| Page | Profile | Perf | FCP ms | LCP ms | TBT ms | TTFB ms |
+| ---- | ------- | ---- | ------ | ------ | ------ | ------- |
+| `/` | mobile | 97 -> 98 (orig. 97) | 1791 -> 1647 (1465) | 2391 -> 2173 (2414) | 0 -> 0 (6) | 721 -> 212 (45) |
+| `/guides/introduction/` | mobile | 96 -> 98 (97) | 1955 -> 1719 (1375) | 2405 -> 2169 (2417) | 50 -> 24 (0) | 1064 -> 294 (37) |
+| `/api/object/` | mobile | 93 -> 94 (95) | 2181 -> 2008 (1983) | 2631 -> 2458 (2586) | 125 -> 71 (100) | 761 -> 191 (122) |
+| `/blog/` | mobile | 96 -> 98 (98) | 1978 -> 1591 (1080) | 2391 -> 2045 (2274) | 0 -> 0 (0) | 652 -> 330 (49) |
+| `/playground/` | mobile | 79 -> 81 (59) | 1736 -> 1569 (1487) | 2186 -> 1987 (10411) | 552 -> 559 (483) | 126 -> 56 (35) |
+| `/` | desktop | 100 -> 100 (100) | 531 -> 468 (308) | 616 -> 556 (615) | 0 -> 0 (0) | 682 -> 235 (48) |
+| `/guides/introduction/` | desktop | 100 -> 100 (100) | 515 -> 503 (362) | 555 -> 543 (658) | 0 -> 0 (0) | 497 -> 229 (49) |
+| `/api/object/` | desktop | 100 -> 100 (100) | 617 -> 531 (571) | 657 -> 571 (699) | 0 -> 0 (0) | 499 -> 199 (145) |
+
+- Scores are equal or better than the original on every page but `/api/object/` (94 against 95) and the desktop playground
+  is still ahead (98 -> 98 against 92).
+- FCP is still behind the original by 150 to 500 ms on mobile: the TTFB is 190 to 330 ms against 37 to 122 ms. It is
+  half of what it was; the rest is the cold isolate (a curl of the same URL from the instance: 0.03, 0.05, 0.19, 0.20, 0.20, 0.21 s).
+- The port's byte weight went up on Lighthouse (`/` 217 -> 334 KB, `/guides/introduction/` 237 -> 398 KB) because the runtime is
+  now fetched when the page is idle. The original is 1,565 to 1,665 KB.
+
+### 5.3 First click, and what the idle page downloads (Fast 4G, 4x CPU)
+
+Script `nav-idle.mjs`: load `/guides/introduction/`, wait 5 s without touching it, hover `/guides/installation/`, wait 150 ms, click.
+
+| Site | Load | Fetched during the 5 s idle | Page weight after 5 s | First click painted | Click requests / KB |
+| ---- | ---- | --------------------------- | --------------------- | ------------------- | ------------------- |
+| original | 152 KB (26 KB JS, 5 files) | 1,412 KB (1,350 KB JS) | 1,564 KB | 846 ms, in-app | 8 / 4 KB |
+| port | 128 KB (no JS) | 271 KB (266 KB JS, 21 files) | 399 KB | 971 ms, **full document load** | 146 / 168 KB |
+
+For the port, the click is a navigation of the document (5.5), so the time is the new document's first paint.
+The first run's first click on the port (first run, no idle wait) was 5,549 ms in-app.
+
+### 5.4 Navigation path (section 1.1 path, port before -> now, original now)
+
+| Step | Profile | original | port, before | port, now | port now: reload / requests / KB |
+| ---- | ------- | -------- | ------------ | --------- | -------------------------------- |
+| introduction -> installation | desktop | 398 ms | 860 ms in-app | 305 ms (FCP) | 3 of 3 / 145 / 188 |
+| installation -> /api/ | desktop | 237 ms | 189 ms (FCP), full | 256 ms (FCP) | 3 of 3 / 144 / 168 |
+| /api/ -> /api/object/ | desktop | 264 ms | 174 ms (FCP), full | 272 ms (FCP) | 3 of 3 / 150 / 127 |
+| introduction -> installation | mobile | 1,941 ms | 5,549 ms in-app | 1,101 ms (FCP) | 3 of 3 / 139 / 192 |
+| installation -> /api/ | mobile | 472 ms | 487 ms (FCP), full | 946 ms (FCP) | 2 of 3 / 127 / 168 |
+| /api/ -> /api/object/ | mobile | 1,247 ms | 491 ms (FCP), full | 965 ms (FCP) | 3 of 3 / 131 / 152 |
+
+The original's mobile numbers moved between the runs (first click 850 -> 1,941 ms with the same script), so the comparison on
+that profile is within the noise of the instance. First load on the same runs (`nav.mjs`, mobile): original FCP 956 ms,
+port 656 ms, port 30 requests and 399 KB.
+
+### 5.5 New fault: the first click is always a full document load
+
+After the redeploy no click navigates inside the app. The hover starts the client entry, which dispatches `hamur--start`; the
+document's `q-d:hamur--start="_#s12898"` makes the Qwik loader import the file named `_`, and `GET /_hamur/_` answers 404:
+
+```
+TypeError: Failed to fetch dynamically imported module: https://valibot-hamur.srvrun.workers.dev/_hamur/_
+```
+
+The same happens on `q-d:hamur--navigation`, `hamur--update` (`_#s12894`, `_#s12893`). The navigator never takes over, the link is
+followed by the browser, and each click downloads the document and about 140 chunks again. Reproduction: open
+`/guides/introduction/` in Chromium, wait 4 s, hover and click the "Next page" link, read the console.
+
+This is the reason causes 1 and 5 cannot be confirmed in this run. It did not happen in the first run (in-app clicks, 76 requests).

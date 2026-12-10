@@ -33,6 +33,8 @@ Read: `src/build/prerender.ts:1513-1521` (`writeRedirects` writes `redirectPage(
 
 Workaround: `slashRedirects` in `app/compat.ts`, first stage of `server/agents/index.ts`; it needs `cloudflare.runWorkerFirst` to cover the path.
 
+Status on Hamur main: the duplicate `/guides /guides/ 308` line is no longer written (productdevbook/hamur#205), so the second workaround, a script that dropped the second `_redirects` rule for each path, is removed. The 200 answer for `/guides/` is not re-checked here.
+
 ## 3. A component's call to a hook is left unrenamed in the server bundle
 
 What: `app/hooks/useFrontmatter.ts` exports `function useFrontmatter()`. `Credits.tsx`, `blog/(posts).tsx` and `DocsLayout.tsx` call it. In `.output/server/index.mjs` the function is renamed `useFrontmatter2`, and the calls of Credits and the post layout are renamed with it, but the component segment of `DocsLayout` (`s_kU82RtKr4wA`) still calls `useFrontmatter()`. Prerender of all 818 docs pages failed with `ReferenceError: useFrontmatter is not defined`. Importing the hook by its own file (`#app/hooks/useFrontmatter.ts`) instead of the `index.ts` re-export gave the same error.
@@ -60,6 +62,8 @@ What: each HTML document has a `<script type="importmap">` that lists every chun
 Reproduction: any app with many routes; `curl -s /guides/introduction/ | wc -c`, and count the `#hamur-chunk/` entries.
 
 Read: `src/runtime/document.ts:128` (writes the map), `src/runtime/preload.ts`.
+
+Status on Hamur main: fixed (productdevbook/hamur#211). The map has 19 entries; `/guides/introduction/` is 49.7 KB gzip against 91.6 KB, `/` 22.7 KB against 64.0 KB. Measurements in `perf-findings.md` section 5.
 
 ## 6. No header can reach a hashed asset file on Cloudflare without covering all of `/_hamur/`
 
