@@ -17,7 +17,7 @@
     "dev": "bun run bundles && hamur dev",
     "build": "hamur build",
     "build.libs": "cd ../library && bun run build && cd ../packages/to-json-schema && bun run build && cd ../../codemod/zod-to-valibot && bun run build",
-    "build.cloudflare": "bun run build.libs && bun run generate && hamur build",
+    "build.cloudflare": "bun run build.libs && bun run generate && hamur build && bun scripts/compat-redirects.ts",
     "generate": "bun run bundles && bun run sitemap && bun run llms && bun run agents && bun run og && bun run rss",
     "preview": "hamur preview",
     "typecheck": "hamur typecheck",
