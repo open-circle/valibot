@@ -4,14 +4,14 @@ import type {
   IncludesIssue,
   MinLengthIssue,
   MinValueIssue,
-} from '../../actions';
-import type { NumberIssue, StringIssue } from '../../schemas';
+} from '../../actions/index.ts';
+import type { NumberIssue, StringIssue } from '../../schemas/index.ts';
 import type {
   ArrayPathItem,
   MapPathItem,
   ObjectPathItem,
   SetPathItem,
-} from '../../types';
+} from '../../types/index.ts';
 import { flatten } from './flatten.ts';
 
 describe('flatten', () => {

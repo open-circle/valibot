@@ -104,6 +104,7 @@ export function flatten(
         if (Object.prototype.hasOwnProperty.call(flatErrors.nested, dotPath)) {
           flatErrors.nested![dotPath]!.push(issue.message);
         } else if (dotPath === '__proto__') {
+          // Define an own property without invoking the inherited setter
           Object.defineProperty(flatErrors.nested!, dotPath, {
             value: [issue.message],
             writable: true,
