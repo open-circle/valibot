@@ -71,6 +71,30 @@ describe('tupleWithRestAsync', () => {
       await expectNoSchemaIssueAsync(tupleWithRestAsync([], null_()), [[]]);
     });
 
+    test('for sparse rest items with a default', async () => {
+      const schema = tupleWithRestAsync(
+        [string()],
+        optionalAsync(string(), 'default')
+      );
+      const input = ['foo'];
+      input[2] = 'bar';
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: true,
+        value: ['foo', 'default', 'bar'],
+      });
+    });
+
+    test('for a missing tuple item with a default', async () => {
+      const schema = tupleWithRestAsync(
+        [optionalAsync(string(), 'default')],
+        number()
+      );
+      expect(await schema['~run']({ value: [] }, {})).toStrictEqual({
+        typed: true,
+        value: ['default'],
+      });
+    });
+
     const schema = tupleWithRestAsync(
       [optionalAsync(string()), number()],
       null_()
@@ -325,6 +349,31 @@ describe('tupleWithRestAsync', () => {
         },
       ],
     };
+
+    test('for sparse rest items without a default', async () => {
+      const input = ['foo', 456, true, null];
+      input[5] = null;
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: false,
+        value: ['foo', 456, true, null, undefined, null],
+        issues: [
+          {
+            ...nullIssue,
+            input: undefined,
+            received: 'undefined',
+            path: [
+              {
+                type: 'array',
+                origin: 'value',
+                input,
+                key: 4,
+                value: undefined,
+              },
+            ],
+          },
+        ],
+      } satisfies FailureDataset<InferIssue<typeof schema>>);
+    });
 
     test('for invalid rest', async () => {
       const input = ['foo', 456, true, null, 'null', null, undefined];
