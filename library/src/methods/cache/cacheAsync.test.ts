@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { minLength, transformAsync } from '../../actions/index.ts';
 import { number, objectAsync, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { parseAsync, pipe, pipeAsync } from '../index.ts';
+import { pipe, pipeAsync } from '../index.ts';
 import { cacheAsync, type SchemaWithCacheAsync } from './cacheAsync.ts';
 
 describe('cacheAsync', () => {
@@ -75,7 +75,8 @@ describe('cacheAsync', () => {
       const schema = cacheAsync(baseSchema);
 
       for (const input of [first, second, first, second]) {
-        expect(Object.is(await parseAsync(schema, input), input)).toBe(true);
+        const dataset = await schema['~run']({ value: input }, {});
+        expect(dataset.value).toBe(input);
       }
       expect(runSpy).toHaveBeenCalledTimes(2);
     });

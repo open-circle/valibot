@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { minLength, transform } from '../../actions/index.ts';
 import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { parse, pipe } from '../index.ts';
+import { pipe } from '../index.ts';
 import { cache, type SchemaWithCache } from './cache.ts';
 
 describe('cache', () => {
@@ -71,7 +71,8 @@ describe('cache', () => {
       const schema = cache(baseSchema);
 
       for (const input of [first, second, first, second]) {
-        expect(Object.is(parse(schema, input), input)).toBe(true);
+        const dataset = schema['~run']({ value: input }, {});
+        expect(dataset.value).toBe(input);
       }
       expect(runSpy).toHaveBeenCalledTimes(2);
     });
