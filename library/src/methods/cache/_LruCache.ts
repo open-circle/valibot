@@ -38,7 +38,10 @@ class _LruCache<TValue> implements Cache<TValue> {
     if (type === 'string') {
       return JSON.stringify(input);
     }
-    if (type === 'number' || type === 'boolean') {
+    if (type === 'number') {
+      return Object.is(input, -0) ? '-0' : `${input}`;
+    }
+    if (type === 'boolean') {
       return `${input}`;
     }
     if (type === 'bigint') {

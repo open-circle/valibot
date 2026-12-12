@@ -42,6 +42,13 @@ describe('_LruCache', () => {
     expect(cache.key(1, {})).not.toBe(cache.key(1n, {}));
   });
 
+  test('should distinguish positive and negative zero', () => {
+    const cache = new _LruCache<unknown>();
+
+    expect(cache.key(0)).not.toBe(cache.key(-0));
+    expect(cache.key(-0)).not.toBe(cache.key('-0'));
+  });
+
   test('should handle null input', () => {
     const cache = new _LruCache<unknown>();
 

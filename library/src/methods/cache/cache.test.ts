@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { minLength, transform } from '../../actions/index.ts';
-import { object, string } from '../../schemas/index.ts';
+import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import { pipe } from '../index.ts';
 import { cache, type SchemaWithCache } from './cache.ts';
@@ -60,6 +60,21 @@ describe('cache', () => {
       });
       expect(dataset1).not.toBe(dataset2);
       expect(runSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+      { order: '+0 then -0', first: +0, second: -0 },
+      { order: '-0 then +0', first: -0, second: +0 },
+    ])('for $order with separate cache entries', ({ first, second }) => {
+      const baseSchema = number();
+      const runSpy = vi.spyOn(baseSchema, '~run');
+      const schema = cache(baseSchema);
+
+      for (const input of [first, second, first, second]) {
+        const dataset = schema['~run']({ value: input }, {});
+        expect(dataset.value).toBe(input);
+      }
+      expect(runSpy).toHaveBeenCalledTimes(2);
     });
 
     test('without reusing mutated pipe datasets', () => {

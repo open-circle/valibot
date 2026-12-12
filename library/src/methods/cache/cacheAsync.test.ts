@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { minLength, transformAsync } from '../../actions/index.ts';
-import { objectAsync, string } from '../../schemas/index.ts';
+import { number, objectAsync, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import { pipe, pipeAsync } from '../index.ts';
 import { cacheAsync, type SchemaWithCacheAsync } from './cacheAsync.ts';
@@ -64,6 +64,21 @@ describe('cacheAsync', () => {
       });
       expect(dataset1).not.toBe(dataset2);
       expect(runSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([
+      { order: '+0 then -0', first: +0, second: -0 },
+      { order: '-0 then +0', first: -0, second: +0 },
+    ])('for $order with separate cache entries', async ({ first, second }) => {
+      const baseSchema = number();
+      const runSpy = vi.spyOn(baseSchema, '~run');
+      const schema = cacheAsync(baseSchema);
+
+      for (const input of [first, second, first, second]) {
+        const dataset = await schema['~run']({ value: input }, {});
+        expect(dataset.value).toBe(input);
+      }
+      expect(runSpy).toHaveBeenCalledTimes(2);
     });
 
     test('without reusing mutated pipe datasets', async () => {
