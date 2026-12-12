@@ -4,7 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
-- Fix `ip` and `ipv6` actions to accept `fe80` addresses with a zone ID in full or partly compressed form and to reject malformed ones (pull request #1808)
+- Fix `ip` and `ipv6` actions to validate `fe80` addresses with a zone ID and reject leading zeros in embedded IPv4 octets (pull request #1808)
 
 ## v1.6.0 (December 04, 2026)
 
