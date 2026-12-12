@@ -13,13 +13,9 @@ import { ValiError } from '../../utils/index.ts';
 export function assert<
   const TSchema extends BaseSchema<unknown, unknown, BaseIssue<unknown>>,
 >(schema: TSchema, input: unknown): asserts input is InferInput<TSchema> {
-  // Hint: The shared config is used when no global language is set for
-  // performance reasons. `abortEarly` makes `abortPipeEarly` irrelevant here.
   const issues = schema['~run'](
     { value: input },
-    getGlobalConfig().lang === undefined
-      ? ABORT_EARLY_CONFIG
-      : getGlobalConfig({ abortEarly: true })
+    getGlobalConfig(ABORT_EARLY_CONFIG)
   ).issues;
   if (issues) {
     throw new ValiError(issues);
