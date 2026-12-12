@@ -9,6 +9,7 @@ server
 
 # Tests
 coverage
+/cve-report/
 
 # Backups
 backups
