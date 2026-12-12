@@ -13,6 +13,16 @@ import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { partial } from './partial.ts';
 
 describe('partial', () => {
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = partial(object({ [key]: field })).entries;
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(
+      expect.objectContaining({ type: 'optional' })
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   const entries = {
     key1: string(),
     key2: number(),

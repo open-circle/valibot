@@ -23,6 +23,7 @@ import type {
   ObjectEntries,
   TupleItems,
 } from '../../types/index.ts';
+import { _setObjectKey } from '../../utils/index.ts';
 import { getDefault } from '../getDefault/index.ts';
 import type { InferDefaults } from './types.ts';
 
@@ -67,8 +68,8 @@ export function getDefaults<
   // If it is an object schema, return defaults of entries
   if ('entries' in schema) {
     const object: Record<string, unknown> = {};
-    for (const key in schema.entries) {
-      object[key] = getDefaults(schema.entries[key]);
+    for (const key of Object.keys(schema.entries)) {
+      _setObjectKey(object, key, getDefaults(schema.entries[key]));
     }
     return object as InferDefaults<TSchema>;
   }

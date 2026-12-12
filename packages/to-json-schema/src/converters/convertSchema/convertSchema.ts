@@ -4,7 +4,12 @@ import type {
   ConversionContext,
   JsonSchema,
 } from '../../types/index.ts';
-import { addError, handleError, isJsonConstValue } from '../../utils/index.ts';
+import {
+  addError,
+  handleError,
+  isJsonConstValue,
+  setSchemaProperty,
+} from '../../utils/index.ts';
 import { convertAction } from '../convertAction/index.ts';
 
 /**
@@ -398,9 +403,13 @@ export function convertSchema(
       // Add JSON Schema of properties and mark required keys
       jsonSchema.properties = {};
       jsonSchema.required = [];
-      for (const key in valibotSchema.entries) {
+      for (const key of Object.keys(valibotSchema.entries)) {
         const entry = valibotSchema.entries[key] as SchemaOrPipe;
-        jsonSchema.properties[key] = convertSchema({}, entry, config, context);
+        setSchemaProperty(
+          jsonSchema.properties,
+          key,
+          convertSchema({}, entry, config, context)
+        );
         if (
           entry.type !== 'exact_optional' &&
           entry.type !== 'nullish' &&
@@ -482,7 +491,7 @@ export function convertSchema(
           config,
           context
         );
-        Object.assign(jsonSchema, innerSchema);
+        jsonSchema = { ...jsonSchema, ...innerSchema };
         jsonSchema.nullable = true;
 
         // Otherwise, use union of wrapped schema and null

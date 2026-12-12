@@ -12,6 +12,20 @@ import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { pick } from './pick.ts';
 
 describe('pick', () => {
+  test('should skip inherited schema entries', () => {
+    const entries = { inherited: string() };
+    const inherited: typeof entries = Object.create(entries);
+    expect(pick(object(inherited), ['inherited']).entries).toStrictEqual({});
+  });
+
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = pick(object({ [key]: field }), [key]).entries;
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(field);
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   const entries = {
     key1: string(),
     key2: number(),

@@ -3,6 +3,7 @@ import type {
   BaseSchema,
   BaseSchemaAsync,
 } from '../../types/index.ts';
+import { _setObjectKey } from '../_setObjectKey/index.ts';
 
 /**
  * Creates an object entries definition from a list of keys and a schema.
@@ -22,7 +23,7 @@ export function entriesFromList<
   // @ts-expect-error
   const entries: Record<TList[number], TSchema> = {};
   for (const key of list) {
-    entries[key as TList[number]] = schema;
+    _setObjectKey(entries, key as TList[number], schema);
   }
   return entries;
 }

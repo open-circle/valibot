@@ -104,20 +104,36 @@ export type InferMetadata<TSchema extends Schema> =
 export function getMetadata<const TSchema extends Schema>(
   schema: TSchema
 ): InferMetadata<TSchema> {
-  const result = {};
+  let result: Record<PropertyKey, unknown> | undefined;
+  let merging = false;
   function depthFirstMerge(schema: Schema): void {
     if ('pipe' in schema) {
       for (const item of schema.pipe) {
         if (item.kind === 'schema' && 'pipe' in item) {
           depthFirstMerge(item);
         } else if (item.kind === 'metadata' && item.type === 'metadata') {
-          // @ts-expect-error
-          Object.assign(result, item.metadata);
+          const { metadata } = item as MetadataAction<
+            unknown,
+            Record<PropertyKey, unknown>
+          >;
+          if (result) {
+            // Remove the prototype before assigning additional metadata keys
+            if (!merging) {
+              Object.setPrototypeOf(result, null);
+              merging = true;
+            }
+            Object.assign(result, metadata);
+          } else {
+            result = { ...metadata };
+          }
         }
       }
     }
   }
   depthFirstMerge(schema);
+  if (merging) {
+    Object.setPrototypeOf(result!, Object.prototype);
+  }
   // @ts-expect-error
-  return result;
+  return result ?? {};
 }

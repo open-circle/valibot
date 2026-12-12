@@ -24,6 +24,46 @@ import {
 import type { ObjectWithRestIssue } from './types.ts';
 
 describe('objectWithRestAsync', () => {
+  test('should preserve a declared __proto__ field', async () => {
+    const key = '__proto__';
+    const schema = objectWithRestAsync({ [key]: string() }, string());
+    const result = await schema['~run']({ value: { [key]: 'own' } }, {});
+    expect(result.issues).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result.value, key)?.value).toEqual(
+      'own'
+    );
+    expect(Object.getPrototypeOf(result.value)).toBe(Object.prototype);
+  });
+
+  test('should write a missing __proto__ field from a default or fallback', async () => {
+    const key = '__proto__';
+    for (const field of [
+      optional(string(), 'replacement'),
+      fallback(string(), 'replacement'),
+    ]) {
+      const schema = objectWithRestAsync({ [key]: field }, string());
+      const result = await schema['~run']({ value: {} }, {});
+      expect(result.issues).toBeUndefined();
+      expect(Object.getOwnPropertyDescriptor(result.value, key)?.value).toBe(
+        'replacement'
+      );
+      expect(Object.getPrototypeOf(result.value)).toBe(Object.prototype);
+    }
+  });
+
+  test('should report an inherited required field as missing', async () => {
+    const schema = objectWithRestAsync({ name: string() }, string());
+    const result = await schema['~run'](
+      { value: Object.create({ name: 'inherited' }) },
+      {}
+    );
+    expect(result.issues?.[0].path?.[0]).toMatchObject({
+      origin: 'key',
+      key: 'name',
+      value: undefined,
+    });
+  });
+
   describe('should return schema object', () => {
     const entries = { key: string() };
     type Entries = typeof entries;
