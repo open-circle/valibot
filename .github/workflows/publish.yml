@@ -21,6 +21,7 @@ jobs:
     name: Publish library to NPM
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -43,6 +44,7 @@ jobs:
     name: Publish library to JSR
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -59,6 +61,7 @@ jobs:
     name: Publish i18n to NPM
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -81,6 +84,7 @@ jobs:
     name: Publish i18n to JSR
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -102,6 +106,7 @@ jobs:
     name: Publish to-json-schema to NPM
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -124,6 +129,7 @@ jobs:
     name: Publish to-json-schema to JSR
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
@@ -142,6 +148,7 @@ jobs:
     name: Publish zod-to-valibot to NPM
     needs: default_ci
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write
