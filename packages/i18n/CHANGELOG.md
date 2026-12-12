@@ -2,6 +2,11 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count
+- Fix Portuguese (pt) `isoTimeSecond` message to describe a time with seconds
+
 ## v1.4.0 (December 04, 2026)
 
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)

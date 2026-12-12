@@ -43,7 +43,7 @@ const language: Language = {
     isoDateTime:       (issue) => `Data e hora inválidas: Recebido ${issue.received}`,
     isoDateTimeSecond: (issue) => `Data e hora com segundos inválidas: Recebido ${issue.received}`,
     isoTime:           (issue) => `Hora inválida: Recebido ${issue.received}`,
-    isoTimeSecond:     (issue) => `Segundo inválido: Recebido ${issue.received}`,
+    isoTimeSecond:     (issue) => `Hora com segundos inválida: Recebido ${issue.received}`,
     isoTimestamp:      (issue) => `Timestamp inválido: Recebido ${issue.received}`,
     isoWeek:           (issue) => `Semana inválida: Recebido ${issue.received}`,
     isrc:              (issue) => `ISRC inválido: Recebido ${issue.received}`,
@@ -111,7 +111,7 @@ const language: Language = {
     uuid:              (issue) => `UUID inválido: Recebido ${issue.received}`,
     value:             (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
     values:            (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    words:             (issue) => `Palavras inválidas: Recebido ${issue.received}`,
+    words:             (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
   },
 };
 
