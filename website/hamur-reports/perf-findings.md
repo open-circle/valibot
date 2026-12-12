@@ -431,3 +431,28 @@ Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, medians of 3):
 Against the third run (port first click 1,974 ms, original 2,080 ms): the port's click is faster in absolute terms (1,257 ms), the original's moved to 1,020 ms, so the instances differ by up to a factor of 2 and only the same-run ratio counts: the port is 1.2x the original on the first click and 1.1 to 1.5x on later mobile clicks. No document request, failed request or console error in any of the 12 runs of each script.
 
 Site check on the deployed port (Chromium, desktop): `/`, `/guides/introduction/`, `/api/object/`, `/blog/` and `/playground/` answer 200 and render; a click on a link of `/`, `/guides/introduction/`, `/api/object/` and `/blog/` and of the playground's page navigates in the app (a `window` marker survives); the console has no error or warning on any of them.
+
+## 7. Fifth run: Hamur main, 2026-12-12
+
+Hamur `0f062c4eb`, packages `0.0.0-preview-0f062c4` built in the published layout (`bun scripts/release.ts --preview=<sha>`, then `bun pm pack` of `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` from `dist-publish`), port built unchanged and redeployed to the same Worker (version `c17585e7-9148-4ca3-afb4-9a5c573a1a9d`), fresh Namespace instance (8 vCPU, 16 GB), 3 rounds, original and port in each round. This main preloads a resumed page's render closure once the page is idle (productdevbook/hamur#320) and the chunks of a prerendered page's eager islands (#335). Lighthouse tables: `lighthouse.md`.
+
+Clicks (`nav.mjs`, path installation -> `/api/` -> `/api/object/`, painted ms, median of 3; none was a full document load):
+
+| Step | desktop original | desktop port | mobile original | mobile port |
+| ---- | ---------------- | ------------ | --------------- | ----------- |
+| `/guides/installation/` (first click) | 250 | 180 | 814 | 918 |
+| `/api/` | 127 | 151 | 251 | 431 |
+| `/api/object/` | 133 | 181 | 511 | 898 |
+
+The port's first click makes 18 requests and 19 to 21 KB (fourth run: 129 to 136 requests, 157 KB); the original makes 8 and 4 KB. Later clicks are 6 to 13 requests (the `/api/` click on the port makes 13) and 6 to 9 KB on the port, 5 to 6 requests and 2 to 5 KB on the original.
+
+Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, medians of 3):
+
+| Site | Load | Fetched in 5 s idle | After 5 s | First click painted | Click requests / KB |
+| ---- | ---- | ------------------- | --------- | ------------------- | ------------------- |
+| original | 152 KB | 1,416 KB (1,354 KB JS) | 1,568 KB | 847 ms (803 / 847 / 964) | 8 / 4 |
+| port | 130 KB | 388 KB (383 KB JS) | 518 KB | 995 ms (881 / 995 / 1,025) | 18 / 18 to 21 |
+
+The idle page now fetches 119 KB more than in the fourth run (269 -> 388 KB): that is the render closure moved from the click to the idle time. The first click on the port is 1.17x the original (fourth run 1.2x), and in absolute terms 995 ms against 1,257 ms. Lighthouse mobile is unchanged (perf 98, 98, 95, 98, 85; LCP 2.0 to 2.5 s); its byte weight and request count rise by the same idle fetch (`/` 333 -> 456 KB, 17 -> 85 requests). No document request, failed request or console error in any of the 12 runs of each script.
+
+Site check on the deployed port (Chromium, desktop): `/`, `/guides/introduction/`, `/api/object/`, `/blog/` and `/playground/` answer 200 and render (the playground has no `<h1>`); a click on a link of each navigates in the app (a `window` marker survives); the console has no error or warning on any of them.
