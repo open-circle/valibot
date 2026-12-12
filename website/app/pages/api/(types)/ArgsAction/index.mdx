@@ -1,0 +1,25 @@
+---
+title: ArgsAction
+description: Args action interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# ArgsAction
+
+Args action interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TSchema` <Property {...properties.TSchema} />
+
+## Definition
+
+- `ArgsAction` <Property {...properties.BaseTransformation} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `schema` <Property {...properties.schema} />

@@ -1,0 +1,114 @@
+# Lighthouse: valibot.dev against the Hamur copy
+
+Lighthouse 12.8.2, Chromium 149, headless, on one Namespace instance (8 vCPU, 16 GB, US East) for both sites, run by `lighthouse.sh`:
+3 rounds, each round runs every page and profile on the original and then on the copy, so both meet the same network and load.
+Mobile is Lighthouse's default (simulated slow 4G, 4x CPU); desktop is `--preset=desktop`. Each cell is the median of 3 runs.
+Measured 2026-12-10 against https://valibot.dev and https://valibot-hamur.srvrun.workers.dev, twice: "port, before" is the first run (Hamur 0.0.5 as released), "port, now" is the second, on a fresh instance after the port was redeployed on Hamur main (productdevbook/hamur#207, #208, #210, #211, #213, #215). Both sites were measured again in the second run, so the original rows are the second run's.
+
+A third run measured clicks only (`nav.mjs`, `nav-idle.mjs`; `perf-findings.md` 5.3 to 5.5); the Lighthouse tables below are the second run's, because the page weight at load did not change (397 KB against 399 KB) and neither did the idle fetch.
+
+The copy is `noindex` on purpose, which is why its SEO score is lower.
+KB is Lighthouse's total byte weight: the original prefetches its client code on load; the copy now fetches its client runtime once the page is idle (productdevbook/hamur#215), which is why its KB went up from 217 to 334 on `/`. The columns TTFB, requests and HTML KB were not recorded for "port, before" in this table (see `perf-findings.md` 2.1).
+
+### mobile (median of 3)
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original | 97 | 96 | 100 | 92 | 1465 | 2414 | 6 | 0.000 | 1465 | 45 | 1571 | 113 | 13 |
+| `/` | port, before | 97 | 96 | 100 | 61 | 1791 | 2391 | 0 | 0.000 | 2174 | n/a | 217 | n/a | n/a |
+| `/` | **port, now** | 98 | 96 | 100 | 61 | 1647 | 2173 | 0 | 0.000 | 1647 | 212 | 334 | 18 | 23 |
+| `/` | original, 2026-12-12 | 97 | 96 | 100 | 92 | 1378 | 2428 | 3 | 0.000 | 1378 | 48 | 1575 | 113 | 13 |
+| `/` | **port, main 2026-12-12** | 98 | 96 | 100 | 61 | 1576 | 2176 | 0 | 0.000 | 1576 | 192 | 333 | 17 | 24 |
+| `/` | original, fifth run | 98 | 96 | 100 | 92 | 1087 | 2443 | 9 | 0.000 | 1087 | 66 | 1575 | 113 | 13 |
+| `/` | **port, fifth run** | 98 | 96 | 100 | 61 | 1569 | 2169 | 0 | 0.000 | 1569 | 288 | 456 | 85 | 24 |
+| `/guides/introduction/` | original | 97 | 96 | 100 | 85 | 1375 | 2417 | 0 | 0.000 | 1375 | 37 | 1565 | 110 | 36 |
+| `/guides/introduction/` | port, before | 96 | 96 | 100 | 54 | 1955 | 2405 | 50 | 0.000 | 2594 | n/a | 237 | n/a | n/a |
+| `/guides/introduction/` | **port, now** | 98 | 96 | 100 | 54 | 1719 | 2169 | 24 | 0.000 | 1719 | 294 | 398 | 28 | 48 |
+| `/guides/introduction/` | original, 2026-12-12 | 97 | 96 | 100 | 85 | 1385 | 2439 | 4 | 0.000 | 1385 | 65 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, main 2026-12-12** | 98 | 96 | 100 | 54 | 1693 | 2143 | 15 | 0.000 | 1693 | 196 | 397 | 27 | 49 |
+| `/guides/introduction/` | original, fifth run | 97 | 96 | 100 | 85 | 1376 | 2420 | 11 | 0.000 | 1376 | 54 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, fifth run** | 98 | 96 | 100 | 54 | 1722 | 2172 | 31 | 0.000 | 1786 | 204 | 517 | 124 | 50 |
+| `/api/object/` | original | 95 | 96 | 100 | 92 | 1983 | 2586 | 100 | 0.000 | 1983 | 122 | 1665 | 112 | 134 |
+| `/api/object/` | port, before | 93 | 96 | 100 | 61 | 2181 | 2631 | 125 | 0.000 | 2375 | n/a | 308 | n/a | n/a |
+| `/api/object/` | **port, now** | 94 | 96 | 100 | 61 | 2008 | 2458 | 71 | 0.000 | 2008 | 191 | 470 | 32 | 118 |
+| `/api/object/` | original, 2026-12-12 | 93 | 96 | 100 | 92 | 1998 | 3048 | 48 | 0.000 | 1998 | 114 | 1668 | 112 | 133 |
+| `/api/object/` | **port, main 2026-12-12** | 95 | 96 | 100 | 61 | 2016 | 2454 | 105 | 0.000 | 2016 | 301 | 469 | 28 | 120 |
+| `/api/object/` | original, fifth run | 91 | 96 | 100 | 92 | 2110 | 3043 | 110 | 0.000 | 2110 | 132 | 1667 | 112 | 133 |
+| `/api/object/` | **port, fifth run** | 95 | 96 | 100 | 61 | 2087 | 2471 | 102 | 0.000 | 2087 | 276 | 594 | 128 | 121 |
+| `/blog/` | original | 98 | 100 | 100 | 92 | 1080 | 2274 | 0 | 0.000 | 1080 | 49 | 1555 | 115 | 13 |
+| `/blog/` | port, before | 96 | 96 | 100 | 61 | 1978 | 2391 | 0 | 0.000 | 2101 | n/a | 205 | n/a | n/a |
+| `/blog/` | **port, now** | 98 | 96 | 100 | 61 | 1591 | 2045 | 0 | 0.000 | 1591 | 330 | 324 | 20 | 29 |
+| `/blog/` | original, 2026-12-12 | 98 | 100 | 100 | 92 | 1081 | 2282 | 5 | 0.000 | 1081 | 67 | 1558 | 115 | 13 |
+| `/blog/` | **port, main 2026-12-12** | 98 | 96 | 100 | 61 | 1601 | 2062 | 0 | 0.000 | 1601 | 265 | 365 | 21 | 29 |
+| `/blog/` | original, fifth run | 98 | 100 | 100 | 92 | 1107 | 2308 | 6 | 0.000 | 1107 | 83 | 1558 | 115 | 13 |
+| `/blog/` | **port, fifth run** | 98 | 96 | 100 | 61 | 1665 | 2067 | 0 | 0.000 | 1665 | 390 | 443 | 87 | 30 |
+| `/playground/` | original | 59 | 96 | 100 | 92 | 1487 | 10411 | 483 | 0.000 | 4490 | 35 | 1742 | 119 | 13 |
+| `/playground/` | port, before | 79 | 96 | 100 | 58 | 1736 | 2186 | 552 | 0.000 | 5444 | n/a | 1482 | n/a | n/a |
+| `/playground/` | **port, now** | 81 | 96 | 100 | 58 | 1569 | 1987 | 559 | 0.000 | 5132 | 56 | 1642 | 41 | 24 |
+| `/playground/` | original, 2026-12-12 | 62 | 96 | 100 | 92 | 1073 | 10387 | 421 | 0.000 | 4566 | 34 | 1753 | 119 | 13 |
+| `/playground/` | **port, main 2026-12-12** | 84 | 96 | 100 | 58 | 1544 | 1994 | 433 | 0.000 | 4995 | 47 | 1639 | 36 | 25 |
+| `/playground/` | original, fifth run | 60 | 96 | 100 | 92 | 1074 | 10281 | 433 | 0.000 | 4762 | 60 | 1753 | 119 | 13 |
+| `/playground/` | **port, fifth run** | 85 | 96 | 100 | 58 | 1625 | 2000 | 344 | 0.000 | 5958 | 65 | 1729 | 113 | 25 |
+
+### desktop (median of 3)
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original | 100 | 96 | 100 | 92 | 308 | 615 | 0 | 0.000 | 308 | 48 | 1571 | 113 | 13 |
+| `/` | port, before | 100 | 96 | 100 | 61 | 531 | 616 | 0 | 0.000 | 761 | n/a | 173 | n/a | n/a |
+| `/` | **port, now** | 100 | 96 | 100 | 61 | 468 | 556 | 0 | 0.000 | 468 | 235 | 334 | 18 | 23 |
+| `/` | original, 2026-12-12 | 100 | 96 | 100 | 92 | 303 | 552 | 0 | 0.000 | 330 | 49 | 1575 | 113 | 13 |
+| `/` | **port, main 2026-12-12** | 100 | 96 | 100 | 61 | 461 | 541 | 0 | 0.000 | 468 | 217 | 333 | 17 | 24 |
+| `/` | original, fifth run | 100 | 96 | 100 | 92 | 463 | 802 | 0 | 0.000 | 463 | 57 | 1575 | 113 | 13 |
+| `/` | **port, fifth run** | 100 | 96 | 100 | 61 | 446 | 526 | 0 | 0.000 | 456 | 225 | 456 | 85 | 24 |
+| `/guides/introduction/` | original | 100 | 96 | 100 | 85 | 362 | 658 | 0 | 0.000 | 362 | 49 | 1565 | 110 | 36 |
+| `/guides/introduction/` | port, before | 100 | 96 | 100 | 54 | 515 | 555 | 0 | 0.000 | 697 | n/a | 238 | n/a | n/a |
+| `/guides/introduction/` | **port, now** | 100 | 96 | 100 | 54 | 503 | 543 | 0 | 0.000 | 560 | 229 | 399 | 30 | 48 |
+| `/guides/introduction/` | original, 2026-12-12 | 100 | 96 | 100 | 85 | 343 | 588 | 0 | 0.000 | 350 | 50 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, main 2026-12-12** | 100 | 96 | 100 | 54 | 502 | 582 | 0 | 0.000 | 507 | 202 | 399 | 29 | 49 |
+| `/guides/introduction/` | original, fifth run | 100 | 96 | 100 | 85 | 352 | 606 | 0 | 0.000 | 352 | 66 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, fifth run** | 100 | 96 | 100 | 54 | 491 | 531 | 0 | 0.000 | 558 | 222 | 518 | 123 | 50 |
+| `/api/object/` | original | 100 | 96 | 100 | 92 | 571 | 699 | 0 | 0.000 | 573 | 145 | 1665 | 112 | 134 |
+| `/api/object/` | port, before | 100 | 96 | 100 | 61 | 617 | 657 | 0 | 0.000 | 794 | n/a | 311 | n/a | n/a |
+| `/api/object/` | **port, now** | 100 | 96 | 100 | 61 | 531 | 571 | 0 | 0.000 | 540 | 199 | 471 | 33 | 118 |
+| `/api/object/` | original, 2026-12-12 | 99 | 96 | 100 | 92 | 702 | 731 | 0 | 0.000 | 702 | 109 | 1668 | 112 | 133 |
+| `/api/object/` | **port, main 2026-12-12** | 100 | 96 | 100 | 61 | 538 | 655 | 0 | 0.000 | 610 | 301 | 472 | 32 | 120 |
+| `/api/object/` | original, fifth run | 100 | 96 | 100 | 92 | 449 | 735 | 0 | 0.000 | 449 | 115 | 1667 | 112 | 133 |
+| `/api/object/` | **port, fifth run** | 100 | 96 | 100 | 61 | 535 | 615 | 0 | 0.000 | 562 | 226 | 595 | 129 | 121 |
+| `/blog/` | original | 100 | 100 | 100 | 92 | 300 | 553 | 0 | 0.000 | 300 | 52 | 1562 | 117 | 13 |
+| `/blog/` | port, before | 99 | 96 | 100 | 61 | 651 | 698 | 0 | 0.000 | 870 | n/a | 170 | n/a | n/a |
+| `/blog/` | **port, now** | 100 | 96 | 100 | 61 | 493 | 537 | 0 | 0.000 | 505 | 241 | 331 | 22 | 29 |
+| `/blog/` | original, 2026-12-12 | 100 | 100 | 100 | 92 | 313 | 584 | 0 | 0.000 | 323 | 94 | 1566 | 117 | 13 |
+| `/blog/` | **port, main 2026-12-12** | 100 | 96 | 100 | 61 | 503 | 548 | 0 | 0.000 | 508 | 225 | 330 | 21 | 29 |
+| `/blog/` | original, fifth run | 100 | 100 | 100 | 92 | 304 | 553 | 0 | 0.000 | 304 | 45 | 1565 | 117 | 13 |
+| `/blog/` | **port, fifth run** | 100 | 96 | 100 | 61 | 325 | 366 | 0 | 0.000 | 569 | 226 | 450 | 88 | 30 |
+| `/playground/` | original | 92 | 96 | 100 | 92 | 300 | 1851 | 37 | 0.000 | 1148 | 28 | 1742 | 119 | 13 |
+| `/playground/` | port, before | 98 | 96 | 100 | 58 | 506 | 546 | 62 | 0.000 | 1381 | n/a | 1482 | n/a | n/a |
+| `/playground/` | **port, now** | 98 | 96 | 100 | 58 | 473 | 609 | 65 | 0.000 | 1453 | 34 | 1639 | 37 | 24 |
+| `/playground/` | original, 2026-12-12 | 92 | 96 | 100 | 92 | 308 | 1853 | 46 | 0.000 | 1050 | 30 | 1753 | 119 | 13 |
+| `/playground/` | **port, main 2026-12-12** | 99 | 96 | 100 | 58 | 450 | 490 | 33 | 0.000 | 1351 | 43 | 1638 | 36 | 25 |
+| `/playground/` | original, fifth run | 91 | 96 | 100 | 92 | 440 | 1849 | 48 | 0.000 | 1191 | 35 | 1753 | 119 | 13 |
+| `/playground/` | **port, fifth run** | 97 | 96 | 100 | 58 | 474 | 528 | 52 | 0.000 | 1750 | 81 | 1726 | 109 | 25 |
+
+
+## Fourth run: Hamur main, 2026-12-12
+
+Hamur `e8f04db83` (`origin/main`), packages built in the published layout (`bun scripts/release.ts --preview=<sha> --only=hamur,adapter-qwik,tailwind`, then `bun pm pack` of each `dist-publish` folder): `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` `0.0.0-preview-e8f04db`. Nothing was published. The port built without changes and was deployed to the same Worker (version `ffa2079e-08b5-42c0-971f-ae79e8acd682`). Measured on a fresh Namespace instance of the same type (8 vCPU, 16 GB, Chromium 149, Node 24.22), 3 rounds with both sites in each round; the rows "original, 2026-12-12" and "port, main 2026-12-12" are this run's medians.
+
+What changed against "port, now" (Hamur main of 2026-12-10, `nav.mjs`/`nav-idle.mjs` third run):
+
+- Page weight and requests are the same within a few KB (`/` 333 KB and 17 requests, `/guides/introduction/` 397 KB and 27, `/api/object/` 469 KB and 28); the idle runtime fetch is unchanged (269 KB in 5 s).
+- Mobile perf is 98, 98, 95, 98, 84 against 98, 98, 94, 98, 81; the playground gained 3 points because the original's own TBT and the port's moved a little, not because of a code change. LCP is 2.0 to 2.5 s on every page, against 2.4 to 3.0 s for the original (the original's `/api/object/` LCP was 2586 ms in the earlier run and 3048 ms now, so the instance moves by about 0.4 s).
+- FCP and TTFB did not change: the port is still 150 to 500 ms behind the original on mobile FCP, with a TTFB of 190 to 300 ms against 48 to 114 ms (cold isolate, Worker first for these paths).
+- Nothing broke: the port built and deployed unchanged on the newer main. `/guides/` answers 302 like the original, with the `slashRedirects` workaround still in place.
+
+## Fifth run: Hamur main, 2026-12-12
+
+Hamur `0f062c4eb` (`origin/main`, with the render closure of a resumed page preloaded once the page is idle, productdevbook/hamur#320, and the island chunk preload, #335): `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` `0.0.0-preview-0f062c4`, from `bun scripts/release.ts --preview=<sha>` and `bun pm pack` of each `dist-publish` folder. Nothing was published. The port built and deployed unchanged to the same Worker (version `c17585e7-9148-4ca3-afb4-9a5c573a1a9d`). Fresh Namespace instance (8 vCPU, 16 GB, Chromium 149, Node 24.22, Lighthouse 12.8.2), 3 rounds with both sites in each round; the rows "original, fifth run" and "port, fifth run" are this run's medians.
+
+What changed against "port, main 2026-12-12":
+
+- Page weight and requests went up, because the page now fetches its render closure while idle: `/` 333 -> 456 KB and 17 -> 85 requests, `/guides/introduction/` 397 -> 517 KB and 27 -> 124, `/api/object/` 469 -> 594 KB and 28 -> 128, `/blog/` 365 -> 443 KB and 21 -> 87. The original is 1,558 to 1,667 KB.
+- Mobile perf is 98, 98, 95, 98, 85 against 98, 98, 95, 98, 84; mobile LCP is 2.17, 2.17, 2.47, 2.07 and 2.00 s against 2.18, 2.14, 2.45, 2.06 and 1.99 s. The idle fetch costs no paint time. The original's `/api/object/` is 91 with an LCP of 3.04 s on this instance, as in the fourth run.
+- FCP and TTFB did not change: the port is still 0.1 to 0.6 s behind the original on mobile FCP, with a TTFB of 200 to 390 ms against 54 to 132 ms.
+- Nothing broke.

@@ -10,6 +10,12 @@
     "url": "https://github.com/open-circle/valibot"
   },
   "private": true,
+  "workspaces": [
+    "library",
+    "packages/to-json-schema",
+    "codemod/zod-to-valibot",
+    "website"
+  ],
   "packageManager": "pnpm@11.5.0",
   "scripts": {
     "test": "pnpm -r run test",

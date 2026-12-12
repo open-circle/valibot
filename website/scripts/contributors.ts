@@ -28,7 +28,7 @@ async function updateContributors() {
 
   // Find all MDX files of guides and API reference
   const filePaths = findNestedFiles(
-    [path.join('src', 'routes', 'guides'), path.join('src', 'routes', 'api')],
+    [path.join('app', 'pages', 'guides'), path.join('app', 'pages', 'api')],
     (fileName) => fileName === 'index.mdx'
   );
 

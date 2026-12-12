@@ -1,0 +1,20 @@
+---
+title: BlobIssue
+description: Blob issue interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# BlobIssue
+
+Blob issue interface.
+
+## Definition
+
+- `BlobIssue` <Property {...properties.BaseIssue} />
+  - `kind` <Property {...properties.kind} />
+  - `type` <Property {...properties.type} />
+  - `expected` <Property {...properties.expected} />

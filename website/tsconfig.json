@@ -1,27 +1,19 @@
 {
+  "extends": "./.hamur/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    "target": "ES2017",
-    "module": "ES2022",
     "lib": ["es2022", "DOM", "WebWorker", "DOM.Iterable"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "@builder.io/qwik",
-    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "incremental": true,
-    "isolatedModules": true,
-    "outDir": "tmp",
-    "noEmit": true,
-    "types": ["node", "vite/client"],
-    "paths": {
-      "~/*": ["./src/*"]
-    }
+    "esModuleInterop": true
   },
-  "include": ["scripts", "src", "worker", "./*.d.ts", "./*.config.ts"],
-  "exclude": ["src/routes/guides/(migration)/migrate-from-zod/zod"]
+  "include": [
+    "app",
+    "server",
+    ".hamur/types",
+    "hamur.config.ts",
+    "scripts",
+    "*.d.ts"
+  ],
+  "exclude": ["app/pages/guides/(migration)/migrate-from-zod/zod"]
 }

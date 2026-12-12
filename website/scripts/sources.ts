@@ -5,7 +5,7 @@ import { findNestedFiles } from './utils/index';
 
 // Find all MDX files of API reference
 const filePaths = findNestedFiles(
-  [path.join('src', 'routes', 'api')],
+  [path.join('app', 'pages', 'api')],
   (fileName) => fileName === 'index.mdx'
 );
 
