@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix `ip` and `ipv6` actions to validate `fe80` addresses with a zone ID and reject leading zeros in embedded IPv4 octets (pull request #1808)
+
 ## v1.6.0 (December 04, 2026)
 
 - Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
