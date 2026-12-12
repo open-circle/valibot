@@ -388,6 +388,38 @@ describe('toJsonSchema', () => {
     });
   });
 
+  describe('should convert async schema', () => {
+    test('for object schema with async entries', () => {
+      expect(
+        toJsonSchema(
+          v.objectAsync({
+            id: v.pipeAsync(
+              v.string(),
+              v.uuid(),
+              v.checkAsync(async () => true)
+            ),
+            tags: v.arrayAsync(v.string()),
+            role: v.unionAsync([v.literal('admin'), v.literal('user')]),
+            name: v.optionalAsync(v.string(), () => 'foo'),
+            note: v.nullableAsync(v.string()),
+          }),
+          { ignoreActions: ['check'] }
+        )
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          tags: { type: 'array', items: { type: 'string' } },
+          role: { anyOf: [{ const: 'admin' }, { const: 'user' }] },
+          name: { type: 'string', default: 'foo' },
+          note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+        },
+        required: ['id', 'tags', 'role', 'note'],
+      });
+    });
+  });
+
   describe('should throw error', () => {
     test('for a non-finite option before a values action', () => {
       expect(() =>
@@ -456,6 +488,35 @@ describe('toJsonSchema', () => {
         'The "credit_card" action cannot be converted to JSON Schema.'
       );
     });
+
+    test('for async check action', () => {
+      expect(() =>
+        toJsonSchema(
+          v.objectAsync({
+            name: v.pipeAsync(
+              v.string(),
+              v.checkAsync(async () => true)
+            ),
+          })
+        )
+      ).toThrowError('The "check" action cannot be converted to JSON Schema.');
+    });
+
+    test('for async default value', () => {
+      expect(() =>
+        toJsonSchema(v.optionalAsync(v.string(), async () => 'foo'))
+      ).toThrowError(
+        'The async default value of the "optional" schema cannot be converted to JSON Schema.'
+      );
+    });
+
+    test('for async lazy schema', () => {
+      expect(() =>
+        toJsonSchema(v.lazyAsync(async () => v.string()))
+      ).toThrowError(
+        'The "lazy" schema with an async getter cannot be converted to JSON Schema.'
+      );
+    });
   });
 
   describe('should warn error', () => {
@@ -479,6 +540,23 @@ describe('toJsonSchema', () => {
         'The "credit_card" action cannot be converted to JSON Schema.'
       );
     });
+
+    test('for async default value', () => {
+      expect(
+        toJsonSchema(
+          v.optionalAsync(v.string(), async () => 'foo'),
+          {
+            errorMode: 'warn',
+          }
+        )
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+      });
+      expect(console.warn).toHaveBeenLastCalledWith(
+        'The async default value of the "optional" schema cannot be converted to JSON Schema.'
+      );
+    });
   });
 
   describe('should ignore error', () => {
@@ -496,6 +574,19 @@ describe('toJsonSchema', () => {
       ).toStrictEqual({
         $schema: 'http://json-schema.org/draft-07/schema#',
         type: 'string',
+      });
+    });
+
+    test('for async lazy schema', () => {
+      expect(
+        toJsonSchema(
+          v.lazyAsync(async () => v.string()),
+          {
+            errorMode: 'ignore',
+          }
+        )
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
       });
     });
   });

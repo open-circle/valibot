@@ -17,7 +17,9 @@ import { ReferenceMap } from '../../utils/index.ts';
  * @returns The converted JSON Schema.
  */
 export function toJsonSchema(
-  schema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+  schema:
+    | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>,
   config?: ConversionConfig
 ): JsonSchema {
   // Initialize JSON Schema context
