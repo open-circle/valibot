@@ -107,11 +107,11 @@ export function arrayAsync(
         dataset.value = [];
 
         // Parse every index, including empty slots in sparse arrays
-        const itemDatasets = await Promise.all(
-          Array.from({ length: input.length }, (_, key) =>
-            this.item['~run']({ value: input[key] }, config)
-          )
-        );
+        const items = [];
+        for (let key = 0; key < input.length; key++) {
+          items[key] = this.item['~run']({ value: input[key] }, config);
+        }
+        const itemDatasets = await Promise.all(items);
 
         // Process each item dataset
         for (let key = 0; key < itemDatasets.length; key++) {
