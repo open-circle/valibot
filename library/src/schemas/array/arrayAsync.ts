@@ -106,7 +106,7 @@ export function arrayAsync(
         dataset.typed = true;
         dataset.value = [];
 
-        // Parse schema of each item async
+        // Parse every index, including empty slots in sparse arrays
         const itemDatasets = await Promise.all(
           Array.from({ length: input.length }, (_, key) =>
             this.item['~run']({ value: input[key] }, config)

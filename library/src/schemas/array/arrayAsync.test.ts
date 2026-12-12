@@ -60,7 +60,7 @@ describe('array', () => {
       await expectNoSchemaIssueAsync(schema, [[]]);
     });
 
-    test('applies the item default to empty slots in a sparse array', async () => {
+    test('for sparse array with item default', async () => {
       const schema = arrayAsync(optional(string(), 'default'));
       const input: string[] = [];
       input[1] = 'foo';
@@ -176,6 +176,31 @@ describe('array', () => {
         },
       ],
     };
+
+    test('for sparse array with missing item', async () => {
+      const input: string[] = [];
+      input[1] = 'foo';
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: false,
+        value: [undefined, 'foo'],
+        issues: [
+          {
+            ...stringIssue,
+            input: undefined,
+            received: 'undefined',
+            path: [
+              {
+                type: 'array',
+                origin: 'value',
+                input,
+                key: 0,
+                value: undefined,
+              },
+            ],
+          },
+        ],
+      } satisfies FailureDataset<InferIssue<typeof schema>>);
+    });
 
     test('for wrong items', async () => {
       expect(
