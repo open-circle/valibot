@@ -49,6 +49,26 @@
       "source": "/guides/llms-txt.md",
       "destination": "/guides/coding-agents.md",
       "statusCode": 301
+    },
+    {
+      "source": "/og-image",
+      "destination": "/og/index.png",
+      "statusCode": 301
+    },
+    {
+      "source": "/og-image/",
+      "destination": "/og/index.png",
+      "statusCode": 301
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/icon-180px.jpg",
+      "statusCode": 301
+    },
+    {
+      "source": "/apple-touch-icon-precomposed.png",
+      "destination": "/icon-180px.jpg",
+      "statusCode": 301
     }
   ],
   "headers": [
