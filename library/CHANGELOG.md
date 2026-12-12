@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
+
 ## v1.6.0 (December 04, 2026)
 
 - Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
