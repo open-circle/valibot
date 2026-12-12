@@ -77,6 +77,14 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Upload zod-to-valibot release artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: zod-to-valibot-release
+          path: codemod/zod-to-valibot
+          if-no-files-found: error
+          retention-days: 1
+
   # ────────────────────────────────────────────────────────────────────────────
   # npm
   # ────────────────────────────────────────────────────────────────────────────
@@ -93,7 +101,10 @@ jobs:
             artifact: i18n-npm-release
           - package: to-json-schema
             artifact: to-json-schema-release
+          - package: zod-to-valibot
+            artifact: zod-to-valibot-release
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write # Required for npm Trusted Publishing.
@@ -159,6 +170,7 @@ jobs:
           - package: to-json-schema
             artifact: to-json-schema-release
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       id-token: write # Required for JSR OIDC publishing.
