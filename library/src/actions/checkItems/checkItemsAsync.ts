@@ -77,19 +77,27 @@ export function checkItemsAsync(
     message,
     async '~run'(dataset, config) {
       if (dataset.typed) {
-        const requirementResults = await Promise.all(
-          dataset.value.map(this.requirement)
-        );
-        for (let index = 0; index < dataset.value.length; index++) {
+        // Check every index, including empty slots in sparse arrays
+        const input = dataset.value;
+        const check = this.requirement;
+        const requirementRuns = [];
+        const length = input.length;
+        for (let index = 0; index < length; index++) {
+          requirementRuns[index] = check(input[index], index, input);
+        }
+
+        // Collect issues in input order
+        const requirementResults = await Promise.all(requirementRuns);
+        for (let index = 0; index < length; index++) {
           if (!requirementResults[index]) {
-            const item = dataset.value[index];
+            const item = input[index];
             _addIssue(this, 'item', dataset, config, {
               input: item,
               path: [
                 {
                   type: 'array',
                   origin: 'value',
-                  input: dataset.value,
+                  input,
                   key: index,
                   value: item,
                 },
