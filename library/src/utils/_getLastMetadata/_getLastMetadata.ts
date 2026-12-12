@@ -62,20 +62,18 @@ export function _getLastMetadata(
   type: 'title' | 'description'
 ): string | undefined {
   if ('pipe' in schema) {
-    const nestedSchemas: Schema[] = [];
-    for (let index = schema.pipe.length - 1; index >= 0; index--) {
-      const item = schema.pipe[index];
-      if (item.kind === 'schema' && 'pipe' in item) {
-        nestedSchemas.push(item);
-      } else if (item.kind === 'metadata' && item.type === type) {
-        // @ts-expect-error
-        return item[type];
-      }
-    }
-    for (const nestedSchema of nestedSchemas) {
-      const result = _getLastMetadata(nestedSchema, type);
-      if (result !== undefined) {
-        return result;
+    const queue = new Set([schema]);
+    for (const current of queue) {
+      const pipe = current.pipe;
+      for (let index = pipe.length - 1; index >= 0; index--) {
+        const item = pipe[index];
+        if (item.kind === 'schema' && 'pipe' in item) {
+          // @ts-expect-error
+          queue.add(item);
+        } else if (item.kind === 'metadata' && item.type === type) {
+          // @ts-expect-error
+          return item[type];
+        }
       }
     }
   }

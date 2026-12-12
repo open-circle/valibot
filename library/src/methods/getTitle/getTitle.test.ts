@@ -20,5 +20,10 @@ describe('getTitle', () => {
     expect(
       getTitle(pipe(string(), title('foo'), pipe(string(), title('bar'))))
     ).toBe('foo');
+    expect(
+      getTitle(
+        pipe(pipe(string(), title('foo')), pipe(pipe(string(), title('bar'))))
+      )
+    ).toBe('foo');
   });
 });
