@@ -406,3 +406,28 @@ in-app navigation that loads the route's render imports in one round (130 to 136
 requests of the first run.
 
 Lighthouse was not run again: the page weight at load is unchanged (397 KB against 399 KB) and so is the idle fetch.
+
+## 6. Fourth run: Hamur main, 2026-12-12
+
+Hamur `e8f04db83`, packages `0.0.0-preview-e8f04db` built in the published layout, port redeployed unchanged (Worker version `ffa2079e-08b5-42c0-971f-ae79e8acd682`), fresh Namespace instance (8 vCPU, 16 GB), 3 rounds, original and port in each round. Lighthouse tables: `lighthouse.md`.
+
+Clicks (`nav.mjs`, path installation -> `/api/` -> `/api/object/`, painted ms, median of 3; none was a full document load):
+
+| Step | desktop original | desktop port | mobile original | mobile port |
+| ---- | ---------------- | ------------ | --------------- | ----------- |
+| `/guides/installation/` (first click) | 285 | 294 | 1,141 | 1,390 |
+| `/api/` | 155 | 132 | 304 | 474 |
+| `/api/object/` | 198 | 213 | 656 | 1,005 |
+
+The port's first click makes 129 to 136 requests (157 KB) and the original 7 to 8 (4 KB); later clicks are 4 to 5 requests on both.
+
+Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, medians of 3):
+
+| Site | Load | Fetched in 5 s idle | After 5 s | First click painted | Click requests / KB |
+| ---- | ---- | ------------------- | --------- | ------------------- | ------------------- |
+| original | 152 KB | 1,416 KB (1,354 KB JS) | 1,568 KB | 1,020 ms (1,020 / 1,225 / 969) | 8 / 4 |
+| port | 130 KB | 269 KB (264 KB JS) | 399 KB | 1,257 ms (1,323 / 1,257 / 1,166) | 136 / 157 |
+
+Against the third run (port first click 1,974 ms, original 2,080 ms): the port's click is faster in absolute terms (1,257 ms), the original's moved to 1,020 ms, so the instances differ by up to a factor of 2 and only the same-run ratio counts: the port is 1.2x the original on the first click and 1.1 to 1.5x on later mobile clicks. No document request, failed request or console error in any of the 12 runs of each script.
+
+Site check on the deployed port (Chromium, desktop): `/`, `/guides/introduction/`, `/api/object/`, `/blog/` and `/playground/` answer 200 and render; a click on a link of `/`, `/guides/introduction/`, `/api/object/` and `/blog/` and of the playground's page navigates in the app (a `window` marker survives); the console has no error or warning on any of them.

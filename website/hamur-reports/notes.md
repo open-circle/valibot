@@ -33,7 +33,7 @@ Read: `src/build/prerender.ts:1513-1521` (`writeRedirects` writes `redirectPage(
 
 Workaround: `slashRedirects` in `app/compat.ts`, first stage of `server/agents/index.ts`; it needs `cloudflare.runWorkerFirst` to cover the path.
 
-Status on Hamur main: the duplicate `/guides /guides/ 308` line is no longer written (productdevbook/hamur#205), so the second workaround, a script that dropped the second `_redirects` rule for each path, is removed. The 200 answer for `/guides/` is not re-checked here.
+Status on Hamur main: the duplicate `/guides /guides/ 308` line is no longer written (productdevbook/hamur#205), so the second workaround, a script that dropped the second `_redirects` rule for each path, is removed. On Hamur main of 2026-12-12 (`e8f04db83`) `curl -i /guides/` on the deployed port answers 302 to `/guides/introduction/`, like the original, with `slashRedirects` still in place; whether main answers it without the workaround was not re-run.
 
 ## 3. A component's call to a hook is left unrenamed in the server bundle
 
