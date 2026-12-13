@@ -7,6 +7,8 @@ Measured 2026-12-10 against https://valibot.dev and https://valibot-hamur.srvrun
 
 A third run measured clicks only (`nav.mjs`, `nav-idle.mjs`; `perf-findings.md` 5.3 to 5.5); the Lighthouse tables below are the second run's, because the page weight at load did not change (397 KB against 399 KB) and neither did the idle fetch.
 
+**Correction (2026-12-13, seventh run).** Every port row of `/playground/` marked "LCP: footer note", in the mobile and desktop tables of the first to the fifth run, has an LCP that measured the footer's "unofficial copy" note, not the editor: the `<p>` was the largest contentful paint, at about 2.0 s on mobile and 0.5 s on desktop. The original's LCP there is the editor (Monaco's `div.view-line > span`, 10.3 to 10.4 s on mobile). The port's commit `e9a21fb9` removed that note, so from the sixth run on the port's LCP is the editor's too (sixth run 12.9 s, seventh run 10.1 s, the original 10.4 s), and the statements "the playground went from 10.4 to 2.0 s" and "the playground's LCP is better than the original's" in the earlier sections do not hold. The perf scores of those rows (79 to 85 against 59 to 62) came from that LCP and are not a Hamur result either. The other four pages are not affected.
+
 The demo is `noindex` on purpose (`build.cloudflare:demo`), which is why its SEO score is lower.
 KB is Lighthouse's total byte weight: the original prefetches its client code on load; the copy now fetches its client runtime once the page is idle (productdevbook/hamur#215), which is why its KB went up from 217 to 334 on `/`. The columns TTFB, requests and HTML KB were not recorded for "port, before" in this table (see `perf-findings.md` 2.1).
 
@@ -43,12 +45,12 @@ KB is Lighthouse's total byte weight: the original prefetches its client code on
 | `/blog/` | original, fifth run | 98 | 100 | 100 | 92 | 1107 | 2308 | 6 | 0.000 | 1107 | 83 | 1558 | 115 | 13 |
 | `/blog/` | **port, fifth run** | 98 | 96 | 100 | 61 | 1665 | 2067 | 0 | 0.000 | 1665 | 390 | 443 | 87 | 30 |
 | `/playground/` | original | 59 | 96 | 100 | 92 | 1487 | 10411 | 483 | 0.000 | 4490 | 35 | 1742 | 119 | 13 |
-| `/playground/` | port, before | 79 | 96 | 100 | 58 | 1736 | 2186 | 552 | 0.000 | 5444 | n/a | 1482 | n/a | n/a |
-| `/playground/` | **port, now** | 81 | 96 | 100 | 58 | 1569 | 1987 | 559 | 0.000 | 5132 | 56 | 1642 | 41 | 24 |
+| `/playground/` | port, before (LCP: footer note) | 79 | 96 | 100 | 58 | 1736 | 2186 | 552 | 0.000 | 5444 | n/a | 1482 | n/a | n/a |
+| `/playground/` | **port, now (LCP: footer note)** | 81 | 96 | 100 | 58 | 1569 | 1987 | 559 | 0.000 | 5132 | 56 | 1642 | 41 | 24 |
 | `/playground/` | original, 2026-12-12 | 62 | 96 | 100 | 92 | 1073 | 10387 | 421 | 0.000 | 4566 | 34 | 1753 | 119 | 13 |
-| `/playground/` | **port, main 2026-12-12** | 84 | 96 | 100 | 58 | 1544 | 1994 | 433 | 0.000 | 4995 | 47 | 1639 | 36 | 25 |
+| `/playground/` | **port, main 2026-12-12 (LCP: footer note)** | 84 | 96 | 100 | 58 | 1544 | 1994 | 433 | 0.000 | 4995 | 47 | 1639 | 36 | 25 |
 | `/playground/` | original, fifth run | 60 | 96 | 100 | 92 | 1074 | 10281 | 433 | 0.000 | 4762 | 60 | 1753 | 119 | 13 |
-| `/playground/` | **port, fifth run** | 85 | 96 | 100 | 58 | 1625 | 2000 | 344 | 0.000 | 5958 | 65 | 1729 | 113 | 25 |
+| `/playground/` | **port, fifth run (LCP: footer note)** | 85 | 96 | 100 | 58 | 1625 | 2000 | 344 | 0.000 | 5958 | 65 | 1729 | 113 | 25 |
 
 ### desktop (median of 3)
 
@@ -83,12 +85,12 @@ KB is Lighthouse's total byte weight: the original prefetches its client code on
 | `/blog/` | original, fifth run | 100 | 100 | 100 | 92 | 304 | 553 | 0 | 0.000 | 304 | 45 | 1565 | 117 | 13 |
 | `/blog/` | **port, fifth run** | 100 | 96 | 100 | 61 | 325 | 366 | 0 | 0.000 | 569 | 226 | 450 | 88 | 30 |
 | `/playground/` | original | 92 | 96 | 100 | 92 | 300 | 1851 | 37 | 0.000 | 1148 | 28 | 1742 | 119 | 13 |
-| `/playground/` | port, before | 98 | 96 | 100 | 58 | 506 | 546 | 62 | 0.000 | 1381 | n/a | 1482 | n/a | n/a |
-| `/playground/` | **port, now** | 98 | 96 | 100 | 58 | 473 | 609 | 65 | 0.000 | 1453 | 34 | 1639 | 37 | 24 |
+| `/playground/` | port, before (LCP: footer note) | 98 | 96 | 100 | 58 | 506 | 546 | 62 | 0.000 | 1381 | n/a | 1482 | n/a | n/a |
+| `/playground/` | **port, now (LCP: footer note)** | 98 | 96 | 100 | 58 | 473 | 609 | 65 | 0.000 | 1453 | 34 | 1639 | 37 | 24 |
 | `/playground/` | original, 2026-12-12 | 92 | 96 | 100 | 92 | 308 | 1853 | 46 | 0.000 | 1050 | 30 | 1753 | 119 | 13 |
-| `/playground/` | **port, main 2026-12-12** | 99 | 96 | 100 | 58 | 450 | 490 | 33 | 0.000 | 1351 | 43 | 1638 | 36 | 25 |
+| `/playground/` | **port, main 2026-12-12 (LCP: footer note)** | 99 | 96 | 100 | 58 | 450 | 490 | 33 | 0.000 | 1351 | 43 | 1638 | 36 | 25 |
 | `/playground/` | original, fifth run | 91 | 96 | 100 | 92 | 440 | 1849 | 48 | 0.000 | 1191 | 35 | 1753 | 119 | 13 |
-| `/playground/` | **port, fifth run** | 97 | 96 | 100 | 58 | 474 | 528 | 52 | 0.000 | 1750 | 81 | 1726 | 109 | 25 |
+| `/playground/` | **port, fifth run (LCP: footer note)** | 97 | 96 | 100 | 58 | 474 | 528 | 52 | 0.000 | 1750 | 81 | 1726 | 109 | 25 |
 
 
 ## Fourth run: Hamur main, 2026-12-12
@@ -133,6 +135,29 @@ Hamur `d87b363a9` (`origin/main`, with the idle preload of the app modules chunk
 What changed against "port, fifth run":
 
 - Perf, FCP, TBT, page weight and requests are the same within noise on `/`, `/guides/introduction/`, `/api/object/` and `/blog/` (perf 97, 98, 95, 98 against 98, 98, 95, 98; mobile LCP 2.30, 2.16, 2.45 and 2.05 s against 2.17, 2.17, 2.47 and 2.07 s). The idle fetch is the same (`/` 456 -> 458 KB).
-- `/playground/` is worse: perf 61 against 85, and LCP 12.9 s against 2.0 s. The LCP is now as late as the original's (10.4 s, perf 63); in the run whose element was read it is a late `<span>`, as on the original. Individual runs: 12.9, 9.5 and 13.1 s. The port's source did not change between the runs, so the change comes from Hamur main; its cause was not investigated.
+- `/playground/` is worse: perf 61 against 85, and LCP 12.9 s against 2.0 s. This is not a Hamur change: the port's commit `e9a21fb9` removed the footer's "unofficial copy" note, which had been the LCP element, so the 2.0 s of the earlier runs measured the footer (see the correction at the top). The LCP is now the editor's, as on the original (10.4 s, perf 63). Individual runs: 12.9, 9.5 and 13.1 s.
 - TTFB is as before: 210 to 370 ms for the Worker-first pages (42 ms for the playground, which is a file), against 40 to 130 ms. `curl` from the instance, 8 requests of `/guides/introduction/` each: port 64 to 385 ms (median about 240), original 31 to 74 ms.
 - The port's SEO is 61, 54, 61, 61, 58 on Lighthouse's own checks, as before; the demo is `noindex`.
+
+## Seventh run: Hamur main, 2026-12-13
+
+Hamur `d3e1524ef` (`origin/main`, with the idle preload started only after the page's own files have finished loading, productdevbook/hamur#356): packages `0.0.0-preview-d3e1524`, built as in the sixth run; the port built (`build.cloudflare:demo`) and deployed unchanged to the same Worker (version `b664a1aa-59a8-4678-ae85-8f64b75cd1f8`). Fresh Namespace instance (8 vCPU, 16 GB, Chromium 149, Node 24.22), Lighthouse 12.8.2, mobile, 3 rounds with both sites in each round, medians.
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original, seventh run | 97 | 96 | 100 | 92 | 1385 | 2432 | 0 | 0.000 | 1385 | 74 | 1575 | 113 | 13 |
+| `/` | **port, seventh run** | 98 | 96 | 100 | 61 | 1567 | 2157 | 0 | 0.000 | 1613 | 217 | 458 | 89 | 24 |
+| `/guides/introduction/` | original, seventh run | 97 | 96 | 100 | 85 | 1384 | 2437 | 0 | 0.000 | 1384 | 59 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, seventh run** | 98 | 96 | 100 | 54 | 1773 | 2156 | 3 | 0.000 | 1773 | 261 | 518 | 125 | 49 |
+| `/api/object/` | original, seventh run | 92 | 96 | 100 | 92 | 2002 | 3052 | 30 | 0.000 | 2002 | 109 | 1667 | 112 | 133 |
+| `/api/object/` | **port, seventh run** | 96 | 96 | 100 | 61 | 2074 | 2449 | 89 | 0.000 | 2074 | 283 | 592 | 127 | 121 |
+| `/blog/` | original, seventh run | 98 | 100 | 100 | 92 | 1107 | 2297 | 3 | 0.000 | 1107 | 52 | 1558 | 115 | 13 |
+| `/blog/` | **port, seventh run** | 99 | 100 | 100 | 61 | 1576 | 2038 | 0 | 0.000 | 1576 | 192 | 444 | 88 | 29 |
+| `/playground/` | original, seventh run | 64 | 96 | 100 | 92 | 1069 | 10369 | 344 | 0.000 | 4433 | 30 | 1753 | 119 | 13 |
+| `/playground/` | **port, seventh run** | 63 | 96 | 100 | 58 | 1555 | 10094 | 292 | 0.000 | 5956 | 57 | 1729 | 114 | 25 |
+
+What changed against "port, sixth run":
+
+- The four pages other than the playground are the same within noise (perf 98, 98, 96, 99; LCP 2.16, 2.16, 2.45 and 2.04 s against 2.30, 2.16, 2.45 and 2.05 s; page weight and requests unchanged).
+- `/playground/`: perf 63 against the original's 64, LCP 10.1 s (runs 10.1, 10.0, 10.2 s) against 10.4 s. Both are the editor's first text (Monaco's `div.view-line > span`) and the two sites are equal. The fifth run's 2.0 s was the footer note (correction at the top).
+- TTFB: 190 to 280 ms on the port's Worker-first pages, 30 to 109 ms on the original; `curl` of `/guides/introduction/`, 8 requests: port 40 to 390 ms, original 36 to 97 ms.

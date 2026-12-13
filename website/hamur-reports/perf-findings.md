@@ -9,6 +9,8 @@ on Hamur main with the fixes below (section 5). Where a number appears twice, th
 Status after the third run: causes 1 to 5 are fixed and measured in the deployed port. The second run's full document load on
 every click (section 5.5) was a build error, not a Hamur fault, and is gone.
 
+**Correction (2026-12-13, section 9).** The port's `/playground/` LCP of about 2.0 s in every run before the sixth measured the footer's "unofficial copy" note, not the editor, so no statement here that the playground's LCP went from 10.4 s to 2.0 s, or beats the original's, holds. The other four pages are not affected.
+
 ## Summary
 
 | #   | Status | Cause                                                                                                       | Where                                                                    | Cost measured                                                                                   | Fix (recommended)                                                                                                    |
@@ -337,7 +339,7 @@ The full tables are in `lighthouse.md`. Medians of 3, port before -> now, origin
 | `/guides/introduction/` | mobile | 96 -> 98 (97) | 1955 -> 1719 (1375) | 2405 -> 2169 (2417) | 50 -> 24 (0) | 1064 -> 294 (37) |
 | `/api/object/` | mobile | 93 -> 94 (95) | 2181 -> 2008 (1983) | 2631 -> 2458 (2586) | 125 -> 71 (100) | 761 -> 191 (122) |
 | `/blog/` | mobile | 96 -> 98 (98) | 1978 -> 1591 (1080) | 2391 -> 2045 (2274) | 0 -> 0 (0) | 652 -> 330 (49) |
-| `/playground/` | mobile | 79 -> 81 (59) | 1736 -> 1569 (1487) | 2186 -> 1987 (10411) | 552 -> 559 (483) | 126 -> 56 (35) |
+| `/playground/` | mobile | 79 -> 81 (59) | 1736 -> 1569 (1487) | 2186 -> 1987 (10411), footer note, see section 9 | 552 -> 559 (483) | 126 -> 56 (35) |
 | `/` | desktop | 100 -> 100 (100) | 531 -> 468 (308) | 616 -> 556 (615) | 0 -> 0 (0) | 682 -> 235 (48) |
 | `/guides/introduction/` | desktop | 100 -> 100 (100) | 515 -> 503 (362) | 555 -> 543 (658) | 0 -> 0 (0) | 497 -> 229 (49) |
 | `/api/object/` | desktop | 100 -> 100 (100) | 617 -> 531 (571) | 657 -> 571 (699) | 0 -> 0 (0) | 499 -> 199 (145) |
@@ -480,8 +482,35 @@ Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, median of 7):
 
 The port's first click after idle is 0.84x the original's (fifth run 1.17x), and the idle fetch is the same as in the fifth run (518 KB). The instance moves the original by 0.1 s between runs, so only the same-run ratio counts. No click was a full document load in any of the 28 runs of `nav.mjs` and 14 of `nav-idle.mjs`.
 
-Lighthouse mobile (`lighthouse.md`): perf 97, 98, 95, 98, 61 (fifth run 98, 98, 95, 98, 85), LCP 2.30, 2.16, 2.45, 2.05 and 12.9 s (2.17, 2.17, 2.47, 2.07, 2.00 s), FCP 1.64, 1.79, 2.02, 1.59 and 1.61 s (1.57, 1.72, 2.09, 1.67, 1.63 s). The first four pages are unchanged within noise. The playground's LCP moved from 2.0 s to 12.9, 9.5 and 13.1 s (the original's is 10.4 s); the port's source did not change, and the cause was not investigated.
+Lighthouse mobile (`lighthouse.md`): perf 97, 98, 95, 98, 61 (fifth run 98, 98, 95, 98, 85), LCP 2.30, 2.16, 2.45, 2.05 and 12.9 s (2.17, 2.17, 2.47, 2.07, 2.00 s), FCP 1.64, 1.79, 2.02, 1.59 and 1.61 s (1.57, 1.72, 2.09, 1.67, 1.63 s). The first four pages are unchanged within noise. The playground's LCP of the earlier runs (2.0 s) measured the footer's "unofficial copy" note, which the port's commit `e9a21fb9` removed; the 9.5 to 13 s are the editor's, as on the original (10.4 s). This was not a Hamur regression (section 9).
 
 TTFB: Lighthouse 210 to 370 ms on the port's Worker-first pages (fifth run 200 to 390 ms), 40 to 130 ms on the original. `curl` from the instance, 8 requests of `/guides/introduction/` each: port 64 to 385 ms (a warm isolate answers in about 65 ms, a cold one in 190 to 385 ms), original 31 to 74 ms.
 
 Checks on the deployed port: `/blog/valibot-v1.6-release-notes/` has one `<script id="qwikloader">`, in `<head>` (offset 3,352, before `</head>` at 10,525), none in the content (fixed by #354); a 404 (`/nope/`, `/guides/nope/`, `/api/nope/`) has one `canonical` and one `og:url`, both `https://valibot.dev/404.html`, which are the port's own from `_not-found.tsx`, and Hamur adds none of the requested path (fixed by #349); `/guides/` answers 302. The port keeps its `_not-found.tsx` tags, because they match valibot.dev's `404.html`.
+
+## 9. Seventh run: Hamur main, 2026-12-13
+
+Hamur `d3e1524ef`, packages `0.0.0-preview-d3e1524`, port built with `build.cloudflare:demo` unchanged and redeployed to the same Worker (version `b664a1aa-59a8-4678-ae85-8f64b75cd1f8`), fresh Namespace instance (8 vCPU, 16 GB), original and port interleaved in 7 rounds. This main starts the idle preload only after the page's own files have finished loading (productdevbook/hamur#356). Lighthouse (12.8.2, 3 rounds, mobile): `lighthouse.md`.
+
+**The playground's earlier LCP was the footer.** The port's LCP on `/playground/` of about 2.0 s (first to fifth run; 0.5 s on desktop) measured the footer's "unofficial copy" note, a `<p>`. The port's commit `e9a21fb9` removed that note, which is why the sixth run showed 12.9 s: the port's source changed, Hamur did not regress. The LCP element is now Monaco's `div.view-line > span`, as on valibot.dev, and the two sites are equal (10.1 s against 10.4 s, perf 63 against 64). Sections 5 and 6, and the playground's perf scores of 79 to 85, must be read with this: the port never was faster than the original on the playground.
+
+Clicks (`nav.mjs`, path installation -> `/api/` -> `/api/object/`, painted ms, median of 7; none was a full document load). The instance was noisier than in the sixth run (the first mobile click of the port ranges 641 to 1,715 ms, the original's 764 to 1,506 ms), so read the medians as equal where they are close:
+
+| Step | desktop original | desktop port | mobile original | mobile port |
+| ---- | ---------------- | ------------ | --------------- | ----------- |
+| `/guides/installation/` (first click) | 219 (sixth run 218) | 144 (162) | 897 (917) | 915 (727) |
+| `/api/` | 120 | 105 | 253 (267) | 447 (431) |
+| `/api/object/` | 128 | 213 | 517 (593) | 962 (850) |
+
+The first click on the port makes 17 requests and 20 KB, the original 8 and 4 KB; later clicks are 6 requests (13 on `/api/`) and 7 to 9 KB on the port.
+
+Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, median of 7):
+
+| Site | Load | Fetched in 5 s idle | First click painted | Click requests / KB |
+| ---- | ---- | ------------------- | ------------------- | ------------------- |
+| original | 152 KB | 1,568 KB (1,380 KB JS) | 786 ms (1,167 / 786 / 752 / 798 / 830 / 765 / 763) | 8 / 4 |
+| port | 130 KB | 518 KB (383 KB JS) | 666 ms (800 / 647 / 665 / 683 / 727 / 663 / 666) | 17 / 20 |
+
+After idle the port's first click is 0.85x the original's (sixth run 0.84x). Without the idle wait, the first mobile click is a tie (915 against 897 ms); in the sixth run it was 0.79x. The later mobile clicks are 1.8x and 1.9x the original's (sixth run 1.6x and 1.4x), and the idle fetch is unchanged, so #356 changed neither the bytes nor, outside noise, the click times.
+
+Lighthouse mobile: perf 98, 98, 96, 99, 63 (original 97, 97, 92, 98, 64); LCP 2.16, 2.16, 2.45, 2.04 and 10.1 s (original 2.43, 2.44, 3.05, 2.30 and 10.4 s); FCP 1.57, 1.77, 2.07, 1.58 and 1.56 s (original 1.39, 1.38, 2.00, 1.11 and 1.07 s). TTFB: 190 to 280 ms on the port's Worker-first pages, 30 to 109 ms on the original; `curl` of `/guides/introduction/`, 8 requests: port 40 to 390 ms, original 36 to 97 ms.
