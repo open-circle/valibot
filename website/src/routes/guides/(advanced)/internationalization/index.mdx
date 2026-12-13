@@ -19,26 +19,36 @@ The fastest way to get started with i18n is to use Valibot's official translatio
 
 > If you are missing a translation, feel free to open an [issue](https://github.com/open-circle/valibot/issues/new) or pull request on GitHub.
 
-### Import translations
+### Register translations
 
-Each translation in this package is implemented modularly and exported as a submodule. This allows you to import only the translations you actually need to keep your bundle size small.
+To use German throughout your app, register its messages and set the default language once. Existing schemas use the selected language the next time you parse.
 
-{/* prettier-ignore */}
 ```ts
-// Import every translation (not recommended)
-import '@valibot/i18n';
+import { registerLocale } from '@valibot/i18n';
+import * as de from '@valibot/i18n/de';
+import * as v from 'valibot';
 
-// Import every translation for a specific language
-import '@valibot/i18n/de';
-
-// Import only the translation for schema functions
-import '@valibot/i18n/de/schema';
-
-// Import only the translation for a specific pipeline function
-import '@valibot/i18n/de/minLength';
+registerLocale(de);
+v.setGlobalConfig({ lang: de.lang });
 ```
 
-The submodules use sideeffects to load the translations into a global storage that the schema and validation functions access when adding the error message to an issue.
+`registerLocale` includes the whole locale and references every Valibot action it registers, even if your schemas use only a few of them. If you only need individual messages, import them by name and register them directly as shown below. This lets a bundler with tree-shaking omit unused messages and actions.
+
+```ts
+import { minLength, schema } from '@valibot/i18n/de';
+import * as v from 'valibot';
+
+v.setSchemaMessage(schema, 'de');
+v.setSpecificMessage(v.minLength, minLength, 'de');
+```
+
+**Registering all locales at startup is not recommended for browser apps.** The following example loads every non-English translation and registers its messages before the user needs them. Use it when you need every locale available immediately. Valibot uses its built-in messages for `lang: 'en'`. To register the English messages from the package explicitly, import `* as en` from `@valibot/i18n/en` and call `registerLocale(en)`.
+
+```ts
+import { registerAll } from '@valibot/i18n/all';
+
+registerAll();
+```
 
 ### Select language
 
@@ -47,24 +57,68 @@ The language used is then selected by the `lang` configuration. You can set it g
 ```ts
 import * as v from 'valibot';
 
-// Set the language configuration globally
-v.setGlobalConfig({ lang: 'de' });
+// Use the German default set above.
+const Password = v.pipe(v.string(), v.minLength(8));
+v.safeParse(Password, 'abc'); // German length message
 
-// Set the language configuration locally
-v.parse(Schema, input, { lang: 'de' });
+// Use English for this validation.
+v.safeParse(Password, 'abc', { lang: 'en' });
 ```
+
+### Load the active language on demand
+
+**We recommend loading the active language on demand for multilingual sites.** Map each language code to a dynamic import, then register the translations before activating that language. With code splitting enabled, translations for other languages stay out of the initial download and load when the user switches. English uses Valibot's built-in messages and needs no translation download.
+
+```ts
+import { registerLocale } from '@valibot/i18n';
+import * as v from 'valibot';
+
+const loaders = {
+  de: () => import('@valibot/i18n/de'),
+  es: () => import('@valibot/i18n/es'),
+  fr: () => import('@valibot/i18n/fr'),
+  it: () => import('@valibot/i18n/it'),
+  ja: () => import('@valibot/i18n/ja'),
+  ko: () => import('@valibot/i18n/ko'),
+  pl: () => import('@valibot/i18n/pl'),
+  pt: () => import('@valibot/i18n/pt'),
+  ru: () => import('@valibot/i18n/ru'),
+};
+
+type Language = 'en' | keyof typeof loaders;
+let latestRequest = 0;
+
+async function setLanguage(lang: Language) {
+  const request = ++latestRequest;
+  if (lang !== 'en') {
+    const locale = await loaders[lang]();
+    if (request !== latestRequest) return;
+    registerLocale(locale);
+  }
+  v.setGlobalConfig({ lang });
+}
+
+// Use the active language from your router or language picker.
+await setLanguage('ru');
+const Email = v.pipe(v.string(), v.email());
+v.safeParse(Email, 'invalid'); // Russian error message
+```
+
+In a client-side app, call `setLanguage` at startup and whenever the user switches languages. The request check keeps a slower import from overriding a newer selection. Call `await setLanguage('en')` to switch back to English immediately.
+
+If you use `v.cache`, await registration before the first validation in that language. If a cached schema has already returned issues in that language, call `cachedSchema.cache.clear()` after registration so the next validation uses the new messages.
 
 ## Custom translations
 
-You can use the same APIs as [`@valibot/i18n`](https://github.com/open-circle/valibot/tree/main/packages/i18n) to add your own translations to the global storage. Alternatively, you can also pass them directly to a specific schema or validation function as the first optional argument. This can be useful if you want to customize an existing language or define a completely custom language yourself.
+You can use the same APIs as [`@valibot/i18n`](https://github.com/open-circle/valibot/tree/main/packages/i18n) to add your own translations to the global storage. Alternatively, you can also pass them directly to a specific schema or validation function as the optional message argument. This can be useful if you want to customize an existing language or define a completely custom language yourself.
 
 > You can either enter the translations manually or use an i18n library like [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs).
 
 ### Set translations globally
 
-You can add translations with <Link href="/api/setGlobalMessage/">`setGlobalMessage`</Link>, <Link href="/api/setSchemaMessage/">`setSchemaMessage`</Link> and <Link href="/api/setSpecificMessage/">`setSpecificMessage`</Link> in three different hierarchy levels. When creating an issue, Valibot first checks if a specific translation is available, then the translation for schema functions, and finally the global translation.
+You can add translations with <Link href="/api/setGlobalMessage/">`setGlobalMessage`</Link>, <Link href="/api/setSchemaMessage/">`setSchemaMessage`</Link> and <Link href="/api/setSpecificMessage/">`setSpecificMessage`</Link> in three different hierarchy levels. Among these registered messages, a function-specific message takes precedence. Schema issues can also use the registered schema message. The global message is the fallback for both schemas and actions.
 
-Unlike the official translations, you do not need to import an `@valibot/i18n` submodule for this. The `lang` value is just a key that Valibot uses to look up the registered translations. Therefore, it can be any string you want.
+Custom messages can be registered directly through `valibot`. The `lang` value is just a key that Valibot uses to look up the registered translations. Therefore, it can be any string you want.
 
 ```ts
 import * as v from 'valibot';
@@ -72,7 +126,7 @@ import * as v from 'valibot';
 // Set the translation globally (can be used as a fallback)
 v.setGlobalMessage((issue) => `Invalid input: ...`, 'custom');
 
-// Set the translation globally for every schema functions
+// Set the translation globally for all schema functions
 v.setSchemaMessage((issue) => `Invalid type: ...`, 'custom');
 
 // Set the translation globally for a specific function
@@ -84,7 +138,7 @@ v.setGlobalConfig({ lang: 'custom' });
 
 ### Set translations locally
 
-If you prefer to define the translations individually, you can pass them as the first optional argument to schema and validation functions. We recommend using an i18n library like [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) in this case.
+A message passed directly to a schema or validation function takes precedence over registered translations. For example, passing the German `minLength` message to `v.minLength(8, minLength)` keeps that validation message in German even when you parse with `lang: 'en'`. We recommend using an i18n library like [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) in this case.
 
 {/* prettier-ignore */}
 ```ts

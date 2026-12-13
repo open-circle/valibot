@@ -2,123 +2,152 @@
 
 The official i18n translations for Valibot. See the [internationalization guide](https://valibot.dev/guides/internationalization/) for more details.
 
+## Usage
+
+`registerLocale(de)` makes German messages available. Valibot uses English by default. Select a language once for the application with `setGlobalConfig`, or pass `lang` to `parse` or `safeParse` for a single validation. The same schema works for every language.
+
+```js
+import { registerLocale } from '@valibot/i18n';
+import * as de from '@valibot/i18n/de';
+import { minLength as ruMinLength } from '@valibot/i18n/ru';
+import * as v from 'valibot';
+
+registerLocale(de);
+const Name = v.pipe(v.string(), v.minLength(3, ruMinLength));
+
+v.setGlobalConfig({ lang: 'de' });
+v.safeParse(Name, 42); // German by default
+v.safeParse(Name, 42, { lang: 'en' }); // English for this call
+v.safeParse(Name, 'Al'); // Russian for the minLength issue
+```
+
+Passing `ruMinLength` directly to the action makes that message Russian for every language setting. To let `lang` select it, register it once with `v.setSpecificMessage(v.minLength, ruMinLength, 'ru')` and use `v.minLength(3)` in the schema.
+
+When migrating from side-effect imports, replace `import '@valibot/i18n/de'` with the explicit registration above. For a single message, replace a path such as `@valibot/i18n/de/minLength` with a named import from `@valibot/i18n/de`.
+
+**We recommend loading the active language on demand for multilingual apps.** With code splitting, users download translations only for the languages they select. See the [language switcher example](https://valibot.dev/guides/internationalization/#load-the-active-language-on-demand).
+
+**Registering all locales at startup is not recommended for browser apps.** If you previously used `import '@valibot/i18n'` and need all translations immediately, call `registerAll()` from `@valibot/i18n/all`. This includes every non-English locale in the initial download.
+
+This version of `@valibot/i18n` supports ESM only and requires Valibot `^1.6.0`.
+
 ## Current status
 
-Valibot ships English messages by default, so this package publishes translated submodules for the languages below.
+Valibot provides built-in English messages when you select `{ lang: 'en' }`. Calling `registerAll()` leaves those messages in place. To use the package’s English messages explicitly, import the locale and register it:
 
-| Language               | Pull Request         | Status |
-| ---------------------- | -------------------- | ------ |
-| Arabic (ar)            | [#527][pr-527-url]   | ✅     |
-| Azerbaijani (az)       | [#1409][pr-1409-url] | ✅     |
-| Catalan (ca)           | [#652][pr-652-url]   | ✅     |
-| Chinese (zh-CN)        | [#419][pr-419-url]   | ✅     |
-| Chinese (zh-TW)        | [#427][pr-427-url]   | ✅     |
-| Czech (cs)             | [#886][pr-886-url]   | ✅     |
-| Dutch (nl)             | [#438][pr-438-url]   | ✅     |
-| English (en)           | [#397][pr-397-url]   | ✅     |
-| Farsi (fa)             | [#838][pr-838-url]   | ✅     |
-| Finnish (fi)           | [#1318][pr-1318-url] | ✅     |
-| French (fr)            | [#418][pr-418-url]   | ✅     |
-| German (de)            | [#397][pr-397-url]   | ✅     |
-| Greek (el)             | [#1311][pr-1311-url] | ✅     |
-| Hungarian (hu)         | [#560][pr-560-url]   | ✅     |
-| Indonesian (id)        | [#683][pr-683-url]   | ✅     |
-| Italian (it)           | [#605][pr-605-url]   | ✅     |
-| Japanese (ja)          | [#431][pr-431-url]   | ✅     |
-| Kinyarwanda (rw)       | [#1489][pr-1489-url] | ✅     |
-| Korean (ko)            | [#1306][pr-1306-url] | ✅     |
-| Mongolian (mn)         | [#1224][pr-1224-url] | ✅     |
-| Norwegian (nb)         | [#439][pr-439-url]   | ✅     |
-| Norwegian Nynorsk (nn) | [#1512][pr-1512-url] | ✅     |
-| Polish (pl)            | [#584][pr-584-url]   | ✅     |
-| Portuguese (pt)        | [#509][pr-509-url]   | ✅     |
-| Romanian (ro)          | [#472][pr-472-url]   | ✅     |
-| Russian (ru)           | [#434][pr-434-url]   | ✅     |
-| Slovak (sk)            | [#1334][pr-1334-url] | ✅     |
-| Slovenian (sl)         | [#422][pr-422-url]   | ✅     |
-| Spanish (es)           | [#581][pr-581-url]   | ✅     |
-| Swedish (sv)           | [#606][pr-606-url]   | ✅     |
-| Turkish (tr)           | [#549][pr-549-url]   | ✅     |
-| Ukrainian (uk)         | [#423][pr-423-url]   | ✅     |
-| Uzbek (uz)             | [#1452][pr-1452-url] | ✅     |
-| Vietnamese (vi)        | [#951][pr-951-url]   | ✅     |
+```ts
+import { registerLocale } from '@valibot/i18n';
+import * as en from '@valibot/i18n/en';
 
-The deprecated `kr` submodule remains available as an alias of `ko` for compatibility, but new integrations should use `ko`.
+registerLocale(en);
+```
 
-[pr-397-url]: https://github.com/open-circle/valibot/pull/397
-[pr-418-url]: https://github.com/open-circle/valibot/pull/418
-[pr-419-url]: https://github.com/open-circle/valibot/pull/419
-[pr-422-url]: https://github.com/open-circle/valibot/pull/422
-[pr-423-url]: https://github.com/open-circle/valibot/pull/423
-[pr-427-url]: https://github.com/open-circle/valibot/pull/427
-[pr-431-url]: https://github.com/open-circle/valibot/pull/431
-[pr-434-url]: https://github.com/open-circle/valibot/pull/434
-[pr-438-url]: https://github.com/open-circle/valibot/pull/438
-[pr-439-url]: https://github.com/open-circle/valibot/pull/439
-[pr-472-url]: https://github.com/open-circle/valibot/pull/472
-[pr-509-url]: https://github.com/open-circle/valibot/pull/509
-[pr-527-url]: https://github.com/open-circle/valibot/pull/527
-[pr-549-url]: https://github.com/open-circle/valibot/pull/549
-[pr-560-url]: https://github.com/open-circle/valibot/pull/560
-[pr-581-url]: https://github.com/open-circle/valibot/pull/581
-[pr-584-url]: https://github.com/open-circle/valibot/pull/584
-[pr-605-url]: https://github.com/open-circle/valibot/pull/605
-[pr-606-url]: https://github.com/open-circle/valibot/pull/606
-[pr-652-url]: https://github.com/open-circle/valibot/pull/652
-[pr-683-url]: https://github.com/open-circle/valibot/pull/683
-[pr-838-url]: https://github.com/open-circle/valibot/pull/838
-[pr-886-url]: https://github.com/open-circle/valibot/pull/886
-[pr-951-url]: https://github.com/open-circle/valibot/pull/951
-[pr-1224-url]: https://github.com/open-circle/valibot/pull/1224
-[pr-1306-url]: https://github.com/open-circle/valibot/pull/1306
-[pr-1311-url]: https://github.com/open-circle/valibot/pull/1311
-[pr-1318-url]: https://github.com/open-circle/valibot/pull/1318
-[pr-1334-url]: https://github.com/open-circle/valibot/pull/1334
-[pr-1409-url]: https://github.com/open-circle/valibot/pull/1409
-[pr-1452-url]: https://github.com/open-circle/valibot/pull/1452
-[pr-1489-url]: https://github.com/open-circle/valibot/pull/1489
-[pr-1512-url]: https://github.com/open-circle/valibot/pull/1512
+| Language               | Status |
+| ---------------------- | ------ |
+| Arabic (ar)            | ✅     |
+| Azerbaijani (az)       | ✅     |
+| Catalan (ca)           | ✅     |
+| Chinese (zh-CN)        | ✅     |
+| Chinese (zh-TW)        | ✅     |
+| Czech (cs)             | ✅     |
+| Dutch (nl)             | ✅     |
+| English (en)           | ✅     |
+| Farsi (fa)             | ✅     |
+| Finnish (fi)           | ✅     |
+| French (fr)            | ✅     |
+| German (de)            | ✅     |
+| Greek (el)             | ✅     |
+| Hungarian (hu)         | ✅     |
+| Indonesian (id)        | ✅     |
+| Italian (it)           | ✅     |
+| Japanese (ja)          | ✅     |
+| Kinyarwanda (rw)       | ✅     |
+| Korean (ko)            | ✅     |
+| Mongolian (mn)         | ✅     |
+| Norwegian (nb)         | ✅     |
+| Norwegian Nynorsk (nn) | ✅     |
+| Polish (pl)            | ✅     |
+| Portuguese (pt)        | ✅     |
+| Romanian (ro)          | ✅     |
+| Russian (ru)           | ✅     |
+| Slovak (sk)            | ✅     |
+| Slovenian (sl)         | ✅     |
+| Spanish (es)           | ✅     |
+| Swedish (sv)           | ✅     |
+| Turkish (tr)           | ✅     |
+| Ukrainian (uk)         | ✅     |
+| Uzbek (uz)             | ✅     |
+| Vietnamese (vi)        | ✅     |
 
 ## Getting started
 
-Step 1: Clone repository
+Clone the repository and enter the workspace.
 
 ```bash
 git clone git@github.com:open-circle/valibot.git
+cd valibot
 ```
 
-Step 2: Install dependencies
+Install the workspace dependencies and enter the i18n package.
 
 ```bash
 pnpm install
+cd packages/i18n
 ```
 
-Step 3: Build core library
+## Add a language
+
+### 1. Copy the English template
+
+From `packages/i18n`, copy the [English template](./src/locales/en.ts) to a file named after the language code. Replace `<code>` with the new language code:
 
 ```bash
-cd ./library && pnpm build
+cp src/locales/en.ts 'src/locales/<code>.ts'
 ```
 
-Step 4: Change to directory
+### 2. Translate the messages
+
+In the copy, change `export const lang = 'en'` to the new language code. Translate the text of each message, keeping the exported names and the `${issue.expected}` and `${issue.received}` placeholders wherever they appear. You can reorder the placeholders to suit the language. English uses the core-provided `issue.message` for schema errors; when adding a language, supply a localized `schema` formatter as in [src/locales/ru.ts](./src/locales/ru.ts).
+
+For example, the template defines `minLength` as:
+
+```ts
+export const minLength: Message = (issue) =>
+  `Invalid length: Expected ${issue.expected} but received ${issue.received}`;
+```
+
+The [Russian locale](./src/locales/ru.ts) translates the same message as follows:
+
+```ts
+export const minLength: Message = (issue) =>
+  `Неправильная длина: ожидалось ${issue.expected}, получено ${issue.received}`;
+```
+
+Calling `registerLocale` registers the locale’s schema message and all its action messages.
+
+### 3. Make the language available
+
+- In [src/all.ts](./src/all.ts), import the new module alongside the other languages and call `registerLocale` with it inside `registerAll()`. Follow the existing `ru` entry.
+- In [package.json](./package.json), copy an existing language entry under `exports`. Use the key `"./<code>"`, set `import.types` to `"./dist/locales/<code>.d.ts"` and `import.default` to `"./dist/locales/<code>.js"`.
+- In [deno.json](./deno.json), add `"./<code>": "./src/locales/<code>.ts"` under `exports`.
+- Add the language to the [current status table](#current-status).
+
+### 4. Check the translation
+
+Run `pnpm build` from `packages/i18n`. TypeScript checks that each locale passed to `registerLocale` supplies the required messages.
+
+Try the following example from the same directory. It uses Russian. Substitute your locale and its code to check your translation.
 
 ```bash
-cd ../packages/i18n
+node --input-type=module <<'JS'
+import { registerLocale } from '@valibot/i18n';
+import * as ru from '@valibot/i18n/ru';
+import * as v from 'valibot';
+
+registerLocale(ru);
+const schema = v.pipe(v.string(), v.minLength(8));
+console.log(v.safeParse(schema, 'abc', { lang: 'ru' }).issues[0].message);
+JS
 ```
 
-## Add language
-
-1. Add the ISO code to `src/types.ts`
-2. Duplicate `src/en.ts` and change file name to ISO code
-3. Change ISO code and translate messages in new file
-4. Import new language file in `scripts/build-npm.ts` and `scripts/build-jsr.ts`
-5. Add the new import to the `languages` array
-6. Update the "Current status" table in this README
-
-## Build library
-
-Execute build script
-
-```bash
-pnpm build.npm      # for npm
-pnpm build.jsr      # for JSR
-```
+When adding or renaming an action message across languages, update its reference in `actions` in [src/index.ts](./src/index.ts) and update every locale, including the English template.

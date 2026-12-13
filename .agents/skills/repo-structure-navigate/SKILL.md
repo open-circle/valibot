@@ -155,7 +155,7 @@ Use `library/playground.ts` for quick experimentation.
 | Method implementation | `library/src/methods/[name]/[name].ts`         |
 | Type definitions      | `library/src/types/`                           |
 | Internal utilities    | `library/src/utils/`                           |
-| Error messages (i18n) | `packages/i18n/[lang]/`                        |
+| Error messages (i18n) | `packages/i18n/src/locales/[lang].ts`          |
 | API docs page         | `website/src/routes/api/(category)/[name]/`    |
 | Guide page            | `website/src/routes/guides/(category)/[name]/` |
 | Tests                 | Same directory as source, `.test.ts` suffix    |

@@ -1,15 +1,14 @@
 {
   "compilerOptions": {
     "strict": true,
-    "lib": ["ESNext", "DOM"],
-    "target": "ES2020",
-    "module": "ESNext",
-    "moduleResolution": "node",
-    "allowImportingTsExtensions": true,
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "skipLibCheck": true,
-    "noEmit": true
+    "module": "NodeNext",
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true
   },
-  "include": ["scripts", "src"]
+  "include": ["src"]
 }

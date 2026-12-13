@@ -1,0 +1,48 @@
+{
+  "name": "@valibot/i18n",
+  "version": "1.4.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./all": "./src/all.ts",
+    "./ar": "./src/locales/ar.ts",
+    "./az": "./src/locales/az.ts",
+    "./ca": "./src/locales/ca.ts",
+    "./cs": "./src/locales/cs.ts",
+    "./de": "./src/locales/de.ts",
+    "./el": "./src/locales/el.ts",
+    "./en": "./src/locales/en.ts",
+    "./es": "./src/locales/es.ts",
+    "./fa": "./src/locales/fa.ts",
+    "./fi": "./src/locales/fi.ts",
+    "./fr": "./src/locales/fr.ts",
+    "./hu": "./src/locales/hu.ts",
+    "./id": "./src/locales/id.ts",
+    "./it": "./src/locales/it.ts",
+    "./ja": "./src/locales/ja.ts",
+    "./ko": "./src/locales/ko.ts",
+    "./mn": "./src/locales/mn.ts",
+    "./nb": "./src/locales/nb.ts",
+    "./nl": "./src/locales/nl.ts",
+    "./nn": "./src/locales/nn.ts",
+    "./pl": "./src/locales/pl.ts",
+    "./pt": "./src/locales/pt.ts",
+    "./ro": "./src/locales/ro.ts",
+    "./ru": "./src/locales/ru.ts",
+    "./rw": "./src/locales/rw.ts",
+    "./sk": "./src/locales/sk.ts",
+    "./sl": "./src/locales/sl.ts",
+    "./sv": "./src/locales/sv.ts",
+    "./tr": "./src/locales/tr.ts",
+    "./uk": "./src/locales/uk.ts",
+    "./uz": "./src/locales/uz.ts",
+    "./vi": "./src/locales/vi.ts",
+    "./zh-CN": "./src/locales/zh-CN.ts",
+    "./zh-TW": "./src/locales/zh-TW.ts"
+  },
+  "imports": {
+    "valibot": "jsr:@valibot/valibot@^1.6.0"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "README.md", "LICENSE.md"]
+  }
+}

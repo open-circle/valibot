@@ -16,756 +16,241 @@
     "internationalization"
   ],
   "type": "module",
-  "main": "./index.mjs",
-  "types": "./index.d.mts",
-  "sideEffects": true,
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "lint": "tsc --noEmit",
-    "build.npm": "tsm ./scripts/build-npm.ts",
-    "build.jsr": "tsm ./scripts/build-jsr.ts"
+    "build": "tsc",
+    "prepack": "tsc"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
-    "tsm": "^2.3.0",
     "typescript": "^5.9.3",
-    "valibot": "^1.5.0"
+    "valibot": "^1.6.0"
   },
   "peerDependencies": {
     "valibot": "^1.6.0"
   },
   "files": [
-    "index.ts",
-    "index.mjs",
-    "index.cjs",
-    "index.d.mts",
-    "index.d.cts",
-    "ar",
-    "az",
-    "ca",
-    "cs",
-    "de",
-    "el",
-    "es",
-    "fa",
-    "fi",
-    "fr",
-    "hu",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "kr",
-    "mn",
-    "nb",
-    "nl",
-    "nn",
-    "pl",
-    "pt",
-    "ro",
-    "ru",
-    "rw",
-    "sk",
-    "sl",
-    "sv",
-    "tr",
-    "uk",
-    "uz",
-    "vi",
-    "zh-CN",
-    "zh-TW"
+    "dist"
   ],
   "exports": {
     ".": {
       "import": {
-        "types": "./index.d.mts",
-        "default": "./index.mjs"
-      },
-      "require": {
-        "types": "./index.d.cts",
-        "default": "./index.cjs"
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./all": {
+      "import": {
+        "types": "./dist/all.d.ts",
+        "default": "./dist/all.js"
       }
     },
     "./ar": {
       "import": {
-        "types": "./ar/index.d.mts",
-        "default": "./ar/index.mjs"
-      },
-      "require": {
-        "types": "./ar/index.d.cts",
-        "default": "./ar/index.cjs"
-      }
-    },
-    "./ar/*": {
-      "import": {
-        "types": "./ar/*.d.mts",
-        "default": "./ar/*.mjs"
-      },
-      "require": {
-        "types": "./ar/*.d.cts",
-        "default": "./ar/*.cjs"
+        "types": "./dist/locales/ar.d.ts",
+        "default": "./dist/locales/ar.js"
       }
     },
     "./az": {
       "import": {
-        "types": "./az/index.d.mts",
-        "default": "./az/index.mjs"
-      },
-      "require": {
-        "types": "./az/index.d.cts",
-        "default": "./az/index.cjs"
-      }
-    },
-    "./az/*": {
-      "import": {
-        "types": "./az/*.d.mts",
-        "default": "./az/*.mjs"
-      },
-      "require": {
-        "types": "./az/*.d.cts",
-        "default": "./az/*.cjs"
+        "types": "./dist/locales/az.d.ts",
+        "default": "./dist/locales/az.js"
       }
     },
     "./ca": {
       "import": {
-        "types": "./ca/index.d.mts",
-        "default": "./ca/index.mjs"
-      },
-      "require": {
-        "types": "./ca/index.d.cts",
-        "default": "./ca/index.cjs"
-      }
-    },
-    "./ca/*": {
-      "import": {
-        "types": "./ca/*.d.mts",
-        "default": "./ca/*.mjs"
-      },
-      "require": {
-        "types": "./ca/*.d.cts",
-        "default": "./ca/*.cjs"
+        "types": "./dist/locales/ca.d.ts",
+        "default": "./dist/locales/ca.js"
       }
     },
     "./cs": {
       "import": {
-        "types": "./cs/index.d.mts",
-        "default": "./cs/index.mjs"
-      },
-      "require": {
-        "types": "./cs/index.d.cts",
-        "default": "./cs/index.cjs"
-      }
-    },
-    "./cs/*": {
-      "import": {
-        "types": "./cs/*.d.mts",
-        "default": "./cs/*.mjs"
-      },
-      "require": {
-        "types": "./cs/*.d.cts",
-        "default": "./cs/*.cjs"
+        "types": "./dist/locales/cs.d.ts",
+        "default": "./dist/locales/cs.js"
       }
     },
     "./de": {
       "import": {
-        "types": "./de/index.d.mts",
-        "default": "./de/index.mjs"
-      },
-      "require": {
-        "types": "./de/index.d.cts",
-        "default": "./de/index.cjs"
-      }
-    },
-    "./de/*": {
-      "import": {
-        "types": "./de/*.d.mts",
-        "default": "./de/*.mjs"
-      },
-      "require": {
-        "types": "./de/*.d.cts",
-        "default": "./de/*.cjs"
+        "types": "./dist/locales/de.d.ts",
+        "default": "./dist/locales/de.js"
       }
     },
     "./el": {
       "import": {
-        "types": "./el/index.d.mts",
-        "default": "./el/index.mjs"
-      },
-      "require": {
-        "types": "./el/index.d.cts",
-        "default": "./el/index.cjs"
+        "types": "./dist/locales/el.d.ts",
+        "default": "./dist/locales/el.js"
       }
     },
-    "./el/*": {
+    "./en": {
       "import": {
-        "types": "./el/*.d.mts",
-        "default": "./el/*.mjs"
-      },
-      "require": {
-        "types": "./el/*.d.cts",
-        "default": "./el/*.cjs"
+        "types": "./dist/locales/en.d.ts",
+        "default": "./dist/locales/en.js"
       }
     },
     "./es": {
       "import": {
-        "types": "./es/index.d.mts",
-        "default": "./es/index.mjs"
-      },
-      "require": {
-        "types": "./es/index.d.cts",
-        "default": "./es/index.cjs"
-      }
-    },
-    "./es/*": {
-      "import": {
-        "types": "./es/*.d.mts",
-        "default": "./es/*.mjs"
-      },
-      "require": {
-        "types": "./es/*.d.cts",
-        "default": "./es/*.cjs"
+        "types": "./dist/locales/es.d.ts",
+        "default": "./dist/locales/es.js"
       }
     },
     "./fa": {
       "import": {
-        "types": "./fa/index.d.mts",
-        "default": "./fa/index.mjs"
-      },
-      "require": {
-        "types": "./fa/index.d.cts",
-        "default": "./fa/index.cjs"
-      }
-    },
-    "./fa/*": {
-      "import": {
-        "types": "./fa/*.d.mts",
-        "default": "./fa/*.mjs"
-      },
-      "require": {
-        "types": "./fa/*.d.cts",
-        "default": "./fa/*.cjs"
+        "types": "./dist/locales/fa.d.ts",
+        "default": "./dist/locales/fa.js"
       }
     },
     "./fi": {
       "import": {
-        "types": "./fi/index.d.mts",
-        "default": "./fi/index.mjs"
-      },
-      "require": {
-        "types": "./fi/index.d.cts",
-        "default": "./fi/index.cjs"
-      }
-    },
-    "./fi/*": {
-      "import": {
-        "types": "./fi/*.d.mts",
-        "default": "./fi/*.mjs"
-      },
-      "require": {
-        "types": "./fi/*.d.cts",
-        "default": "./fi/*.cjs"
+        "types": "./dist/locales/fi.d.ts",
+        "default": "./dist/locales/fi.js"
       }
     },
     "./fr": {
       "import": {
-        "types": "./fr/index.d.mts",
-        "default": "./fr/index.mjs"
-      },
-      "require": {
-        "types": "./fr/index.d.cts",
-        "default": "./fr/index.cjs"
-      }
-    },
-    "./fr/*": {
-      "import": {
-        "types": "./fr/*.d.mts",
-        "default": "./fr/*.mjs"
-      },
-      "require": {
-        "types": "./fr/*.d.cts",
-        "default": "./fr/*.cjs"
+        "types": "./dist/locales/fr.d.ts",
+        "default": "./dist/locales/fr.js"
       }
     },
     "./hu": {
       "import": {
-        "types": "./hu/index.d.mts",
-        "default": "./hu/index.mjs"
-      },
-      "require": {
-        "types": "./hu/index.d.cts",
-        "default": "./hu/index.cjs"
-      }
-    },
-    "./hu/*": {
-      "import": {
-        "types": "./hu/*.d.mts",
-        "default": "./hu/*.mjs"
-      },
-      "require": {
-        "types": "./hu/*.d.cts",
-        "default": "./hu/*.cjs"
+        "types": "./dist/locales/hu.d.ts",
+        "default": "./dist/locales/hu.js"
       }
     },
     "./id": {
       "import": {
-        "types": "./id/index.d.mts",
-        "default": "./id/index.mjs"
-      },
-      "require": {
-        "types": "./id/index.d.cts",
-        "default": "./id/index.cjs"
-      }
-    },
-    "./id/*": {
-      "import": {
-        "types": "./id/*.d.mts",
-        "default": "./id/*.mjs"
-      },
-      "require": {
-        "types": "./id/*.d.cts",
-        "default": "./id/*.cjs"
+        "types": "./dist/locales/id.d.ts",
+        "default": "./dist/locales/id.js"
       }
     },
     "./it": {
       "import": {
-        "types": "./it/index.d.mts",
-        "default": "./it/index.mjs"
-      },
-      "require": {
-        "types": "./it/index.d.cts",
-        "default": "./it/index.cjs"
-      }
-    },
-    "./it/*": {
-      "import": {
-        "types": "./it/*.d.mts",
-        "default": "./it/*.mjs"
-      },
-      "require": {
-        "types": "./it/*.d.cts",
-        "default": "./it/*.cjs"
+        "types": "./dist/locales/it.d.ts",
+        "default": "./dist/locales/it.js"
       }
     },
     "./ja": {
       "import": {
-        "types": "./ja/index.d.mts",
-        "default": "./ja/index.mjs"
-      },
-      "require": {
-        "types": "./ja/index.d.cts",
-        "default": "./ja/index.cjs"
-      }
-    },
-    "./ja/*": {
-      "import": {
-        "types": "./ja/*.d.mts",
-        "default": "./ja/*.mjs"
-      },
-      "require": {
-        "types": "./ja/*.d.cts",
-        "default": "./ja/*.cjs"
+        "types": "./dist/locales/ja.d.ts",
+        "default": "./dist/locales/ja.js"
       }
     },
     "./ko": {
       "import": {
-        "types": "./ko/index.d.mts",
-        "default": "./ko/index.mjs"
-      },
-      "require": {
-        "types": "./ko/index.d.cts",
-        "default": "./ko/index.cjs"
-      }
-    },
-    "./ko/*": {
-      "import": {
-        "types": "./ko/*.d.mts",
-        "default": "./ko/*.mjs"
-      },
-      "require": {
-        "types": "./ko/*.d.cts",
-        "default": "./ko/*.cjs"
-      }
-    },
-    "./kr": {
-      "import": {
-        "types": "./kr/index.d.mts",
-        "default": "./kr/index.mjs"
-      },
-      "require": {
-        "types": "./kr/index.d.cts",
-        "default": "./kr/index.cjs"
-      }
-    },
-    "./kr/*": {
-      "import": {
-        "types": "./kr/*.d.mts",
-        "default": "./kr/*.mjs"
-      },
-      "require": {
-        "types": "./kr/*.d.cts",
-        "default": "./kr/*.cjs"
+        "types": "./dist/locales/ko.d.ts",
+        "default": "./dist/locales/ko.js"
       }
     },
     "./mn": {
       "import": {
-        "types": "./mn/index.d.mts",
-        "default": "./mn/index.mjs"
-      },
-      "require": {
-        "types": "./mn/index.d.cts",
-        "default": "./mn/index.cjs"
-      }
-    },
-    "./mn/*": {
-      "import": {
-        "types": "./mn/*.d.mts",
-        "default": "./mn/*.mjs"
-      },
-      "require": {
-        "types": "./mn/*.d.cts",
-        "default": "./mn/*.cjs"
+        "types": "./dist/locales/mn.d.ts",
+        "default": "./dist/locales/mn.js"
       }
     },
     "./nb": {
       "import": {
-        "types": "./nb/index.d.mts",
-        "default": "./nb/index.mjs"
-      },
-      "require": {
-        "types": "./nb/index.d.cts",
-        "default": "./nb/index.cjs"
-      }
-    },
-    "./nb/*": {
-      "import": {
-        "types": "./nb/*.d.mts",
-        "default": "./nb/*.mjs"
-      },
-      "require": {
-        "types": "./nb/*.d.cts",
-        "default": "./nb/*.cjs"
+        "types": "./dist/locales/nb.d.ts",
+        "default": "./dist/locales/nb.js"
       }
     },
     "./nl": {
       "import": {
-        "types": "./nl/index.d.mts",
-        "default": "./nl/index.mjs"
-      },
-      "require": {
-        "types": "./nl/index.d.cts",
-        "default": "./nl/index.cjs"
-      }
-    },
-    "./nl/*": {
-      "import": {
-        "types": "./nl/*.d.mts",
-        "default": "./nl/*.mjs"
-      },
-      "require": {
-        "types": "./nl/*.d.cts",
-        "default": "./nl/*.cjs"
+        "types": "./dist/locales/nl.d.ts",
+        "default": "./dist/locales/nl.js"
       }
     },
     "./nn": {
       "import": {
-        "types": "./nn/index.d.mts",
-        "default": "./nn/index.mjs"
-      },
-      "require": {
-        "types": "./nn/index.d.cts",
-        "default": "./nn/index.cjs"
-      }
-    },
-    "./nn/*": {
-      "import": {
-        "types": "./nn/*.d.mts",
-        "default": "./nn/*.mjs"
-      },
-      "require": {
-        "types": "./nn/*.d.cts",
-        "default": "./nn/*.cjs"
+        "types": "./dist/locales/nn.d.ts",
+        "default": "./dist/locales/nn.js"
       }
     },
     "./pl": {
       "import": {
-        "types": "./pl/index.d.mts",
-        "default": "./pl/index.mjs"
-      },
-      "require": {
-        "types": "./pl/index.d.cts",
-        "default": "./pl/index.cjs"
-      }
-    },
-    "./pl/*": {
-      "import": {
-        "types": "./pl/*.d.mts",
-        "default": "./pl/*.mjs"
-      },
-      "require": {
-        "types": "./pl/*.d.cts",
-        "default": "./pl/*.cjs"
+        "types": "./dist/locales/pl.d.ts",
+        "default": "./dist/locales/pl.js"
       }
     },
     "./pt": {
       "import": {
-        "types": "./pt/index.d.mts",
-        "default": "./pt/index.mjs"
-      },
-      "require": {
-        "types": "./pt/index.d.cts",
-        "default": "./pt/index.cjs"
-      }
-    },
-    "./pt/*": {
-      "import": {
-        "types": "./pt/*.d.mts",
-        "default": "./pt/*.mjs"
-      },
-      "require": {
-        "types": "./pt/*.d.cts",
-        "default": "./pt/*.cjs"
+        "types": "./dist/locales/pt.d.ts",
+        "default": "./dist/locales/pt.js"
       }
     },
     "./ro": {
       "import": {
-        "types": "./ro/index.d.mts",
-        "default": "./ro/index.mjs"
-      },
-      "require": {
-        "types": "./ro/index.d.cts",
-        "default": "./ro/index.cjs"
-      }
-    },
-    "./ro/*": {
-      "import": {
-        "types": "./ro/*.d.mts",
-        "default": "./ro/*.mjs"
-      },
-      "require": {
-        "types": "./ro/*.d.cts",
-        "default": "./ro/*.cjs"
+        "types": "./dist/locales/ro.d.ts",
+        "default": "./dist/locales/ro.js"
       }
     },
     "./ru": {
       "import": {
-        "types": "./ru/index.d.mts",
-        "default": "./ru/index.mjs"
-      },
-      "require": {
-        "types": "./ru/index.d.cts",
-        "default": "./ru/index.cjs"
-      }
-    },
-    "./ru/*": {
-      "import": {
-        "types": "./ru/*.d.mts",
-        "default": "./ru/*.mjs"
-      },
-      "require": {
-        "types": "./ru/*.d.cts",
-        "default": "./ru/*.cjs"
+        "types": "./dist/locales/ru.d.ts",
+        "default": "./dist/locales/ru.js"
       }
     },
     "./rw": {
       "import": {
-        "types": "./rw/index.d.mts",
-        "default": "./rw/index.mjs"
-      },
-      "require": {
-        "types": "./rw/index.d.cts",
-        "default": "./rw/index.cjs"
-      }
-    },
-    "./rw/*": {
-      "import": {
-        "types": "./rw/*.d.mts",
-        "default": "./rw/*.mjs"
-      },
-      "require": {
-        "types": "./rw/*.d.cts",
-        "default": "./rw/*.cjs"
+        "types": "./dist/locales/rw.d.ts",
+        "default": "./dist/locales/rw.js"
       }
     },
     "./sk": {
       "import": {
-        "types": "./sk/index.d.mts",
-        "default": "./sk/index.mjs"
-      },
-      "require": {
-        "types": "./sk/index.d.cts",
-        "default": "./sk/index.cjs"
-      }
-    },
-    "./sk/*": {
-      "import": {
-        "types": "./sk/*.d.mts",
-        "default": "./sk/*.mjs"
-      },
-      "require": {
-        "types": "./sk/*.d.cts",
-        "default": "./sk/*.cjs"
+        "types": "./dist/locales/sk.d.ts",
+        "default": "./dist/locales/sk.js"
       }
     },
     "./sl": {
       "import": {
-        "types": "./sl/index.d.mts",
-        "default": "./sl/index.mjs"
-      },
-      "require": {
-        "types": "./sl/index.d.cts",
-        "default": "./sl/index.cjs"
-      }
-    },
-    "./sl/*": {
-      "import": {
-        "types": "./sl/*.d.mts",
-        "default": "./sl/*.mjs"
-      },
-      "require": {
-        "types": "./sl/*.d.cts",
-        "default": "./sl/*.cjs"
+        "types": "./dist/locales/sl.d.ts",
+        "default": "./dist/locales/sl.js"
       }
     },
     "./sv": {
       "import": {
-        "types": "./sv/index.d.mts",
-        "default": "./sv/index.mjs"
-      },
-      "require": {
-        "types": "./sv/index.d.cts",
-        "default": "./sv/index.cjs"
-      }
-    },
-    "./sv/*": {
-      "import": {
-        "types": "./sv/*.d.mts",
-        "default": "./sv/*.mjs"
-      },
-      "require": {
-        "types": "./sv/*.d.cts",
-        "default": "./sv/*.cjs"
+        "types": "./dist/locales/sv.d.ts",
+        "default": "./dist/locales/sv.js"
       }
     },
     "./tr": {
       "import": {
-        "types": "./tr/index.d.mts",
-        "default": "./tr/index.mjs"
-      },
-      "require": {
-        "types": "./tr/index.d.cts",
-        "default": "./tr/index.cjs"
-      }
-    },
-    "./tr/*": {
-      "import": {
-        "types": "./tr/*.d.mts",
-        "default": "./tr/*.mjs"
-      },
-      "require": {
-        "types": "./tr/*.d.cts",
-        "default": "./tr/*.cjs"
+        "types": "./dist/locales/tr.d.ts",
+        "default": "./dist/locales/tr.js"
       }
     },
     "./uk": {
       "import": {
-        "types": "./uk/index.d.mts",
-        "default": "./uk/index.mjs"
-      },
-      "require": {
-        "types": "./uk/index.d.cts",
-        "default": "./uk/index.cjs"
-      }
-    },
-    "./uk/*": {
-      "import": {
-        "types": "./uk/*.d.mts",
-        "default": "./uk/*.mjs"
-      },
-      "require": {
-        "types": "./uk/*.d.cts",
-        "default": "./uk/*.cjs"
+        "types": "./dist/locales/uk.d.ts",
+        "default": "./dist/locales/uk.js"
       }
     },
     "./uz": {
       "import": {
-        "types": "./uz/index.d.mts",
-        "default": "./uz/index.mjs"
-      },
-      "require": {
-        "types": "./uz/index.d.cts",
-        "default": "./uz/index.cjs"
-      }
-    },
-    "./uz/*": {
-      "import": {
-        "types": "./uz/*.d.mts",
-        "default": "./uz/*.mjs"
-      },
-      "require": {
-        "types": "./uz/*.d.cts",
-        "default": "./uz/*.cjs"
+        "types": "./dist/locales/uz.d.ts",
+        "default": "./dist/locales/uz.js"
       }
     },
     "./vi": {
       "import": {
-        "types": "./vi/index.d.mts",
-        "default": "./vi/index.mjs"
-      },
-      "require": {
-        "types": "./vi/index.d.cts",
-        "default": "./vi/index.cjs"
-      }
-    },
-    "./vi/*": {
-      "import": {
-        "types": "./vi/*.d.mts",
-        "default": "./vi/*.mjs"
-      },
-      "require": {
-        "types": "./vi/*.d.cts",
-        "default": "./vi/*.cjs"
+        "types": "./dist/locales/vi.d.ts",
+        "default": "./dist/locales/vi.js"
       }
     },
     "./zh-CN": {
       "import": {
-        "types": "./zh-CN/index.d.mts",
-        "default": "./zh-CN/index.mjs"
-      },
-      "require": {
-        "types": "./zh-CN/index.d.cts",
-        "default": "./zh-CN/index.cjs"
-      }
-    },
-    "./zh-CN/*": {
-      "import": {
-        "types": "./zh-CN/*.d.mts",
-        "default": "./zh-CN/*.mjs"
-      },
-      "require": {
-        "types": "./zh-CN/*.d.cts",
-        "default": "./zh-CN/*.cjs"
+        "types": "./dist/locales/zh-CN.d.ts",
+        "default": "./dist/locales/zh-CN.js"
       }
     },
     "./zh-TW": {
       "import": {
-        "types": "./zh-TW/index.d.mts",
-        "default": "./zh-TW/index.mjs"
-      },
-      "require": {
-        "types": "./zh-TW/index.d.cts",
-        "default": "./zh-TW/index.cjs"
-      }
-    },
-    "./zh-TW/*": {
-      "import": {
-        "types": "./zh-TW/*.d.mts",
-        "default": "./zh-TW/*.mjs"
-      },
-      "require": {
-        "types": "./zh-TW/*.d.cts",
-        "default": "./zh-TW/*.cjs"
+        "types": "./dist/locales/zh-TW.d.ts",
+        "default": "./dist/locales/zh-TW.js"
       }
     }
   }
