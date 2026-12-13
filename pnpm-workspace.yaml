@@ -6,7 +6,6 @@ packages:
 minimumReleaseAge: 10080 # minutes — 7 days
 allowBuilds:
   '@ast-grep/cli': true
-  better-sqlite3: true
   esbuild: true
   sharp: true
   unrs-resolver: true
