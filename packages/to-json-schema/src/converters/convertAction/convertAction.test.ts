@@ -1347,6 +1347,46 @@ describe('convertAction', () => {
     });
   });
 
+  test('should not reuse a draft 7 ref sibling in draft 2020-12', () => {
+    const resource = {
+      $id: 'urn:example:legacy',
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      $ref: 'urn:example:nonnegative',
+      multipleOf: 3,
+    };
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2, allOf: [resource] },
+        v.multipleOf<number, 3>(3),
+        { target: 'draft-2020-12' }
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [resource, { multipleOf: 3 }],
+    });
+  });
+
+  test('should reuse a ref sibling with an explicit draft 2020-12 dialect', () => {
+    const resource = {
+      $id: 'urn:example:modern',
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      $ref: 'urn:example:nonnegative',
+      multipleOf: 3,
+    };
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2, allOf: [resource] },
+        v.multipleOf<number, 3>(3),
+        { target: 'draft-2020-12' }
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [resource],
+    });
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)

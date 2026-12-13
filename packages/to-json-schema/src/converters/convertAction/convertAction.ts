@@ -724,7 +724,12 @@ export function convertAction(
         (option) =>
           typeof option !== 'boolean' &&
           option.multipleOf === valibotAction.requirement &&
-          (config?.target === 'draft-2020-12' || option.$ref === undefined)
+          // An embedded resource can declare a dialect that ignores $ref siblings.
+          (option.$ref === undefined ||
+            (config?.target === 'draft-2020-12' &&
+              (option.$schema === undefined ||
+                option.$schema ===
+                  'https://json-schema.org/draft/2020-12/schema')))
       );
       if (jsonSchema.multipleOf === undefined) {
         if (!hasMultipleOf) {
