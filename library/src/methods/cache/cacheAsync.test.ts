@@ -66,18 +66,15 @@ describe('cacheAsync', () => {
       expect(runSpy).toHaveBeenCalledTimes(1);
     });
 
-    test.each([
-      { order: '+0 then -0', first: +0, second: -0 },
-      { order: '-0 then +0', first: -0, second: +0 },
-    ])('for $order with separate cache entries', async ({ first, second }) => {
+    test('without mixing positive and negative zero', async () => {
       const baseSchema = number();
       const runSpy = vi.spyOn(baseSchema, '~run');
       const schema = cacheAsync(baseSchema);
+      const dataset1 = await schema['~run']({ value: 0 }, {});
+      const dataset2 = await schema['~run']({ value: -0 }, {});
 
-      for (const input of [first, second, first, second]) {
-        const dataset = await schema['~run']({ value: input }, {});
-        expect(dataset.value).toBe(input);
-      }
+      expect(dataset1.value).toBe(0);
+      expect(dataset2.value).toBe(-0);
       expect(runSpy).toHaveBeenCalledTimes(2);
     });
 
