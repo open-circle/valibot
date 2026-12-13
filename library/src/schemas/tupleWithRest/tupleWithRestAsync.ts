@@ -129,34 +129,19 @@ export function tupleWithRestAsync(
         dataset.typed = true;
         dataset.value = [];
 
-        // Parse each normal and rest item
-        const [normalDatasets, restDatasets] = await Promise.all([
-          // Parse schema of each normal item
-          Promise.all(
-            this.items.map(async (item, key) => {
-              const value = input[key];
-              return [
-                key,
-                value,
-                await item['~run']({ value }, config),
-              ] as const;
-            })
-          ),
-
-          // Parse other items with rest schema
-          Promise.all(
-            input.slice(this.items.length).map(async (value, key) => {
-              return [
-                key + this.items.length,
-                value,
-                await this.rest['~run']({ value }, config),
-              ] as const;
-            })
-          ),
-        ]);
+        // Parse each tuple and rest item, including empty slots in sparse arrays
+        const itemRuns = [];
+        const length = Math.max(this.items.length, input.length);
+        for (let key = 0; key < length; key++) {
+          const item = key < this.items.length ? this.items[key] : this.rest;
+          itemRuns[key] = item['~run']({ value: input[key] }, config);
+        }
+        const itemDatasets = await Promise.all(itemRuns);
 
         // Process each tuple item dataset
-        for (const [key, value, itemDataset] of normalDatasets) {
+        for (let key = 0; key < length; key++) {
+          const itemDataset = itemDatasets[key];
+
           // If there are issues, capture them
           if (itemDataset.issues) {
             // Create tuple path item
@@ -165,7 +150,7 @@ export function tupleWithRestAsync(
               origin: 'value',
               input,
               key,
-              value,
+              value: input[key],
             };
 
             // Add modified item dataset issues to issues
@@ -199,54 +184,6 @@ export function tupleWithRestAsync(
           // Add item to dataset
           // @ts-expect-error
           dataset.value.push(itemDataset.value);
-        }
-
-        // Parse rest with schema if necessary
-        if (!dataset.issues || !config.abortEarly) {
-          for (const [key, value, itemDataset] of restDatasets) {
-            // If there are issues, capture them
-            if (itemDataset.issues) {
-              // Create tuple path item
-              const pathItem: ArrayPathItem = {
-                type: 'array',
-                origin: 'value',
-                input,
-                key,
-                value,
-              };
-
-              // Add modified item dataset issues to issues
-              for (const issue of itemDataset.issues) {
-                if (issue.path) {
-                  issue.path.unshift(pathItem);
-                } else {
-                  // @ts-expect-error
-                  issue.path = [pathItem];
-                }
-                // @ts-expect-error
-                dataset.issues?.push(issue);
-              }
-              if (!dataset.issues) {
-                // @ts-expect-error
-                dataset.issues = itemDataset.issues;
-              }
-
-              // If necessary, abort early
-              if (config.abortEarly) {
-                dataset.typed = false;
-                break;
-              }
-            }
-
-            // If not typed, set typed to `false`
-            if (!itemDataset.typed) {
-              dataset.typed = false;
-            }
-
-            // Add item to dataset
-            // @ts-expect-error
-            dataset.value.push(itemDataset.value);
-          }
         }
 
         // Otherwise, add tuple issue

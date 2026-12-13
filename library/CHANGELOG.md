@@ -5,6 +5,7 @@ All notable changes to the library will be documented in this file.
 ## vX.X.X (Month DD, YYYY)
 
 - Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
+- Fix `tupleWithRestAsync` schema to validate empty slots in sparse rest items as `undefined` (pull request #1812)
 
 ## v1.6.0 (December 04, 2026)
 
