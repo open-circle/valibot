@@ -37,7 +37,7 @@ export function setGlobalConfig(config: GlobalConfig): void {
 export function getGlobalConfig<const TIssue extends BaseIssue<unknown>>(
   config?: Config<TIssue>
 ): Config<TIssue> {
-  // Reuse the shared configs when there is no global config to merge
+  // Fast path: return shared config when no global config is set
   if (!store) {
     if (!config) return DEFAULT_CONFIG as Config<TIssue>;
     if (config === ABORT_EARLY_CONFIG) return config;

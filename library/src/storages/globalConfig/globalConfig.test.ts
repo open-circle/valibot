@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { ABORT_EARLY_CONFIG } from '../../const.ts';
 import type { Config } from '../../types/index.ts';
 import {
   deleteGlobalConfig,
@@ -23,6 +24,10 @@ describe('config', () => {
 
   test('should be undefined initially', () => {
     expect(getGlobalConfig()).toStrictEqual(initialConfig);
+  });
+
+  test('should return shared abort early config initially', () => {
+    expect(getGlobalConfig(ABORT_EARLY_CONFIG)).toBe(ABORT_EARLY_CONFIG);
   });
 
   test('should set and get global config', () => {
