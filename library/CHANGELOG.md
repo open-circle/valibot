@@ -9,6 +9,7 @@ All notable changes to the library will be documented in this file.
 - Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)
 - Fix `tupleWithRestAsync` schema to validate empty slots in sparse rest items as `undefined` (pull request #1812)
 - Fix `creditCard` action to reject Mastercard numbers with the 2220 prefix and JCB numbers with 3500 to 3527 and 3590 to 3599 prefixes (pull request #1796)
+- Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
 
 ## v1.6.0 (December 04, 2026)
 
