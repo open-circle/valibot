@@ -138,8 +138,9 @@ export function tupleWithRestAsync(
         }
         const itemDatasets = await Promise.all(itemRuns);
 
-        // Process each tuple item dataset
+        // Process each item dataset
         for (let key = 0; key < length; key++) {
+          // Get item dataset
           const itemDataset = itemDatasets[key];
 
           // If there are issues, capture them

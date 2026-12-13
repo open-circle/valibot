@@ -71,7 +71,7 @@ describe('tupleWithRestAsync', () => {
       await expectNoSchemaIssueAsync(tupleWithRestAsync([], null_()), [[]]);
     });
 
-    test('for sparse rest items with a default', async () => {
+    test('for sparse rest items with default', async () => {
       const schema = tupleWithRestAsync(
         [string()],
         optionalAsync(string(), 'default')
@@ -84,7 +84,7 @@ describe('tupleWithRestAsync', () => {
       });
     });
 
-    test('for a missing tuple item with a default', async () => {
+    test('for missing tuple item with default', async () => {
       const schema = tupleWithRestAsync(
         [optionalAsync(string(), 'default')],
         number()
@@ -350,7 +350,7 @@ describe('tupleWithRestAsync', () => {
       ],
     };
 
-    test('for sparse rest items without a default', async () => {
+    test('for sparse rest items without default', async () => {
       const input = ['foo', 456, true, null];
       input[5] = null;
       expect(await schema['~run']({ value: input }, {})).toStrictEqual({
