@@ -86,10 +86,10 @@ export function checkItemsAsync(
             dataset.value
           );
         }
-
-        // Collect issues in input order
         const requirementResults = await Promise.all(requirementRuns);
-        for (let index = 0; index < requirementResults.length; index++) {
+
+        // Add issue for each invalid item
+        for (let index = 0; index < dataset.value.length; index++) {
           if (!requirementResults[index]) {
             const item = dataset.value[index];
             _addIssue(this, 'item', dataset, config, {

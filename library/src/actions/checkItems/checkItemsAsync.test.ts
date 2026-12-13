@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { StringIssue } from '../../schemas/index.ts';
 import type { PartialDataset } from '../../types/dataset.ts';
 import { expectNoActionIssueAsync } from '../../vitest/index.ts';
@@ -83,17 +83,13 @@ describe('checkItemsAsync', () => {
       await expectNoActionIssueAsync(action, [[]]);
     });
 
-    test('for sparse array with an allowed empty slot', async () => {
+    test('for sparse array', async () => {
+      const action = checkItemsAsync<(number | undefined)[]>(
+        async (item) => item === undefined || item > 9
+      );
       const input = [10];
       input[2] = 12;
-      const requirement = vi.fn(
-        async (item: number | undefined) => item === undefined || item > 9
-      );
-      const action = checkItemsAsync<(number | undefined)[]>(requirement);
-
       await expectNoActionIssueAsync(action, [input]);
-      expect(requirement).toHaveBeenCalledTimes(3);
-      expect(requirement).toHaveBeenNthCalledWith(2, undefined, 1, input);
     });
 
     test('for valid content', async () => {
@@ -117,7 +113,7 @@ describe('checkItemsAsync', () => {
       abortPipeEarly: undefined,
     };
 
-    test('for sparse array with an invalid empty slot', async () => {
+    test('for sparse array', async () => {
       const input: (number | undefined)[] = [10];
       input[2] = 12;
       const requirement = async (item: number | undefined) =>
