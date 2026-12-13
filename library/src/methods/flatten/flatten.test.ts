@@ -402,6 +402,32 @@ describe('flatten', () => {
     });
   });
 
+  test('should preserve __proto__ key in nested errors', () => {
+    const issue = (message: string): StringIssue => ({
+      ...commonIssueInfo,
+      kind: 'schema',
+      type: 'string',
+      input: 123,
+      expected: 'string',
+      received: '123',
+      message,
+      path: [
+        {
+          type: 'map',
+          origin: 'value',
+          input: new Map([['__proto__', 123]]),
+          key: '__proto__',
+          value: 123,
+        } satisfies MapPathItem,
+      ],
+    });
+    expect(flatten([issue('first'), issue('second')])).toStrictEqual({
+      nested: {
+        ['__proto__']: ['first', 'second'],
+      },
+    });
+  });
+
   test('should return single other error', () => {
     const otherIssue: NumberIssue = {
       ...commonIssueInfo,
@@ -550,54 +576,5 @@ describe('flatten', () => {
       },
       other: ['Invalid value: Expected >=0 but received -1'],
     });
-  });
-
-  test('should preserve own __proto__ key in nested errors', () => {
-    const input = new Map<string, unknown>([['__proto__', '123']]);
-    const path: [MapPathItem] = [
-      {
-        type: 'map',
-        origin: 'value',
-        input,
-        key: '__proto__',
-        value: '123',
-      },
-    ];
-    const issues: [IncludesIssue<string, 'foo'>, MinLengthIssue<string, 5>] = [
-      {
-        ...commonIssueInfo,
-        kind: 'validation',
-        type: 'includes',
-        input: '123',
-        expected: '"foo"',
-        received: '!"foo"',
-        message: 'Invalid content: Expected "foo" but received !"foo"',
-        requirement: 'foo',
-        path,
-      },
-      {
-        ...commonIssueInfo,
-        kind: 'validation',
-        type: 'min_length',
-        input: '123',
-        expected: '>=5',
-        received: '3',
-        message: 'Invalid length: Expected >=5 but received 3',
-        requirement: 5,
-        path,
-      },
-    ];
-    const result = flatten(issues);
-    expect(Object.getPrototypeOf(result.nested)).toBe(Object.prototype);
-    expect(
-      Object.prototype.hasOwnProperty.call(result.nested, '__proto__')
-    ).toBe(true);
-    expect(Object.keys(result.nested!)).toStrictEqual(['__proto__']);
-    expect(
-      Object.getOwnPropertyDescriptor(result.nested, '__proto__')?.value
-    ).toStrictEqual([
-      'Invalid content: Expected "foo" but received !"foo"',
-      'Invalid length: Expected >=5 but received 3',
-    ]);
   });
 });
