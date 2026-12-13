@@ -103,6 +103,15 @@ export function flatten(
         }
         if (Object.prototype.hasOwnProperty.call(flatErrors.nested, dotPath)) {
           flatErrors.nested![dotPath]!.push(issue.message);
+        } else if (dotPath === '__proto__') {
+          // Hint: We define `__proto__` as an own property, because an
+          // assignment would call the inherited setter and replace the prototype
+          Object.defineProperty(flatErrors.nested!, dotPath, {
+            value: [issue.message],
+            writable: true,
+            enumerable: true,
+            configurable: true,
+          });
         } else {
           // @ts-expect-error
           flatErrors.nested![dotPath] = [issue.message];

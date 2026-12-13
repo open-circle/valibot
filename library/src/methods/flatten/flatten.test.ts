@@ -4,9 +4,14 @@ import type {
   IncludesIssue,
   MinLengthIssue,
   MinValueIssue,
-} from '../../actions';
-import type { NumberIssue, StringIssue } from '../../schemas';
-import type { ArrayPathItem, ObjectPathItem, SetPathItem } from '../../types';
+} from '../../actions/index.ts';
+import type { NumberIssue, StringIssue } from '../../schemas/index.ts';
+import type {
+  ArrayPathItem,
+  MapPathItem,
+  ObjectPathItem,
+  SetPathItem,
+} from '../../types/index.ts';
 import { flatten } from './flatten.ts';
 
 describe('flatten', () => {
@@ -393,6 +398,32 @@ describe('flatten', () => {
     expect(flatten([issue('first'), issue('second')])).toStrictEqual({
       nested: {
         toString: ['first', 'second'],
+      },
+    });
+  });
+
+  test('should preserve __proto__ key in nested errors', () => {
+    const issue = (message: string): StringIssue => ({
+      ...commonIssueInfo,
+      kind: 'schema',
+      type: 'string',
+      input: 123,
+      expected: 'string',
+      received: '123',
+      message,
+      path: [
+        {
+          type: 'map',
+          origin: 'value',
+          input: new Map([['__proto__', 123]]),
+          key: '__proto__',
+          value: 123,
+        } satisfies MapPathItem,
+      ],
+    });
+    expect(flatten([issue('first'), issue('second')])).toStrictEqual({
+      nested: {
+        ['__proto__']: ['first', 'second'],
       },
     });
   });
