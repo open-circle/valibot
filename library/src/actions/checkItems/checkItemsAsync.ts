@@ -77,7 +77,7 @@ export function checkItemsAsync(
     message,
     async '~run'(dataset, config) {
       if (dataset.typed) {
-        // Check every index, including empty slots in sparse arrays
+        // Check each index, including empty slots
         const requirementRuns = [];
         for (let index = 0; index < dataset.value.length; index++) {
           requirementRuns[index] = this.requirement(
