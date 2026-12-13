@@ -5,7 +5,9 @@ import type {
   PartialDataset,
 } from '../../types/index.ts';
 import type {
+  AnyOfInput,
   AnyOfIssue,
+  AnyOfMessage,
   AnyOfOption,
   AnyOfOptionsConstraint,
   AnyOfOptionsContext,
@@ -31,9 +33,7 @@ export type AnyOfOptions = AnyOfOptionsConstraint<
  */
 export interface AnyOfAction<
   TOptions extends AnyOfOptionsConstraint,
-  TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
+  TMessage extends AnyOfMessage<TOptions>,
   TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
 > extends BaseValidation<
     TInput,
@@ -78,29 +78,11 @@ export interface AnyOfAction<
  * @returns An any of action.
  */
 export function anyOf<
-  TInput,
   const TOptions extends AnyOfOptionsContext<TInput>,
->(
-  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOption, unknown>
-): AnyOfAction<TOptions, undefined, TInput & InferAnyOfInput<TOptions>>;
-
-export function anyOf<
-  TInput,
-  const TOptions extends AnyOfOptionsContext<TInput>,
-  const TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
->(
-  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOption, unknown>,
-  message: TMessage
-): AnyOfAction<TOptions, TMessage, TInput & InferAnyOfInput<TOptions>>;
-
-export function anyOf<
-  const TOptions extends AnyOfOptionsConstraint,
-  TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
+  TInput extends AnyOfInput<TOptions> = AnyOfInput<TOptions>,
 >(
   options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOption>
-): AnyOfAction<TOptions, undefined, TInput>;
+): AnyOfAction<TOptions, undefined, TInput & InferAnyOfInput<TOptions>>;
 
 /**
  * Creates an any of validation action.
@@ -111,15 +93,13 @@ export function anyOf<
  * @returns An any of action.
  */
 export function anyOf<
-  const TOptions extends AnyOfOptionsConstraint,
-  const TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
-  TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
+  const TOptions extends AnyOfOptionsContext<TInput>,
+  const TMessage extends AnyOfMessage<TOptions>,
+  TInput extends AnyOfInput<TOptions> = AnyOfInput<TOptions>,
 >(
   options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOption>,
   message: TMessage
-): AnyOfAction<TOptions, TMessage, TInput>;
+): AnyOfAction<TOptions, TMessage, TInput & InferAnyOfInput<TOptions>>;
 
 // @__NO_SIDE_EFFECTS__
 export function anyOf(

@@ -1,8 +1,17 @@
 import { describe, expectTypeOf, test } from 'vitest';
 import { parseAsync, pipe, pipeAsync } from '../../methods/index.ts';
-import { boolean, literal, number, string } from '../../schemas/index.ts';
+import {
+  boolean,
+  literal,
+  map,
+  number,
+  object,
+  string,
+} from '../../schemas/index.ts';
+import { setSpecificMessage } from '../../storages/index.ts';
 import type {
   BaseValidationAsync,
+  GenericSchema,
   GenericValidationAsync,
   InferInput,
   InferIssue,
@@ -11,6 +20,7 @@ import type {
 import {
   brand,
   type Brand,
+  check,
   checkAsync,
   type CheckIssue,
   description,
@@ -18,6 +28,7 @@ import {
   type EmailIssue,
   guard,
   minValue,
+  readonly,
   startsWith,
   toNumber,
   transformAsync,
@@ -70,6 +81,14 @@ describe('anyOfAsync', () => {
     });
   });
 
+  test('should type the issue of a registered message', () => {
+    setSpecificMessage(anyOfAsync, (issue) => {
+      // @ts-expect-error Unknown issue properties must be rejected.
+      issue.nonexistent();
+      return issue.message;
+    });
+  });
+
   describe('should infer correct types', () => {
     type Action = AnyOfActionAsync<Options, undefined>;
 
@@ -104,6 +123,22 @@ describe('anyOfAsync', () => {
     );
   });
 
+  test('should preserve generic object subtypes in mixed checks', () => {
+    function validate<T extends { id: string }>(schema: GenericSchema<T>) {
+      return pipeAsync(
+        schema,
+        anyOfAsync([
+          check((input) => input.id.startsWith('local-')),
+          checkAsync((input) => Promise.resolve(input.id.length === 10)),
+        ])
+      );
+    }
+    const schema = validate(object({ id: string(), count: number() }));
+    expectTypeOf(parseAsync(schema, { id: 'local-1', count: 1 })).toEqualTypeOf<
+      Promise<{ id: string; count: number }>
+    >();
+  });
+
   test('should preserve the input of options checked with satisfies', () => {
     const options = [
       startsWith('a'),
@@ -116,8 +151,15 @@ describe('anyOfAsync', () => {
     expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<string>();
     expectTypeOf<InferOutput<typeof action>>().toEqualTypeOf<string>();
     pipeAsync(string(), action);
+    pipeAsync(string(), anyOfAsync<typeof options>(options));
+    pipeAsync(
+      literal('abc'),
+      anyOfAsync<typeof options, 'invalid', 'abc'>(options, 'invalid')
+    );
     // @ts-expect-error The first option requires a string.
     pipeAsync(number(), anyOfAsync(options));
+    // @ts-expect-error Explicit inputs must also be strings.
+    anyOfAsync<typeof options, 'invalid', number>(options, 'invalid');
   });
 
   test('should reject incompatible pipeline inputs', () => {
@@ -184,6 +226,18 @@ describe('anyOfAsync', () => {
     expectTypeOf(parseAsync(schema, 'local')).toEqualTypeOf<
       Promise<'local' | (string & Brand<'id'>) | number | boolean>
     >();
+  });
+
+  test('should keep map entries readable with a readonly fallback', async () => {
+    const fallback = readonly();
+    const schema = pipeAsync(
+      map(string(), number()),
+      anyOfAsync([checkAsync((input) => input.size === 0), fallback])
+    );
+    const scores = await parseAsync(schema, new Map([['alice', 1]]));
+    expectTypeOf(scores.get('alice')).toEqualTypeOf<number | undefined>();
+    // @ts-expect-error The fallback can return a readonly map.
+    scores.set('alice', 2);
   });
 
   test('should reject invalid option counts', () => {

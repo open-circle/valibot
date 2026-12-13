@@ -5,7 +5,9 @@ import type {
   PartialDataset,
 } from '../../types/index.ts';
 import type {
+  AnyOfInput,
   AnyOfIssue,
+  AnyOfMessage,
   AnyOfOptionAsync,
   AnyOfOptionsConstraint,
   AnyOfOptionsContext,
@@ -29,9 +31,7 @@ export type AnyOfOptionsAsync = AnyOfOptionsConstraint<
  */
 export interface AnyOfActionAsync<
   TOptions extends AnyOfOptionsConstraint,
-  TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
+  TMessage extends AnyOfMessage<TOptions>,
   TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
 > extends BaseValidationAsync<
     TInput,
@@ -72,29 +72,11 @@ export interface AnyOfActionAsync<
  * @returns An any of action.
  */
 export function anyOfAsync<
-  TInput,
   const TOptions extends AnyOfOptionsContext<TInput>,
->(
-  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync, unknown>
-): AnyOfActionAsync<TOptions, undefined, TInput & InferAnyOfInput<TOptions>>;
-
-export function anyOfAsync<
-  TInput,
-  const TOptions extends AnyOfOptionsContext<TInput>,
-  const TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
->(
-  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync, unknown>,
-  message: TMessage
-): AnyOfActionAsync<TOptions, TMessage, TInput & InferAnyOfInput<TOptions>>;
-
-export function anyOfAsync<
-  const TOptions extends AnyOfOptionsConstraint,
-  TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
+  TInput extends AnyOfInput<TOptions> = AnyOfInput<TOptions>,
 >(
   options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync>
-): AnyOfActionAsync<TOptions, undefined, TInput>;
+): AnyOfActionAsync<TOptions, undefined, TInput & InferAnyOfInput<TOptions>>;
 
 /**
  * Creates an asynchronous any of validation action.
@@ -105,15 +87,13 @@ export function anyOfAsync<
  * @returns An any of action.
  */
 export function anyOfAsync<
-  const TOptions extends AnyOfOptionsConstraint,
-  const TMessage extends
-    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
-    | undefined,
-  TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
+  const TOptions extends AnyOfOptionsContext<TInput>,
+  const TMessage extends AnyOfMessage<TOptions>,
+  TInput extends AnyOfInput<TOptions> = AnyOfInput<TOptions>,
 >(
   options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync>,
   message: TMessage
-): AnyOfActionAsync<TOptions, TMessage, TInput>;
+): AnyOfActionAsync<TOptions, TMessage, TInput & InferAnyOfInput<TOptions>>;
 
 // @__NO_SIDE_EFFECTS__
 export function anyOfAsync(

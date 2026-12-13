@@ -5,20 +5,11 @@ export const properties: Record<string, PropertyProps> = {
     modifier: 'extends',
     type: {
       type: 'custom',
-      name: 'MaybeReadonly',
-      href: '../MaybeReadonly/',
+      name: 'AnyOfOptionsContext',
       generics: [
         {
-          type: 'tuple',
-          items: [
-            'unknown',
-            'unknown',
-            {
-              type: 'array',
-              spread: true,
-              item: 'unknown',
-            },
-          ],
+          type: 'custom',
+          name: 'TInput',
         },
       ],
     },
@@ -60,29 +51,29 @@ export const properties: Record<string, PropertyProps> = {
     modifier: 'extends',
     type: {
       type: 'custom',
-      name: 'InferAnyOfInput',
-      generics: [
-        {
-          type: 'custom',
-          name: 'TOptions',
-        },
-      ],
+      name: 'AnyOfInput',
+      generics: [{ type: 'custom', name: 'TOptions' }],
     },
     default: {
       type: 'custom',
-      name: 'InferAnyOfInput',
-      generics: [
-        {
-          type: 'custom',
-          name: 'TOptions',
-        },
-      ],
+      name: 'AnyOfInput',
+      generics: [{ type: 'custom', name: 'TOptions' }],
     },
   },
   options: {
     type: {
-      type: 'custom',
-      name: 'TOptions',
+      type: 'intersect',
+      options: [
+        { type: 'custom', name: 'TOptions' },
+        {
+          type: 'custom',
+          name: 'ValidAnyOfOptions',
+          generics: [
+            { type: 'custom', name: 'TOptions' },
+            { type: 'custom', name: 'AnyOfOptionAsync' },
+          ],
+        },
+      ],
     },
   },
   message: {
@@ -106,8 +97,15 @@ export const properties: Record<string, PropertyProps> = {
           name: 'TMessage',
         },
         {
-          type: 'custom',
-          name: 'TInput',
+          type: 'intersect',
+          options: [
+            { type: 'custom', name: 'TInput' },
+            {
+              type: 'custom',
+              name: 'InferAnyOfInput',
+              generics: [{ type: 'custom', name: 'TOptions' }],
+            },
+          ],
         },
       ],
     },

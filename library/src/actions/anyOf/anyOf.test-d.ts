@@ -7,9 +7,12 @@ import {
   number,
   string,
   type StringIssue,
+  tuple,
 } from '../../schemas/index.ts';
+import { setSpecificMessage } from '../../storages/index.ts';
 import type {
   BaseValidation,
+  GenericSchema,
   GenericValidation,
   InferInput,
   InferIssue,
@@ -90,6 +93,14 @@ describe('anyOf', () => {
     });
   });
 
+  test('should type the issue of a registered message', () => {
+    setSpecificMessage(anyOf, (issue) => {
+      // @ts-expect-error Unknown issue properties must be rejected.
+      issue.nonexistent();
+      return issue.message;
+    });
+  });
+
   describe('should infer correct types', () => {
     type Action = AnyOfAction<Options, undefined>;
 
@@ -127,6 +138,26 @@ describe('anyOf', () => {
     ]);
     const schema = pipe(string(), anyOf([option, url()]));
     expectTypeOf(parse(schema, '123')).toEqualTypeOf<Output>();
+  });
+
+  test('should preserve the input and output of a custom validation', () => {
+    function identifier() {
+      const rule = anyOf([startsWith('user-'), toNumber()]);
+      return {
+        kind: 'validation',
+        type: 'identifier',
+        reference: identifier,
+        expects: 'an identifier',
+        async: false,
+        '~run': rule['~run'].bind(rule),
+      } satisfies GenericValidation<string, string | number>;
+    }
+
+    const action = anyOf([check((input) => input === 'guest'), identifier()]);
+    const schema = pipe(string(), action);
+    expectTypeOf(parse(schema, '123')).toEqualTypeOf<string | number>();
+    // @ts-expect-error The identifier requires a string.
+    pipe(number(), action);
   });
 
   test('should brand the literal pipe input', () => {
@@ -183,6 +214,14 @@ describe('anyOf', () => {
     expectTypeOf(parse(stringSchema, 'abc')).toEqualTypeOf<string>();
   });
 
+  test('should preserve generic array subtypes', () => {
+    function validate<T extends string[]>(schema: GenericSchema<T>) {
+      return pipe(schema, anyOf([minLength(2), maxLength(0)]));
+    }
+    const schema = validate(tuple([string(), string()]));
+    expectTypeOf(parse(schema, ['a', 'b'])).toEqualTypeOf<[string, string]>();
+  });
+
   test('should infer guard output union in pipe', () => {
     const schema = pipe(
       string(),
@@ -212,8 +251,15 @@ describe('anyOf', () => {
     expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<string>();
     expectTypeOf<InferOutput<typeof action>>().toEqualTypeOf<string>();
     pipe(string(), action);
+    pipe(string(), anyOf<typeof options>(options));
+    pipe(
+      literal('abc'),
+      anyOf<typeof options, 'invalid', 'abc'>(options, 'invalid')
+    );
     // @ts-expect-error Both options require strings.
     pipe(number(), anyOf(options));
+    // @ts-expect-error Explicit inputs must also be strings.
+    anyOf<typeof options, 'invalid', number>(options, 'invalid');
   });
 
   test('should reject incompatible inputs', () => {
@@ -268,7 +314,8 @@ describe('anyOf', () => {
 
   test('should infer type-only transformations from the pipe input', () => {
     const branded = pipe(string(), anyOf([toNumber(), brand('id')]));
-    const flavored = pipe(string(), anyOf([toNumber(), flavor('tag')]));
+    const tag = flavor('tag');
+    const flavored = pipe(literal('abc'), anyOf([toNumber(), tag]));
     const immutable = pipe(
       map(string(), number()),
       anyOf([toNumber(), readonly()])
@@ -277,7 +324,7 @@ describe('anyOf', () => {
       number | (string & Brand<'id'>)
     >();
     expectTypeOf(parse(flavored, 'abc')).toEqualTypeOf<
-      number | (string & Flavor<'tag'>)
+      number | ('abc' & Flavor<'tag'>)
     >();
     expectTypeOf(parse(immutable, new Map())).toEqualTypeOf<
       number | ReadonlyMap<string, number>
@@ -297,10 +344,8 @@ describe('anyOf', () => {
     const schema = pipe(string(), anyOf([anyOf([toNumber(), email()]), url()]));
     expectTypeOf(parse(schema, '123')).toEqualTypeOf<string | number>();
 
-    const branded = pipe(
-      string(),
-      anyOf([anyOf([toNumber(), brand('id')]), guard(isPixelString)])
-    );
+    const fallback = anyOf([toNumber(), brand('id')]);
+    const branded = pipe(string(), anyOf([guard(isPixelString), fallback]));
     expectTypeOf(parse(branded, '1px')).toEqualTypeOf<
       number | (string & Brand<'id'>) | PixelString
     >();

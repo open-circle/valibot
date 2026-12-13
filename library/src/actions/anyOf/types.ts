@@ -1,6 +1,7 @@
 import type {
   BaseIssue,
   Config,
+  ErrorMessage,
   GenericTransformation,
   GenericTransformationAsync,
   GenericValidation,
@@ -10,13 +11,13 @@ import type {
   InferOutput,
   IsAny,
   IsNever,
+  MaybePromise,
   MaybeReadonly,
   OutputDataset,
   ReadonlyActionShape,
+  SuccessDataset,
   UnionToIntersect,
 } from '../../types/index.ts';
-import type { Brand, BrandName } from '../brand/index.ts';
-import type { Flavor, FlavorName } from '../flavor/index.ts';
 import type { ReadonlyAction } from '../readonly/index.ts';
 
 export type AnyOfOption = GenericValidation | GenericTransformation;
@@ -29,54 +30,57 @@ export type AnyOfOptionsConstraint<TOption = unknown> = MaybeReadonly<
   [TOption, TOption, ...TOption[]]
 >;
 
-type OptionDataset = OutputDataset<unknown, BaseIssue<unknown>>;
-
-// Keep the input out of the contextual type for `satisfies`. The factory
-// checks the shared input once the individual actions have been inferred.
-export type AnyOfOptionShape<TOption extends AnyOfOptionAsync> =
-  TOption extends AnyOfOptionAsync
-    ? Omit<TOption, '~run' | '~types'> & {
-        readonly '~run': (
-          dataset: never,
-          config: Config<BaseIssue<unknown>>
-        ) => TOption['async'] extends true
-          ? Promise<OptionDataset>
-          : OptionDataset;
-      }
-    : never;
-
-// Each alternative receives a success dataset. Contextualize only the run
-// method so options can accept wider inputs and retain their own outputs.
-export type AnyOfOptionsContext<TInput> = AnyOfOptionsConstraint<
-  Pick<
-    | GenericTransformation<TInput, unknown>
-    | GenericTransformationAsync<TInput, unknown>,
-    '~run'
-  >
+type OptionDataset<TOutput = unknown> = OutputDataset<
+  TOutput,
+  BaseIssue<unknown>
 >;
 
-/**
- * Infers the input type shared by all options.
- *
- * All options receive the same value, so the input must satisfy every option,
- * i.e. the intersection of their inputs. Each option input is boxed in
- * `{ input: ... }` *before* `UnionToIntersect` so that a union-typed input like
- * `ValueInput` (`string | number | ...`) is intersected as a whole rather than
- * distributed member-by-member — the latter would collapse it to `never`.
- * Genuinely incompatible inputs (e.g. `string` vs `number`) still resolve to
- * `never`, which the pipe rejects.
- */
-type InferAnyOfOptionInput<TOption> = TOption extends AnyOfOptionAsync
-  ? { input: InferInput<TOption> }
-  : TOption extends AnyOfOptionShape<infer TAction>
-    ? { input: InferInput<TAction> }
-    : { input: unknown };
+interface OptionRun<TDataset, TResult = MaybePromise<OptionDataset>> {
+  readonly '~run': (
+    dataset: TDataset,
+    config: Config<BaseIssue<unknown>>
+  ) => TResult;
+}
+
+// Custom actions can omit `~types`. Their run signature still describes
+// the input they accept and the output they produce.
+type InferOption<TInput, TOutput> = AnyOfOptionAsync &
+  OptionRun<SuccessDataset<TInput>, MaybePromise<OptionDataset<TOutput>>>;
+
+// Let `satisfies` check the result without influencing the inferred input.
+export type AnyOfOptionShape<TOption extends AnyOfOptionAsync> =
+  TOption extends AnyOfOptionAsync
+    ? Omit<TOption, '~run' | '~types'> &
+        OptionRun<
+          never,
+          TOption['async'] extends true ? Promise<OptionDataset> : OptionDataset
+        >
+    : never;
+
+// Box each input before intersecting so a union like ValueInput stays intact.
+type InferAnyOfOptionInput<TOption> =
+  TOption extends InferOption<infer TInput, unknown>
+    ? { input: TInput }
+    : TOption extends AnyOfOptionShape<infer TAction>
+      ? { input: InferInput<TAction> }
+      : { input: unknown };
 
 // Distribute so an impossible intersection stays never when unboxed.
 type UnboxInput<T> = T extends { input: infer TInput } ? TInput : never;
 
 export type InferAnyOfInput<TOptions extends readonly unknown[]> = UnboxInput<
   UnionToIntersect<InferAnyOfOptionInput<TOptions[number]>>
+>;
+
+// A contextual input may narrow the shared input. For disjoint options, use
+// `unknown` so their run methods fail the constraint instead of accepting `never`.
+export type AnyOfInput<TOptions extends AnyOfOptionsConstraint> =
+  IsNever<InferAnyOfInput<TOptions>> extends true
+    ? unknown
+    : InferAnyOfInput<TOptions>;
+
+export type AnyOfOptionsContext<TInput> = AnyOfOptionsConstraint<
+  OptionRun<SuccessDataset<TInput>>
 >;
 
 /**
@@ -95,47 +99,36 @@ export type InferAnyOfOptionOutput<TOption, TInput> = TOption extends {
   readonly options: infer TOptions extends AnyOfOptionsConstraint;
 }
   ? InferAnyOfOptionOutput<TOptions[number], TInput>
-  : TOption extends GenericValidation | GenericValidationAsync
-    ? InferValidationOutput<TInput, InferInput<TOption>, InferOutput<TOption>>
-    : TOption extends {
-          readonly type: 'brand';
-          readonly name: infer TName extends BrandName;
-        }
-      ? TInput & Brand<TName>
-      : TOption extends {
-            readonly type: 'flavor';
-            readonly name: infer TName extends FlavorName;
-          }
-        ? TInput & Flavor<TName>
+  : TOption extends InferOption<infer TOptionInput, infer TOutput>
+    ? TOption['kind'] extends 'validation'
+      ? InferValidationOutput<TInput, TOptionInput, TOutput>
+      : TOption['type'] extends 'brand' | 'flavor'
+        ? TInput & InferOutput<TOption>
         : TOption extends ReadonlyActionShape
           ? InferOutput<ReadonlyAction<TInput>>
-          : TOption extends AnyOfOptionAsync
-            ? InferOutput<TOption>
-            : unknown;
+          : TOutput
+    : unknown;
 
-export type InferAnyOfIssue<
-  TOptions extends AnyOfOptionsConstraint,
-  TOption extends AnyOfOptionAsync = Extract<
-    TOptions[number],
-    AnyOfOptionAsync
-  >,
-> = IsNever<TOption> extends true ? BaseIssue<unknown> : InferIssue<TOption>;
+export type InferAnyOfIssue<TOptions extends AnyOfOptionsConstraint> =
+  '~types' extends keyof TOptions[number]
+    ? InferIssue<Extract<TOptions[number], AnyOfOptionAsync>>
+    : BaseIssue<unknown>;
 
-type ValidInput<TInput> = true extends IsNever<TInput> | IsAny<TInput>
-  ? readonly never[]
-  : unknown;
+export type AnyOfMessage<TOptions extends AnyOfOptionsConstraint> =
+  | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
+  | undefined;
 
-// The contextual overload checks the pipeline input through `~run`. A generic
-// action annotation can erase both the action type and its input, so check the
-// shared input of widened options even when the pipeline provides a context.
+// A generic action annotation can erase its input. In that case even an
+// incompatible pipeline would satisfy the contextual `~run` signature.
 export type ValidAnyOfOptions<
   TOptions extends AnyOfOptionsConstraint,
   TOption extends AnyOfOptionAsync,
-  TInput = InferAnyOfInput<TOptions>,
 > = TOptions[number] extends TOption
   ? string extends TOptions[number]['type']
-    ? ValidInput<InferAnyOfInput<TOptions>>
-    : ValidInput<TInput>
+    ? IsAny<InferAnyOfInput<TOptions>> extends true
+      ? readonly never[]
+      : unknown
+    : unknown
   : never;
 
 /**
