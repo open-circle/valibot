@@ -4,6 +4,10 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
+- Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
+- Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)
+- Fix `tupleWithRestAsync` schema to validate empty slots in sparse rest items as `undefined` (pull request #1812)
 - Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
 
 ## v1.6.0 (December 04, 2026)
