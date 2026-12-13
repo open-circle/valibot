@@ -5,6 +5,7 @@ import {
   type AnyOfIssue,
   type AnyOfOptionsAsync,
   type BaseValidationAsync,
+  boolean,
   brand,
   type Brand,
   checkAsync,
@@ -12,19 +13,70 @@ import {
   description,
   email,
   type EmailIssue,
+  type GenericValidationAsync,
   guard,
   type InferInput,
   type InferIssue,
   type InferOutput,
+  literal,
+  minValue,
+  number,
   pipe,
   pipeAsync,
   string,
   toNumber,
   transformAsync,
+  trim,
   url,
 } from '../../index.ts';
 
 describe('anyOfAsync', () => {
+  test('should infer the checkAsync input from the pipeline', () => {
+    pipeAsync(
+      string(),
+      anyOfAsync(
+        [
+          toNumber(),
+          checkAsync((input) => {
+            expectTypeOf(input).toEqualTypeOf<string>();
+            return Promise.resolve(input.startsWith('u'));
+          }),
+        ],
+        'invalid'
+      )
+    );
+  });
+
+  test('should reject incompatible pipeline inputs', () => {
+    // @ts-expect-error The trim action cannot accept booleans.
+    pipeAsync(boolean(), anyOfAsync([trim(), toNumber()]));
+    // @ts-expect-error The trim action cannot accept numeric literals.
+    pipeAsync(literal(10), anyOfAsync([trim(), toNumber()]));
+    // @ts-expect-error The alternatives have no shared input.
+    anyOfAsync([trim(), checkAsync((input: boolean) => input)]);
+
+    const option: GenericValidationAsync = checkAsync(
+      (input: string) => !!input.trim()
+    );
+    // @ts-expect-error The annotation erased the required string input.
+    pipeAsync(number(), anyOfAsync([option, checkAsync(() => false)]));
+  });
+
+  test('should preserve a literal input alongside a value bound', () => {
+    const schema = pipeAsync(
+      literal(10),
+      anyOfAsync([
+        minValue(1),
+        checkAsync((input) => {
+          expectTypeOf(input).toEqualTypeOf<10>();
+          return input > 0;
+        }),
+      ])
+    );
+    expectTypeOf(schema.pipe[1].options[0].requirement).toEqualTypeOf<1>();
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<10>();
+  });
+
   test('should preserve the output of a validation with a wider output type', () => {
     const inner = anyOfAsync([toNumber(), email()]);
     const action: BaseValidationAsync<

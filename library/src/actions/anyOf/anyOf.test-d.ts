@@ -1,6 +1,7 @@
 import { describe, expectTypeOf, test } from 'vitest';
 import { pipe } from '../../methods/index.ts';
 import {
+  boolean,
   literal,
   map,
   number,
@@ -10,6 +11,7 @@ import {
 import type {
   BaseIssue,
   BaseValidation,
+  GenericValidation,
   InferInput,
   InferIssue,
   InferOutput,
@@ -130,10 +132,33 @@ describe('anyOf', () => {
     expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string>();
   });
 
+  test('should infer the check input from the pipeline', () => {
+    pipe(
+      string(),
+      anyOf([
+        toNumber(),
+        check((input) => {
+          expectTypeOf(input).toEqualTypeOf<string>();
+          return input.startsWith('u');
+        }),
+      ])
+    );
+  });
+
   test('should infer numeric value options in pipe', () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(number(), anyOf([minValue(0), maxValue(10)]));
     expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<number>();
+  });
+
+  test('should preserve a literal input with different value bounds', () => {
+    const schema = pipe(literal(10), anyOf([minValue(1), maxValue(20)]));
+    expectTypeOf(schema.pipe[1].options[0].requirement).toEqualTypeOf<1>();
+    expectTypeOf(schema.pipe[1].options[1].requirement).toEqualTypeOf<20>();
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<10>();
+
+    // @ts-expect-error A numeric input still requires a numeric bound.
+    pipe(literal(10), anyOf([minValue('1'), maxValue(20)]));
   });
 
   test('should infer non-value requirement options in pipe', () => {
@@ -186,6 +211,16 @@ describe('anyOf', () => {
       // @ts-expect-error
       anyOf([email(), url()])
     );
+    // @ts-expect-error The trim action cannot accept booleans.
+    pipe(boolean(), anyOf([trim(), toNumber()]));
+    // @ts-expect-error The trim action cannot accept numeric literals.
+    pipe(literal(10), anyOf([trim(), toNumber()]));
+    // @ts-expect-error The alternatives have no shared input.
+    anyOf([trim(), check((input: boolean) => input)]);
+
+    const option: GenericValidation = check((input: string) => !!input.trim());
+    // @ts-expect-error The annotation erased the required string input.
+    pipe(number(), anyOf([option, check(() => false)]));
   });
 
   test('should reject invalid option counts', () => {

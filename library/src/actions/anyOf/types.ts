@@ -23,11 +23,18 @@ export type AnyOfOptionAsync =
   | GenericValidationAsync
   | GenericTransformationAsync;
 
-/**
- * Loose option tuples preserve inference before `ValidAnyOfOptions` checks them.
- */
-export type AnyOfOptionsConstraint = MaybeReadonly<
-  [unknown, unknown, ...unknown[]]
+export type AnyOfOptionsConstraint<TOption = unknown> = MaybeReadonly<
+  [TOption, TOption, ...TOption[]]
+>;
+
+// Each alternative receives a success dataset. Contextualize only the run
+// method so options can accept wider inputs and retain their own outputs.
+export type AnyOfOptionsContext<TInput> = AnyOfOptionsConstraint<
+  Pick<
+    | GenericTransformation<TInput, unknown>
+    | GenericTransformationAsync<TInput, unknown>,
+    '~run'
+  >
 >;
 
 /**
@@ -45,12 +52,12 @@ type InferAnyOfOptionInput<TOption> = TOption extends AnyOfOptionAsync
   ? { input: InferInput<TOption> }
   : { input: unknown };
 
-export type InferAnyOfInput<TOptions extends readonly unknown[]> =
-  UnionToIntersect<InferAnyOfOptionInput<TOptions[number]>> extends {
-    input: infer TInput;
-  }
-    ? TInput
-    : never;
+// Distribute so an impossible intersection stays never when unboxed.
+type UnboxInput<T> = T extends { input: infer TInput } ? TInput : never;
+
+export type InferAnyOfInput<TOptions extends readonly unknown[]> = UnboxInput<
+  UnionToIntersect<InferAnyOfOptionInput<TOptions[number]>>
+>;
 
 /**
  * Value-preserving validations keep the narrower pipeline input. A validation
@@ -94,15 +101,22 @@ export type InferAnyOfIssue<
   >,
 > = IsNever<TOption> extends true ? BaseIssue<unknown> : InferIssue<TOption>;
 
+type ValidInput<TInput> = true extends IsNever<TInput> | IsAny<TInput>
+  ? readonly never[]
+  : unknown;
+
+// The contextual overload checks the pipeline input through `~run`. A generic
+// action annotation can erase both the action type and its input, so check the
+// shared input of widened options even when the pipeline provides a context.
 export type ValidAnyOfOptions<
   TOptions extends AnyOfOptionsConstraint,
   TOption extends AnyOfOptionAsync,
-> =
-  IsNever<InferAnyOfInput<TOptions>> extends true
-    ? never
-    : TOptions[number] extends TOption
-      ? unknown
-      : never;
+  TInput = InferAnyOfInput<TOptions>,
+> = TOptions[number] extends TOption
+  ? string extends TOptions[number]['type']
+    ? ValidInput<InferAnyOfInput<TOptions>>
+    : ValidInput<TInput>
+  : never;
 
 /**
  * Any of issue interface.

@@ -9,6 +9,7 @@ import type {
   AnyOfIssue,
   AnyOfOptionAsync,
   AnyOfOptionsConstraint,
+  AnyOfOptionsContext,
   InferAnyOfInput,
   InferAnyOfIssue,
   InferAnyOfOptionOutput,
@@ -70,6 +71,24 @@ export interface AnyOfActionAsync<
  *
  * @returns An any of action.
  */
+export function anyOfAsync<
+  TInput,
+  const TOptions extends AnyOfOptionsContext<TInput>,
+>(
+  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync, unknown>
+): AnyOfActionAsync<TOptions, undefined, TInput & InferAnyOfInput<TOptions>>;
+
+export function anyOfAsync<
+  TInput,
+  const TOptions extends AnyOfOptionsContext<TInput>,
+  const TMessage extends
+    | ErrorMessage<AnyOfIssue<InferAnyOfIssue<TOptions>>>
+    | undefined,
+>(
+  options: TOptions & ValidAnyOfOptions<TOptions, AnyOfOptionAsync, unknown>,
+  message: TMessage
+): AnyOfActionAsync<TOptions, TMessage, TInput & InferAnyOfInput<TOptions>>;
+
 export function anyOfAsync<
   const TOptions extends AnyOfOptionsConstraint,
   TInput extends InferAnyOfInput<TOptions> = InferAnyOfInput<TOptions>,
