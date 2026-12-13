@@ -130,20 +130,18 @@ export function tupleWithRestAsync(
         dataset.value = [];
 
         // Parse each tuple and rest item, including empty slots in sparse arrays
-        const runItem = async (key: number) => {
-          const item = key < this.items.length ? this.items[key] : this.rest;
-          const value = input[key];
-          return [key, value, await item['~run']({ value }, config)] as const;
-        };
         const itemRuns = [];
         const length = Math.max(this.items.length, input.length);
         for (let key = 0; key < length; key++) {
-          itemRuns[key] = runItem(key);
+          const item = key < this.items.length ? this.items[key] : this.rest;
+          itemRuns[key] = item['~run']({ value: input[key] }, config);
         }
         const itemDatasets = await Promise.all(itemRuns);
 
         // Process each tuple item dataset
-        for (const [key, value, itemDataset] of itemDatasets) {
+        for (let key = 0; key < length; key++) {
+          const itemDataset = itemDatasets[key];
+
           // If there are issues, capture them
           if (itemDataset.issues) {
             // Create tuple path item
@@ -152,7 +150,7 @@ export function tupleWithRestAsync(
               origin: 'value',
               input,
               key,
-              value,
+              value: input[key],
             };
 
             // Add modified item dataset issues to issues
