@@ -36,7 +36,7 @@ export interface MinValueIssue<
  */
 export interface MinValueAction<
   TInput extends ValueInput,
-  TRequirement extends TInput,
+  TRequirement extends TInput | (TInput extends number ? number : never),
   TMessage extends
     | ErrorMessage<MinValueIssue<TInput, TRequirement>>
     | undefined,
@@ -72,7 +72,7 @@ export interface MinValueAction<
  */
 export function minValue<
   TInput extends ValueInput,
-  const TRequirement extends TInput,
+  const TRequirement extends TInput | (TInput extends number ? number : never),
 >(requirement: TRequirement): MinValueAction<TInput, TRequirement, undefined>;
 
 /**
@@ -85,7 +85,7 @@ export function minValue<
  */
 export function minValue<
   TInput extends ValueInput,
-  const TRequirement extends TInput,
+  const TRequirement extends TInput | (TInput extends number ? number : never),
   const TMessage extends
     | ErrorMessage<MinValueIssue<TInput, TRequirement>>
     | undefined,

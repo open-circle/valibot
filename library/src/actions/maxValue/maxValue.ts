@@ -36,7 +36,7 @@ export interface MaxValueIssue<
  */
 export interface MaxValueAction<
   TInput extends ValueInput,
-  TRequirement extends TInput,
+  TRequirement extends TInput | (TInput extends number ? number : never),
   TMessage extends
     | ErrorMessage<MaxValueIssue<TInput, TRequirement>>
     | undefined,
@@ -72,7 +72,7 @@ export interface MaxValueAction<
  */
 export function maxValue<
   TInput extends ValueInput,
-  const TRequirement extends TInput,
+  const TRequirement extends TInput | (TInput extends number ? number : never),
 >(requirement: TRequirement): MaxValueAction<TInput, TRequirement, undefined>;
 
 /**
@@ -85,7 +85,7 @@ export function maxValue<
  */
 export function maxValue<
   TInput extends ValueInput,
-  const TRequirement extends TInput,
+  const TRequirement extends TInput | (TInput extends number ? number : never),
   const TMessage extends
     | ErrorMessage<MaxValueIssue<TInput, TRequirement>>
     | undefined,
