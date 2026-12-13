@@ -101,12 +101,18 @@ Read: `@hamur/adapter-qwik` `src/server.ts` (`options()`: `qwikLoader: "inline"`
 
 Not worked around in the port.
 
+Status on Hamur main: fixed (productdevbook/hamur#354). On the deployed port built from `d87b363a9`, `/blog/valibot-v1.6-release-notes/` has one `<script id="qwikloader">`, in `<head>`, and none in the content; the `<h2>` of "Faster runtime validation" starts with its anchor.
+
 ### B. A relative `alternate` link is written absolute
 
 What: `<link rel="alternate" type="application/atom+xml" href="/feed.xml">` is written as `href="https://valibot.dev/feed.xml"` (the docs of SEO say a relative alternate URL is made absolute against `site.url`, with or without `headDefaults`). On the production site the two are the same URL; on the demo deploy the feed link leaves the demo for valibot.dev. No key keeps the relative form.
 
 Reproduction: `useHead({ link: [{ rel: 'alternate', type: 'application/atom+xml', href: '/feed.xml' }] })` with `site.url` set; read the served `<head>`.
 
+Status on Hamur main: unchanged, documented behaviour (the SEO docs say a relative alternate URL is made absolute against `site.url`).
+
 ### C. The error page gets a canonical link of the requested path
 
 What: the docs of SEO say the canonical link is not written on the error page. A 404 of the port carries `<link rel="canonical" href="https://valibot.dev/nope/">` and `og:url` of the requested path. valibot.dev's 404 page points both at `https://valibot.dev/404.html`; the port's `_not-found.tsx` now sets the same two tags and `og:image` itself.
+
+Status on Hamur main: fixed (productdevbook/hamur#349). A 404 of the deployed port built from `d87b363a9` (`/nope/`, `/guides/nope/`, `/api/nope/`) has exactly one `canonical` and one `og:url`, the two the port's `_not-found.tsx` sets (`https://valibot.dev/404.html`), and Hamur adds none of the requested path. The port keeps its own tags, because they match valibot.dev's `404.html`.

@@ -456,3 +456,32 @@ Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, medians of 3):
 The idle page now fetches 119 KB more than in the fourth run (269 -> 388 KB): that is the render closure moved from the click to the idle time. The first click on the port is 1.17x the original (fourth run 1.2x), and in absolute terms 995 ms against 1,257 ms. Lighthouse mobile is unchanged (perf 98, 98, 95, 98, 85; LCP 2.0 to 2.5 s); its byte weight and request count rise by the same idle fetch (`/` 333 -> 456 KB, 17 -> 85 requests). No document request, failed request or console error in any of the 12 runs of each script.
 
 Site check on the deployed port (Chromium, desktop): `/`, `/guides/introduction/`, `/api/object/`, `/blog/` and `/playground/` answer 200 and render (the playground has no `<h1>`); a click on a link of each navigates in the app (a `window` marker survives); the console has no error or warning on any of them.
+
+## 8. Sixth run: Hamur main, 2026-12-13
+
+Hamur `d87b363a9`, packages `0.0.0-preview-d87b363` built in the published layout (`bun scripts/release.ts --preview=<sha>`, then `bun pm pack` of `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` from `dist-publish`), port built with `build.cloudflare:demo` unchanged and redeployed to the same Worker (version `7d57adb7-9f3c-435a-a73f-9001f973b329`), fresh Namespace instance (8 vCPU, 16 GB), original and port interleaved in 7 rounds. This main preloads the app modules chunk once the page is idle and keeps the Qwik update listener (productdevbook/hamur#350), writes no canonical or `og:url` on error pages (#349) and writes Qwik's loader in the head (#354). Lighthouse (12.8.2, 3 rounds, mobile): `lighthouse.md`.
+
+Clicks (`nav.mjs`, path installation -> `/api/` -> `/api/object/`, painted ms, median of 7; none was a full document load):
+
+| Step | desktop original | desktop port | mobile original | mobile port |
+| ---- | ---------------- | ------------ | --------------- | ----------- |
+| `/guides/installation/` (first click) | 218 (fifth run 250) | 162 (180) | 917 (814) | 727 (918) |
+| `/api/` | 108 | 105 | 267 (251) | 431 (431) |
+| `/api/object/` | 131 | 181 | 593 (511) | 850 (898) |
+
+The first click on the port makes 17 requests and 20 KB (fifth run: 18 and 19 to 21 KB); the original makes 8 and 4 KB. Later clicks on the port are 6 requests (13 on `/api/`, as before) and 7 to 9 KB, on the original 5 to 6 requests and 2 to 5 KB. The first click on mobile is now faster on the port than on the original (0.79x; fifth run 1.13x); the later mobile clicks are 1.6x and 1.4x the original's (fifth run 1.7x and 1.8x).
+
+Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, median of 7):
+
+| Site | Load | Fetched in 5 s idle | First click painted | Click requests / KB |
+| ---- | ---- | ------------------- | ------------------- | ------------------- |
+| original | 152 KB | 1,568 KB (1,380 KB JS) | 966 ms (918 / 946 / 966 / 1,177 / 981 / 1,033 / 961) (fifth run 847) | 8 / 4 |
+| port | 129 KB | 518 KB (383 KB JS) | 813 ms (777 / 851 / 885 / 848 / 813 / 782 / 766) (fifth run 995) | 17 / 20 |
+
+The port's first click after idle is 0.84x the original's (fifth run 1.17x), and the idle fetch is the same as in the fifth run (518 KB). The instance moves the original by 0.1 s between runs, so only the same-run ratio counts. No click was a full document load in any of the 28 runs of `nav.mjs` and 14 of `nav-idle.mjs`.
+
+Lighthouse mobile (`lighthouse.md`): perf 97, 98, 95, 98, 61 (fifth run 98, 98, 95, 98, 85), LCP 2.30, 2.16, 2.45, 2.05 and 12.9 s (2.17, 2.17, 2.47, 2.07, 2.00 s), FCP 1.64, 1.79, 2.02, 1.59 and 1.61 s (1.57, 1.72, 2.09, 1.67, 1.63 s). The first four pages are unchanged within noise. The playground's LCP moved from 2.0 s to 12.9, 9.5 and 13.1 s (the original's is 10.4 s); the port's source did not change, and the cause was not investigated.
+
+TTFB: Lighthouse 210 to 370 ms on the port's Worker-first pages (fifth run 200 to 390 ms), 40 to 130 ms on the original. `curl` from the instance, 8 requests of `/guides/introduction/` each: port 64 to 385 ms (a warm isolate answers in about 65 ms, a cold one in 190 to 385 ms), original 31 to 74 ms.
+
+Checks on the deployed port: `/blog/valibot-v1.6-release-notes/` has one `<script id="qwikloader">`, in `<head>` (offset 3,352, before `</head>` at 10,525), none in the content (fixed by #354); a 404 (`/nope/`, `/guides/nope/`, `/api/nope/`) has one `canonical` and one `og:url`, both `https://valibot.dev/404.html`, which are the port's own from `_not-found.tsx`, and Hamur adds none of the requested path (fixed by #349); `/guides/` answers 302. The port keeps its `_not-found.tsx` tags, because they match valibot.dev's `404.html`.

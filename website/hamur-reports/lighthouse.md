@@ -112,3 +112,27 @@ What changed against "port, main 2026-12-12":
 - Mobile perf is 98, 98, 95, 98, 85 against 98, 98, 95, 98, 84; mobile LCP is 2.17, 2.17, 2.47, 2.07 and 2.00 s against 2.18, 2.14, 2.45, 2.06 and 1.99 s. The idle fetch costs no paint time. The original's `/api/object/` is 91 with an LCP of 3.04 s on this instance, as in the fourth run.
 - FCP and TTFB did not change: the port is still 0.1 to 0.6 s behind the original on mobile FCP, with a TTFB of 200 to 390 ms against 54 to 132 ms.
 - Nothing broke.
+
+## Sixth run: Hamur main, 2026-12-13
+
+Hamur `d87b363a9` (`origin/main`, with the idle preload of the app modules chunk and the Qwik update listener, productdevbook/hamur#350; no canonical or `og:url` on error pages, #349; Qwik's loader written in the head, #354): `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` `0.0.0-preview-d87b363`, from `bun scripts/release.ts --preview=<sha>` and `bun pm pack` of each `dist-publish` folder. Nothing was published. The port built (`build.cloudflare:demo`) and deployed unchanged to the same Worker (version `7d57adb7-9f3c-435a-a73f-9001f973b329`). Fresh Namespace instance (8 vCPU, 16 GB, Chromium 149, Node 24.22), Lighthouse 12.8.2 as before (a first batch with Lighthouse 13.8.0, which `npm i lighthouse` installs today, was discarded: its simulated throttling gives lower FCP and LCP on both sites and is not comparable with the earlier runs). Mobile only, 3 rounds with both sites in each round; the rows below are this run's medians.
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original, sixth run | 97 | 96 | 100 | 92 | 1121 | 2451 | 0 | 0.000 | 1121 | 40 | 1575 | 113 | 13 |
+| `/` | **port, sixth run** | 97 | 96 | 100 | 61 | 1638 | 2301 | 0 | 0.000 | 1638 | 260 | 458 | 89 | 24 |
+| `/guides/introduction/` | original, sixth run | 97 | 96 | 100 | 85 | 1562 | 2428 | 12 | 0.000 | 1562 | 49 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, sixth run** | 98 | 96 | 100 | 54 | 1785 | 2160 | 24 | 0.000 | 1785 | 226 | 518 | 125 | 49 |
+| `/api/object/` | original, sixth run | 89 | 96 | 100 | 92 | 2200 | 3177 | 123 | 0.000 | 2200 | 130 | 1667 | 112 | 133 |
+| `/api/object/` | **port, sixth run** | 95 | 96 | 100 | 61 | 2021 | 2449 | 105 | 0.000 | 2021 | 210 | 592 | 127 | 121 |
+| `/blog/` | original, sixth run | 98 | 100 | 100 | 92 | 1077 | 2282 | 0 | 0.000 | 1082 | 58 | 1558 | 115 | 13 |
+| `/blog/` | **port, sixth run** | 98 | 100 | 100 | 61 | 1593 | 2045 | 0 | 0.000 | 1683 | 368 | 444 | 88 | 29 |
+| `/playground/` | original, sixth run | 63 | 96 | 100 | 92 | 1072 | 10367 | 381 | 0.000 | 4442 | 42 | 1753 | 119 | 13 |
+| `/playground/` | **port, sixth run** | 61 | 96 | 100 | 58 | 1611 | 12942 | 413 | 0.000 | 5784 | 42 | 1729 | 114 | 25 |
+
+What changed against "port, fifth run":
+
+- Perf, FCP, TBT, page weight and requests are the same within noise on `/`, `/guides/introduction/`, `/api/object/` and `/blog/` (perf 97, 98, 95, 98 against 98, 98, 95, 98; mobile LCP 2.30, 2.16, 2.45 and 2.05 s against 2.17, 2.17, 2.47 and 2.07 s). The idle fetch is the same (`/` 456 -> 458 KB).
+- `/playground/` is worse: perf 61 against 85, and LCP 12.9 s against 2.0 s. The LCP is now as late as the original's (10.4 s, perf 63); in the run whose element was read it is a late `<span>`, as on the original. Individual runs: 12.9, 9.5 and 13.1 s. The port's source did not change between the runs, so the change comes from Hamur main; its cause was not investigated.
+- TTFB is as before: 210 to 370 ms for the Worker-first pages (42 ms for the playground, which is a file), against 40 to 130 ms. `curl` from the instance, 8 requests of `/guides/introduction/` each: port 64 to 385 ms (median about 240), original 31 to 74 ms.
+- The port's SEO is 61, 54, 61, 61, 58 on Lighthouse's own checks, as before; the demo is `noindex`.
