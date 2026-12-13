@@ -2,7 +2,6 @@ import type {
   BaseIssue,
   BaseValidationAsync,
   ErrorMessage,
-  MaybeReadonly,
   PartialDataset,
 } from '../../types/index.ts';
 import type {
@@ -10,6 +9,7 @@ import type {
   AnyOfOptionAsync,
   AnyOfOptionsConstraint,
   AnyOfOptionsContext,
+  AnyOfOptionShape,
   InferAnyOfInput,
   InferAnyOfIssue,
   InferAnyOfOptionOutput,
@@ -20,8 +20,8 @@ import { _finishAnyOfFailure, _getAnyOfExpects } from './utils/index.ts';
 /**
  * Any of options async type.
  */
-export type AnyOfOptionsAsync = MaybeReadonly<
-  [AnyOfOptionAsync, AnyOfOptionAsync, ...AnyOfOptionAsync[]]
+export type AnyOfOptionsAsync = AnyOfOptionsConstraint<
+  AnyOfOptionShape<AnyOfOptionAsync>
 >;
 
 /**
@@ -117,7 +117,7 @@ export function anyOfAsync<
 
 // @__NO_SIDE_EFFECTS__
 export function anyOfAsync(
-  options: AnyOfOptionsAsync,
+  options: AnyOfOptionsConstraint<AnyOfOptionAsync>,
   message?: ErrorMessage<AnyOfIssue<BaseIssue<unknown>>>
 ): AnyOfActionAsync<
   AnyOfOptionsAsync,

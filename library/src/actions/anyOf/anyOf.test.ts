@@ -13,8 +13,7 @@ import type {
   GenericTransformation,
   InferIssue,
 } from '../../types/index.ts';
-import { expectNoActionIssue } from '../../vitest/index.ts';
-import { guard, type GuardIssue } from '../guard/index.ts';
+import { expectActionIssue, expectNoActionIssue } from '../../vitest/index.ts';
 import {
   brand,
   check,
@@ -22,6 +21,7 @@ import {
   description,
   email,
   flavor,
+  guard,
   minLength,
   minValue,
   rawCheck,
@@ -40,51 +40,50 @@ describe('anyOf', () => {
     /^\d+px$/u.test(input);
   const isRemString = (input: string): input is RemString =>
     /^\d+rem$/u.test(input);
-  const emailAction = email();
-  const urlAction = url();
-
-  const baseAction: Omit<
-    AnyOfAction<
-      readonly [ReturnType<typeof email>, ReturnType<typeof url>],
-      never
-    >,
-    'message'
-  > = {
+  const existingIssue: BaseIssue<string> = {
     kind: 'validation',
-    type: 'any_of',
-    reference: anyOf,
-    expects: '(email | url)',
-    options: [emailAction, urlAction],
-    async: false,
-    '~run': expect.any(Function),
+    type: 'check',
+    input: 'foo',
+    expected: null,
+    received: '"foo"',
+    message: 'message',
   };
 
   describe('should return action object', () => {
+    const options = [email(), url()] as const;
+    type Options = typeof options;
+    const baseAction: Omit<AnyOfAction<Options, never>, 'message'> = {
+      kind: 'validation',
+      type: 'any_of',
+      reference: anyOf,
+      expects: '(email | url)',
+      options,
+      async: false,
+      '~run': expect.any(Function),
+    };
+
     test('with undefined message', () => {
-      const action: AnyOfAction<
-        readonly [ReturnType<typeof email>, ReturnType<typeof url>],
-        undefined
-      > = {
+      const action: AnyOfAction<Options, undefined> = {
         ...baseAction,
         message: undefined,
       };
-      expect(anyOf([emailAction, urlAction])).toStrictEqual(action);
-      expect(anyOf([emailAction, urlAction], undefined)).toStrictEqual(action);
+      expect(anyOf(options)).toStrictEqual(action);
+      expect(anyOf(options, undefined)).toStrictEqual(action);
     });
 
     test('with string message', () => {
-      expect(anyOf([emailAction, urlAction], 'message')).toStrictEqual({
+      expect(anyOf(options, 'message')).toStrictEqual({
         ...baseAction,
         message: 'message',
-      });
+      } satisfies AnyOfAction<Options, 'message'>);
     });
 
     test('with function message', () => {
       const message = () => 'message';
-      expect(anyOf([emailAction, urlAction], message)).toStrictEqual({
+      expect(anyOf(options, message)).toStrictEqual({
         ...baseAction,
         message,
-      });
+      } satisfies AnyOfAction<Options, typeof message>);
     });
   });
 
@@ -118,7 +117,7 @@ describe('anyOf', () => {
         },
       ];
       expect(
-        action['~run']({ typed: false, value: null, issues }, {})
+        action['~run']({ typed: false, value: null, issues: [...issues] }, {})
       ).toStrictEqual({
         typed: false,
         value: null,
@@ -127,13 +126,12 @@ describe('anyOf', () => {
     });
 
     test('for first valid option', () => {
-      const action = anyOf([
-        check<string>(() => true),
-        check<string>(() => {
-          throw new Error('Option should not run.');
-        }),
-      ]);
+      const first = vi.fn((input: string) => input === 'foo');
+      const fallback = vi.fn(() => true);
+      const action = anyOf([check(first), check(fallback)]);
       expectNoActionIssue(action, ['foo']);
+      expect(first).toHaveBeenCalledExactlyOnceWith('foo');
+      expect(fallback).not.toHaveBeenCalled();
     });
 
     test('for second valid option', () => {
@@ -171,14 +169,6 @@ describe('anyOf', () => {
     });
 
     test('for a matching option, preserves issues already on the dataset', () => {
-      const existingIssue: BaseIssue<string> = {
-        kind: 'validation',
-        type: 'check',
-        input: 'foo',
-        expected: null,
-        received: '"foo"',
-        message: 'message',
-      };
       const action = anyOf([toNumber(), trim()]);
       expect(
         action['~run'](
@@ -196,55 +186,68 @@ describe('anyOf', () => {
   describe('should return dataset with issues', () => {
     const baseInfo = {
       path: undefined,
+      issues: undefined,
       lang: undefined,
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+    const options = [email('email message'), url('url message')] as const;
+    const action = anyOf(options);
+    const baseIssue: Omit<InferIssue<typeof action>, 'input' | 'received'> = {
+      ...baseInfo,
+      kind: 'validation',
+      type: 'any_of',
+      expected: '(email | url)',
+      message: 'Invalid input: Expected (email | url) but received "foo"',
+      requirement: undefined,
+      issues: [
+        {
+          ...baseInfo,
+          kind: 'validation',
+          type: 'email',
+          input: 'foo',
+          expected: null,
+          received: '"foo"',
+          message: 'email message',
+          requirement: options[0].requirement,
+        },
+        {
+          ...baseInfo,
+          kind: 'validation',
+          type: 'url',
+          input: 'foo',
+          expected: null,
+          received: '"foo"',
+          message: 'url message',
+          requirement: options[1].requirement,
+        },
+      ],
+    };
 
     test('for multiple failing validation options', () => {
-      const emailOption = email('email message');
-      const urlOption = url('url message');
-      const action = anyOf([emailOption, urlOption]);
-      expect(action['~run']({ typed: true, value: 'foo' }, {})).toStrictEqual({
-        typed: true,
-        value: 'foo',
-        issues: [
-          {
-            ...baseInfo,
-            kind: 'validation',
-            type: 'any_of',
-            input: 'foo',
-            expected: '(email | url)',
-            received: '"foo"',
-            message: 'Invalid input: Expected (email | url) but received "foo"',
-            requirement: undefined,
-            issues: [
-              {
-                ...baseInfo,
-                kind: 'validation',
-                type: 'email',
-                input: 'foo',
-                expected: null,
-                received: '"foo"',
-                message: 'email message',
-                requirement: emailOption.requirement,
-                issues: undefined,
-              },
-              {
-                ...baseInfo,
-                kind: 'validation',
-                type: 'url',
-                input: 'foo',
-                expected: null,
-                received: '"foo"',
-                message: 'url message',
-                requirement: urlOption.requirement,
-                issues: undefined,
-              },
-            ],
-          },
-        ],
-      });
+      expectActionIssue(action, baseIssue, ['foo']);
+    });
+
+    test('with custom string message', () => {
+      expectActionIssue(
+        anyOf(options, 'message'),
+        { ...baseIssue, message: 'message' },
+        ['foo']
+      );
+    });
+
+    test('with custom function message', () => {
+      const message = vi.fn(
+        (issue: AnyOfIssue<BaseIssue<unknown>>) => issue.expected
+      );
+      expectActionIssue(
+        anyOf(options, message),
+        { ...baseIssue, message: '(email | url)' },
+        ['foo']
+      );
+      expect(message).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ type: 'any_of' })
+      );
     });
 
     test('for one typed and one untyped failure', () => {
@@ -252,47 +255,38 @@ describe('anyOf', () => {
         minLength(5, 'length message'),
         guard(isPixelString, 'guard message'),
       ]);
-
-      expect(action['~run']({ typed: true, value: '123' }, {})).toStrictEqual({
-        typed: true,
-        value: '123',
-        issues: [
-          {
-            ...baseInfo,
-            kind: 'validation',
-            type: 'any_of',
-            input: '123',
-            expected: '(>=5 | guard)',
-            received: '"123"',
-            message: 'Invalid input: Expected (>=5 | guard) but received "123"',
-            requirement: undefined,
-            issues: [
-              {
-                ...baseInfo,
-                kind: 'validation',
-                type: 'min_length',
-                input: '123',
-                expected: '>=5',
-                received: '3',
-                message: 'length message',
-                requirement: 5,
-                issues: undefined,
-              },
-              {
-                ...baseInfo,
-                kind: 'transformation',
-                type: 'guard',
-                input: '123',
-                expected: null,
-                received: '"123"',
-                message: 'guard message',
-                requirement: isPixelString,
-                issues: undefined,
-              },
-            ],
-          },
-        ],
-      });
+      expectActionIssue(
+        action,
+        {
+          kind: 'validation',
+          type: 'any_of',
+          expected: '(>=5 | guard)',
+          message: 'Invalid input: Expected (>=5 | guard) but received "123"',
+          issues: [
+            {
+              ...baseInfo,
+              kind: 'validation',
+              type: 'min_length',
+              input: '123',
+              expected: '>=5',
+              received: '3',
+              message: 'length message',
+              requirement: 5,
+            },
+            {
+              ...baseInfo,
+              kind: 'transformation',
+              type: 'guard',
+              input: '123',
+              expected: null,
+              received: '"123"',
+              message: 'guard message',
+              requirement: isPixelString,
+            },
+          ],
+        },
+        ['123']
+      );
     });
 
     test('for all untyped failures', () => {
@@ -300,6 +294,14 @@ describe('anyOf', () => {
         guard(isPixelString, 'pixel message'),
         guard(isRemString, 'rem message'),
       ]);
+      const guardIssue = {
+        ...baseInfo,
+        kind: 'transformation',
+        type: 'guard',
+        input: '123',
+        expected: null,
+        received: '"123"',
+      } as const;
 
       expect(action['~run']({ typed: true, value: '123' }, {})).toStrictEqual({
         typed: false,
@@ -316,51 +318,22 @@ describe('anyOf', () => {
             requirement: undefined,
             issues: [
               {
-                ...baseInfo,
-                kind: 'transformation',
-                type: 'guard',
-                input: '123',
-                expected: null,
-                received: '"123"',
+                ...guardIssue,
                 message: 'pixel message',
                 requirement: isPixelString,
-                issues: undefined,
               },
               {
-                ...baseInfo,
-                kind: 'transformation',
-                type: 'guard',
-                input: '123',
-                expected: null,
-                received: '"123"',
+                ...guardIssue,
                 message: 'rem message',
                 requirement: isRemString,
-                issues: undefined,
               },
             ],
           },
         ],
-      } satisfies FailureDataset<
-        | AnyOfIssue<
-            | GuardIssue<string, typeof isPixelString>
-            | GuardIssue<string, typeof isRemString>
-          >
-        | GuardIssue<string, typeof isPixelString>
-        | GuardIssue<string, typeof isRemString>
-      >);
+      } satisfies FailureDataset<InferIssue<typeof action>>);
     });
 
     test('with existing issues', () => {
-      const existingIssue: BaseIssue<string> = {
-        kind: 'validation',
-        type: 'check',
-        input: 'foo',
-        expected: null,
-        received: '"foo"',
-        message: 'message',
-      };
-      const action = anyOf([email(), url()]);
-
       expect(
         action['~run'](
           { typed: true, value: 'foo', issues: [existingIssue] },
@@ -371,98 +344,56 @@ describe('anyOf', () => {
         value: 'foo',
         issues: [
           existingIssue,
-          expect.objectContaining({
-            kind: 'validation',
-            type: 'any_of',
-            input: 'foo',
-          }),
+          { ...baseIssue, input: 'foo', received: '"foo"' },
         ],
       });
-    });
-
-    test('with custom string message', () => {
-      const action = anyOf([email(), url()], 'message');
-      expect(action['~run']({ typed: true, value: 'foo' }, {})).toStrictEqual({
-        typed: true,
-        value: 'foo',
-        issues: [
-          expect.objectContaining({
-            type: 'any_of',
-            message: 'message',
-          }),
-        ],
-      });
-    });
-
-    test('with custom function message', () => {
-      const message = vi.fn(
-        (issue: AnyOfIssue<BaseIssue<unknown>>) => issue.expected
-      );
-      const action = anyOf([email(), url()], message);
-
-      expect(action['~run']({ typed: true, value: 'foo' }, {})).toStrictEqual({
-        typed: true,
-        value: 'foo',
-        issues: [
-          expect.objectContaining({
-            type: 'any_of',
-            message: '(email | url)',
-          }),
-        ],
-      });
-      expect(message).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'any_of' })
-      );
     });
 
     test('with config propagation', () => {
-      const action = anyOf([email(), url()]);
+      const config = { abortEarly: true, abortPipeEarly: true };
       expect(
-        action['~run'](
-          { typed: true, value: 'foo' },
-          { abortEarly: true, abortPipeEarly: true }
-        )
-      ).toStrictEqual({
+        action['~run']({ typed: true, value: 'foo' }, { ...config })
+      ).toMatchObject({
         typed: true,
         value: 'foo',
         issues: [
-          expect.objectContaining({
+          {
             type: 'any_of',
-            abortEarly: true,
-            abortPipeEarly: true,
+            ...config,
             issues: [
-              expect.objectContaining({
-                type: 'email',
-                abortEarly: true,
-                abortPipeEarly: true,
-              }),
-              expect.objectContaining({
-                type: 'url',
-                abortEarly: true,
-                abortPipeEarly: true,
-              }),
+              { type: 'email', ...config },
+              { type: 'url', ...config },
             ],
-          }),
+          },
         ],
       });
     });
-  });
 
-  test('should keep each failing option’s issues independent', () => {
-    let firstIssues: BaseIssue<unknown>[] | undefined;
-    const first = rawCheck<string>(({ dataset, addIssue }) => {
-      addIssue();
-      firstIssues = dataset.issues;
+    test('with multiple issues from each option in order', () => {
+      let firstIssues: BaseIssue<unknown>[] | undefined;
+      const first = rawCheck<string>(({ dataset, addIssue }) => {
+        addIssue({ message: 'first' });
+        addIssue({ message: 'second' });
+        firstIssues = dataset.issues;
+      });
+      const second = rawCheck<string>(({ addIssue }) => {
+        addIssue({ message: 'third' });
+        addIssue({ message: 'fourth' });
+      });
+      const result = safeParse(pipe(string(), anyOf([first, second])), 'foo');
+      const originalIssues = [{ message: 'first' }, { message: 'second' }];
+      expect(firstIssues).toMatchObject(originalIssues);
+      expect(result.issues).toMatchObject([
+        {
+          type: 'any_of',
+          issues: [
+            ...originalIssues,
+            { message: 'third' },
+            { message: 'fourth' },
+          ],
+        },
+      ]);
     });
-    const result = safeParse(
-      pipe(string(), anyOf([first, email()])),
-      'invalid'
-    );
-    expect(firstIssues?.map((issue) => issue.type)).toEqual(['raw_check']);
-    expect(result.issues?.[0].issues?.map((issue) => issue.type)).toEqual([
-      'raw_check',
-      'email',
-    ]);
   });
 
   test('should retry with the original value after a failed conversion', () => {
@@ -527,7 +458,7 @@ describe('anyOf', () => {
     ]);
   });
 
-  test('should return the value of a partially successful transformation', () => {
+  test('should keep the first partial output when all options fail', () => {
     const positive = pipe(string(), toNumber(), minValue(1));
     const option: GenericTransformation<
       string,
@@ -536,11 +467,14 @@ describe('anyOf', () => {
     > = {
       ...toNumber<string>(),
       type: 'positive_number',
-      '~run'(dataset, config) {
-        return positive['~run']({ value: dataset.value }, config);
+      '~run'({ value }, config) {
+        return positive['~run']({ value }, config);
       },
     };
-    const schema = pipe(string(), anyOf([guard(isPixelString), option]));
+    const schema = pipe(
+      string(),
+      anyOf([guard(isPixelString), option, minLength(2)])
+    );
     const result = safeParse(schema, '0');
     expect(result).toMatchObject({
       typed: true,
@@ -550,23 +484,29 @@ describe('anyOf', () => {
         {
           type: 'any_of',
           input: '0',
-          issues: [{ type: 'guard' }, { type: 'min_value' }],
+          issues: [
+            { type: 'guard' },
+            { type: 'min_value' },
+            { type: 'min_length' },
+          ],
         },
       ],
     });
   });
 
-  test('should propagate option exceptions', () => {
+  test('should propagate exceptions without running later options', () => {
     const error = new Error('Option failed.');
+    const fallback = vi.fn(() => true);
     const action = anyOf([
       check<string>(() => {
         throw error;
       }),
-      email(),
+      check(fallback),
     ]);
 
     expect(() => action['~run']({ typed: true, value: 'foo' }, {})).toThrow(
       error
     );
+    expect(fallback).not.toHaveBeenCalled();
   });
 });

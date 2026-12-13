@@ -18,15 +18,27 @@ describe('_getAnyOfExpects', () => {
   });
 
   test.each([
-    null,
-    { ...email(), '~run': undefined },
-    { ...email(), expects: 42 },
-  ])(
-    'should identify a malformed alternative even in async mode',
-    (invalid) => {
-      expect(() => _getAnyOfExpects([email(), invalid] as never, true)).toThrow(
-        'at index 1'
-      );
-    }
-  );
+    ['a non-array value', null],
+    ['an empty array', []],
+    ['a single action', [email()]],
+  ])('should reject %s', (_, options) => {
+    expect(() => _getAnyOfExpects(options as never, false)).toThrow(
+      new TypeError('The any of options must contain at least two actions.')
+    );
+  });
+
+  test.each([
+    ['a null option', null],
+    ['an invalid async flag', { ...email(), async: 'false' }],
+    ['an invalid type', { ...email(), type: 42 }],
+    ['a missing reference', { ...email(), reference: undefined }],
+    ['a missing run method', { ...email(), '~run': undefined }],
+    ['an invalid expectation', { ...email(), expects: 42 }],
+    ['an unsupported action kind', { ...email(), kind: 'metadata' }],
+  ])('should report the index of %s even in async mode', (_, invalid) => {
+    const getExpects = () =>
+      _getAnyOfExpects([trim(), email(), invalid] as never, true);
+    expect(getExpects).toThrow(TypeError);
+    expect(getExpects).toThrow('at index 2');
+  });
 });

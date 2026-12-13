@@ -2,7 +2,6 @@ import type {
   BaseIssue,
   BaseValidation,
   ErrorMessage,
-  MaybeReadonly,
   PartialDataset,
 } from '../../types/index.ts';
 import type {
@@ -10,6 +9,7 @@ import type {
   AnyOfOption,
   AnyOfOptionsConstraint,
   AnyOfOptionsContext,
+  AnyOfOptionShape,
   InferAnyOfInput,
   InferAnyOfIssue,
   InferAnyOfOptionOutput,
@@ -22,8 +22,8 @@ export type { AnyOfIssue } from './types.ts';
 /**
  * Any of options type.
  */
-export type AnyOfOptions = MaybeReadonly<
-  [AnyOfOption, AnyOfOption, ...AnyOfOption[]]
+export type AnyOfOptions = AnyOfOptionsConstraint<
+  AnyOfOptionShape<AnyOfOption>
 >;
 
 /**
@@ -123,7 +123,7 @@ export function anyOf<
 
 // @__NO_SIDE_EFFECTS__
 export function anyOf(
-  options: AnyOfOptions,
+  options: AnyOfOptionsConstraint<AnyOfOption>,
   message?: ErrorMessage<AnyOfIssue<BaseIssue<unknown>>>
 ): AnyOfAction<
   AnyOfOptions,

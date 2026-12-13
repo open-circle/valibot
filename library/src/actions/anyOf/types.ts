@@ -1,5 +1,6 @@
 import type {
   BaseIssue,
+  Config,
   GenericTransformation,
   GenericTransformationAsync,
   GenericValidation,
@@ -10,6 +11,7 @@ import type {
   IsAny,
   IsNever,
   MaybeReadonly,
+  OutputDataset,
   ReadonlyActionShape,
   UnionToIntersect,
 } from '../../types/index.ts';
@@ -26,6 +28,22 @@ export type AnyOfOptionAsync =
 export type AnyOfOptionsConstraint<TOption = unknown> = MaybeReadonly<
   [TOption, TOption, ...TOption[]]
 >;
+
+type OptionDataset = OutputDataset<unknown, BaseIssue<unknown>>;
+
+// Keep the input out of the contextual type for `satisfies`. The factory
+// checks the shared input once the individual actions have been inferred.
+export type AnyOfOptionShape<TOption extends AnyOfOptionAsync> =
+  TOption extends AnyOfOptionAsync
+    ? Omit<TOption, '~run' | '~types'> & {
+        readonly '~run': (
+          dataset: never,
+          config: Config<BaseIssue<unknown>>
+        ) => TOption['async'] extends true
+          ? Promise<OptionDataset>
+          : OptionDataset;
+      }
+    : never;
 
 // Each alternative receives a success dataset. Contextualize only the run
 // method so options can accept wider inputs and retain their own outputs.
@@ -50,7 +68,9 @@ export type AnyOfOptionsContext<TInput> = AnyOfOptionsConstraint<
  */
 type InferAnyOfOptionInput<TOption> = TOption extends AnyOfOptionAsync
   ? { input: InferInput<TOption> }
-  : { input: unknown };
+  : TOption extends AnyOfOptionShape<infer TAction>
+    ? { input: InferInput<TAction> }
+    : { input: unknown };
 
 // Distribute so an impossible intersection stays never when unboxed.
 type UnboxInput<T> = T extends { input: infer TInput } ? TInput : never;
@@ -91,7 +111,7 @@ export type InferAnyOfOptionOutput<TOption, TInput> = TOption extends {
           ? InferOutput<ReadonlyAction<TInput>>
           : TOption extends AnyOfOptionAsync
             ? InferOutput<TOption>
-            : never;
+            : unknown;
 
 export type InferAnyOfIssue<
   TOptions extends AnyOfOptionsConstraint,

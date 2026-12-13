@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, test } from 'vitest';
-import { pipe } from '../../methods/index.ts';
+import { parse, pipe } from '../../methods/index.ts';
 import {
   boolean,
   literal,
@@ -9,14 +9,12 @@ import {
   type StringIssue,
 } from '../../schemas/index.ts';
 import type {
-  BaseIssue,
   BaseValidation,
   GenericValidation,
   InferInput,
   InferIssue,
   InferOutput,
 } from '../../types/index.ts';
-import { guard, type GuardIssue } from '../guard/index.ts';
 import {
   type Brand,
   brand,
@@ -25,9 +23,12 @@ import {
   description,
   email,
   type EmailAction,
+  type EmailIssue,
   endsWith,
   type Flavor,
   flavor,
+  guard,
+  type GuardIssue,
   maxLength,
   maxValue,
   metadata,
@@ -40,9 +41,15 @@ import {
   trim,
   url,
   type UrlAction,
+  type UrlIssue,
 } from '../index.ts';
 import type { ValueInput } from '../types.ts';
-import { anyOf, type AnyOfAction, type AnyOfIssue } from './anyOf.ts';
+import {
+  anyOf,
+  type AnyOfAction,
+  type AnyOfIssue,
+  type AnyOfOptions,
+} from './anyOf.ts';
 
 describe('anyOf', () => {
   type PixelString = `${number}px`;
@@ -51,29 +58,34 @@ describe('anyOf', () => {
     /^\d+px$/u.test(input);
   const isRemString = (input: string): input is RemString =>
     /^\d+rem$/u.test(input);
-  type EmailOption = EmailAction<string, undefined>;
-  type UrlOption = UrlAction<string, undefined>;
-  type Options = [EmailOption, UrlOption];
+  type Options = [EmailAction<string, undefined>, UrlAction<string, undefined>];
+  type Issue = EmailIssue<string> | UrlIssue<string>;
 
   describe('should return action object', () => {
     test('with undefined message', () => {
-      expectTypeOf(anyOf([email(), url()])).toEqualTypeOf<
-        AnyOfAction<Options, undefined>
-      >();
-      expectTypeOf(anyOf([email(), url()], undefined)).toEqualTypeOf<
-        AnyOfAction<Options, undefined>
-      >();
+      type Action = AnyOfAction<Options, undefined>;
+      const action = anyOf([email(), url()]);
+      expectTypeOf(action).toEqualTypeOf<Action>();
+      expectTypeOf(action.message).toEqualTypeOf<undefined>();
+      expectTypeOf(anyOf([email(), url()], undefined)).toEqualTypeOf<Action>();
     });
 
     test('with string message', () => {
-      expectTypeOf(anyOf([email(), url()], 'message')).toEqualTypeOf<
-        AnyOfAction<Options, 'message'>
-      >();
+      const action = anyOf([email(), url()], 'message');
+      expectTypeOf(action).toEqualTypeOf<AnyOfAction<Options, 'message'>>();
+      expectTypeOf(action.message).toEqualTypeOf<'message'>();
     });
 
     test('with function message', () => {
-      expectTypeOf(anyOf([email(), url()], () => 'message')).toEqualTypeOf<
-        AnyOfAction<Options, () => string>
+      const action = anyOf([email(), url()], (issue) => {
+        expectTypeOf(issue).toEqualTypeOf<AnyOfIssue<Issue>>();
+        expectTypeOf(issue.kind).toEqualTypeOf<'validation'>();
+        expectTypeOf(issue.type).toEqualTypeOf<'any_of'>();
+        expectTypeOf(issue.issues).toEqualTypeOf<[Issue, ...Issue[]]>();
+        return issue.expected;
+      });
+      expectTypeOf(action.message).toEqualTypeOf<
+        (issue: AnyOfIssue<Issue>) => string
       >();
     });
   });
@@ -91,14 +103,7 @@ describe('anyOf', () => {
 
     test('of issue', () => {
       expectTypeOf<InferIssue<Action>>().toEqualTypeOf<
-        | AnyOfIssue<InferIssue<EmailOption | UrlOption>>
-        | InferIssue<EmailOption | UrlOption>
-      >();
-    });
-
-    test('of subissues', () => {
-      expectTypeOf<AnyOfIssue<BaseIssue<unknown>>['issues']>().toEqualTypeOf<
-        [BaseIssue<unknown>, ...BaseIssue<unknown>[]]
+        Issue | AnyOfIssue<Issue>
       >();
     });
   });
@@ -110,26 +115,33 @@ describe('anyOf', () => {
       string | number,
       InferIssue<typeof inner>
     > = inner;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(string(), anyOf([action, url()]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string | number>();
+    expectTypeOf(parse(schema, '123')).toEqualTypeOf<string | number>();
+  });
+
+  test('should preserve an erased validation output', () => {
+    type Output = InferOutput<GenericValidation>;
+    const option: GenericValidation<string, Output> = anyOf([
+      toNumber(),
+      email(),
+    ]);
+    const schema = pipe(string(), anyOf([option, url()]));
+    expectTypeOf(parse(schema, '123')).toEqualTypeOf<Output>();
   });
 
   test('should brand the literal pipe input', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(
       literal('abc'),
       anyOf([brand<string, 'id'>('id'), toNumber()])
     );
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<
+    expectTypeOf(parse(schema, 'abc')).toEqualTypeOf<
       ('abc' & Brand<'id'>) | number
     >();
   });
 
   test('should infer correct type in pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(string(), anyOf([email(), url()]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string>();
+    expectTypeOf(parse(schema, 'a@example.com')).toEqualTypeOf<string>();
   });
 
   test('should infer the check input from the pipeline', () => {
@@ -146,9 +158,8 @@ describe('anyOf', () => {
   });
 
   test('should infer numeric value options in pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(number(), anyOf([minValue(0), maxValue(10)]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<number>();
+    expectTypeOf(parse(schema, 5)).toEqualTypeOf<number>();
   });
 
   test('should preserve a literal input with different value bounds', () => {
@@ -162,53 +173,58 @@ describe('anyOf', () => {
   });
 
   test('should infer non-value requirement options in pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const lengthSchema = pipe(string(), anyOf([minLength(1), maxLength(10)]));
-    expectTypeOf<InferOutput<typeof lengthSchema>>().toEqualTypeOf<string>();
+    expectTypeOf(parse(lengthSchema, 'abc')).toEqualTypeOf<string>();
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const stringSchema = pipe(
       string(),
       anyOf([startsWith('a'), endsWith('z')])
     );
-    expectTypeOf<InferOutput<typeof stringSchema>>().toEqualTypeOf<string>();
+    expectTypeOf(parse(stringSchema, 'abc')).toEqualTypeOf<string>();
   });
 
   test('should infer guard output union in pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(
       string(),
       anyOf([guard(isPixelString), guard(isRemString)])
     );
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<
-      PixelString | RemString
-    >();
-    expectTypeOf<InferIssue<typeof schema>>().toEqualTypeOf<
-      | StringIssue
-      | AnyOfIssue<
-          | GuardIssue<string, typeof isPixelString>
-          | GuardIssue<string, typeof isRemString>
-        >
+    type GuardIssues =
       | GuardIssue<string, typeof isPixelString>
-      | GuardIssue<string, typeof isRemString>
+      | GuardIssue<string, typeof isRemString>;
+    expectTypeOf(parse(schema, '1px')).toEqualTypeOf<PixelString | RemString>();
+    expectTypeOf<InferIssue<typeof schema>>().toEqualTypeOf<
+      StringIssue | AnyOfIssue<GuardIssues> | GuardIssues
     >();
   });
 
-  test('should infer input output for mixed validation and guard options', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  test('should preserve the input type for mixed validation and guard options', () => {
     const schema = pipe(string(), anyOf([email(), guard(isPixelString)]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string>();
+    expectTypeOf(parse(schema, '1px')).toEqualTypeOf<string>();
+  });
+
+  test('should preserve the input of options checked with satisfies', () => {
+    const options = [
+      startsWith('a'),
+      endsWith('z'),
+    ] as const satisfies AnyOfOptions;
+    const action = anyOf(options);
+    expectTypeOf(action).toExtend<AnyOfAction<AnyOfOptions, undefined>>();
+    expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<string>();
+    expectTypeOf<InferOutput<typeof action>>().toEqualTypeOf<string>();
+    pipe(string(), action);
+    // @ts-expect-error Both options require strings.
+    pipe(number(), anyOf(options));
   });
 
   test('should reject incompatible inputs', () => {
     pipe(
       string(),
-      // @ts-expect-error
+      // @ts-expect-error The check requires a number.
       anyOf([email(), check((input: number) => input > 0)])
     );
     pipe(
       number(),
-      // @ts-expect-error
+      // @ts-expect-error Both options require strings.
       anyOf([email(), url()])
     );
     // @ts-expect-error The trim action cannot accept booleans.
@@ -221,13 +237,22 @@ describe('anyOf', () => {
     const option: GenericValidation = check((input: string) => !!input.trim());
     // @ts-expect-error The annotation erased the required string input.
     pipe(number(), anyOf([option, check(() => false)]));
+
+    const options: AnyOfOptions = [trim(), email()];
+    // @ts-expect-error The tuple annotation erased the required string input.
+    pipe(number(), anyOf(options));
   });
 
   test('should reject invalid option counts', () => {
-    // @ts-expect-error
+    // @ts-expect-error An empty tuple has no alternatives.
     anyOf([]);
-    // @ts-expect-error
+    // @ts-expect-error At least two options are required.
     anyOf([email()]);
+  });
+
+  test('should reject an option that does not return a dataset', () => {
+    const invalid = { ...email(), '~run': () => false };
+    expectTypeOf([invalid, url()] as const).not.toExtend<AnyOfOptions>();
   });
 
   test('should accept transformation options', () => {
@@ -242,29 +267,26 @@ describe('anyOf', () => {
   });
 
   test('should infer type-only transformations from the pipe input', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const branded = pipe(string(), anyOf([toNumber(), brand('id')]));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const flavored = pipe(string(), anyOf([toNumber(), flavor('tag')]));
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const immutable = pipe(
       map(string(), number()),
       anyOf([toNumber(), readonly()])
     );
-    expectTypeOf<InferOutput<typeof branded>>().toEqualTypeOf<
+    expectTypeOf(parse(branded, 'abc')).toEqualTypeOf<
       number | (string & Brand<'id'>)
     >();
-    expectTypeOf<InferOutput<typeof flavored>>().toEqualTypeOf<
+    expectTypeOf(parse(flavored, 'abc')).toEqualTypeOf<
       number | (string & Flavor<'tag'>)
     >();
-    expectTypeOf<InferOutput<typeof immutable>>().toEqualTypeOf<
+    expectTypeOf(parse(immutable, new Map())).toEqualTypeOf<
       number | ReadonlyMap<string, number>
     >();
   });
 
   test('should infer the input from sibling options outside a pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const action = anyOf([guard(isPixelString), brand('id')]);
+    pipe(string(), action);
     expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<string>();
     expectTypeOf<InferOutput<typeof action>>().toEqualTypeOf<
       PixelString | (string & Brand<'id'>)
@@ -272,44 +294,40 @@ describe('anyOf', () => {
   });
 
   test('should include the outputs of nested alternatives', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(string(), anyOf([anyOf([toNumber(), email()]), url()]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string | number>();
+    expectTypeOf(parse(schema, '123')).toEqualTypeOf<string | number>();
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const branded = pipe(
       string(),
       anyOf([anyOf([toNumber(), brand('id')]), guard(isPixelString)])
     );
-    expectTypeOf<InferOutput<typeof branded>>().toEqualTypeOf<
+    expectTypeOf(parse(branded, '1px')).toEqualTypeOf<
       number | (string & Brand<'id'>) | PixelString
     >();
   });
 
   test('should infer transform output union', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(string(), anyOf([email(), toNumber()]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string | number>();
+    expectTypeOf(parse(schema, '123')).toEqualTypeOf<string | number>();
   });
 
   test('should correctly narrow input-dependent transforms when explicitly typed', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const schema = pipe(string(), anyOf([email(), readonly<string>()]));
-    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string>();
+    expectTypeOf(parse(schema, 'abc')).toEqualTypeOf<string>();
   });
 
   test('should reject async and metadata actions', () => {
-    // @ts-expect-error
+    // @ts-expect-error Async actions require anyOfAsync.
     anyOf([email(), checkAsync(() => true)]);
-    // @ts-expect-error
+    // @ts-expect-error Descriptions cannot validate or transform a value.
     anyOf([email(), description('test')]);
-    // @ts-expect-error
+    // @ts-expect-error Metadata cannot validate or transform a value.
     anyOf([email(), metadata({ title: 'Test' })]);
   });
 
   test('should preserve the shared union input outside a pipe', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const action = anyOf([minValue(0), maxValue(10)]);
+    expectTypeOf(action.options[0].requirement).toEqualTypeOf<0>();
     expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<ValueInput>();
   });
 
@@ -319,8 +337,8 @@ describe('anyOf', () => {
       toNumber(),
       transform((value: string) => value.length > 0),
     ] as const;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const action = anyOf(options);
+    expectTypeOf(action.options).toEqualTypeOf<typeof options>();
     expectTypeOf<InferInput<typeof action>>().toEqualTypeOf<string>();
     expectTypeOf<InferOutput<typeof action>>().toEqualTypeOf<
       PixelString | number | boolean
