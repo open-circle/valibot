@@ -130,12 +130,17 @@ export function variant(
         // Create recursive function to parse nested variant options
         const parseOptions = (
           variant: VariantOptionSchema<string>,
-          allKeys: Set<string>
+          allKeys: readonly string[]
         ) => {
           for (const schema of variant.options) {
             // If it is a variant schema, parse its options recursively
             if (schema.type === 'variant') {
-              parseOptions(schema, new Set(allKeys).add(schema.key));
+              parseOptions(
+                schema,
+                allKeys.includes(schema.key)
+                  ? allKeys
+                  : [...allKeys, schema.key]
+              );
 
               // Otherwise, check discriminators and parse object schema
             } else {
@@ -219,7 +224,7 @@ export function variant(
         };
 
         // Parse input with nested variant options recursively
-        parseOptions(this, new Set([this.key]));
+        parseOptions(this, [this.key]);
 
         // If any output dataset is available, return it
         if (outputDataset) {
