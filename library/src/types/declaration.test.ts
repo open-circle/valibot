@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { fileURLToPath } from 'node:url';
 import { build } from 'tsdown';
 import {
   type CompilerOptions,
@@ -16,10 +15,9 @@ import { beforeAll, describe, expect, test } from 'vitest';
 /**
  * The root directory of the library.
  */
-const ROOT_DIR = fileURLToPath(new URL('../../', import.meta.url)).replaceAll(
-  '\\',
-  '/'
-);
+const ROOT_DIR = decodeURIComponent(
+  new URL('../../', import.meta.url).pathname
+).replace(/^\/([A-Za-z]:)/u, '$1');
 
 /**
  * The virtual directory of the bundled declaration file and the consumers.

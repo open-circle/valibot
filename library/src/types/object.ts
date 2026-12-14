@@ -221,8 +221,7 @@ type OutputWithQuestionMarks<
  * not exported from the package when it writes a declaration file of a
  * consumer, but not such an interface (error TS4023).
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type ReadonlyActionShape = BaseTransformation<any, any, never> & {
+export type ReadonlyActionShape = {
   /**
    * The action type.
    */
@@ -231,7 +230,8 @@ export type ReadonlyActionShape = BaseTransformation<any, any, never> & {
    * The action reference.
    */
   readonly reference: typeof readonly;
-};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+} & BaseTransformation<any, any, never>;
 
 /**
  * Readonly output keys type.
