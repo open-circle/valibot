@@ -50,7 +50,7 @@ export function sortItems(
     async: false,
     operation,
     '~run'(dataset) {
-      dataset.value = [...dataset.value].sort(this.operation);
+      dataset.value = dataset.value.slice().sort(this.operation);
       return dataset;
     },
   };
