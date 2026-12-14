@@ -4,8 +4,10 @@ import type { ArrayInput, ArrayRequirement } from '../types.ts';
 /**
  * Filter items action interface.
  */
-export interface FilterItemsAction<TInput extends ArrayInput>
-  extends BaseTransformation<TInput, TInput, never> {
+export interface FilterItemsAction<
+  TInput extends ArrayInput,
+  TOutput extends TInput[number] = TInput[number],
+> extends BaseTransformation<TInput, TOutput[], never> {
   /**
    * The action type.
    */
@@ -17,7 +19,7 @@ export interface FilterItemsAction<TInput extends ArrayInput>
   /**
    * The filter items operation.
    */
-  readonly operation: ArrayRequirement<TInput>;
+  readonly operation: ArrayRequirement<TInput, TOutput>;
 }
 
 /**
@@ -27,9 +29,12 @@ export interface FilterItemsAction<TInput extends ArrayInput>
  *
  * @returns A filter items action.
  */
-export function filterItems<TInput extends ArrayInput>(
-  operation: ArrayRequirement<TInput>
-): FilterItemsAction<TInput>;
+export function filterItems<
+  TInput extends ArrayInput,
+  TOutput extends TInput[number] = TInput[number],
+>(
+  operation: ArrayRequirement<TInput, TOutput>
+): FilterItemsAction<TInput, TOutput>;
 
 // @__NO_SIDE_EFFECTS__
 export function filterItems(
