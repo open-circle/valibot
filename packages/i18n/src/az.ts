@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Yanlış giriş: Alınan ${issue.received}`,
     regex:             (issue) => `Yanlış format: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
     rfcEmail:          (issue) => `Yanlış e-poçt: Alınan ${issue.received}`,
+    rfcTime:           (issue) => `Yanlış vaxt: Alınan ${issue.received}`,
     safeInteger:       (issue) => `Yanlış təhlükəsiz tam ədəd: Alınan ${issue.received}`,
     size:              (issue) => `Yanlış ölçü: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
     slug:              (issue) => `Yanlış slug: Alınan ${issue.received}`,

@@ -1,25 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import { RFC_3339_TIME_REGEX } from '../../regex.ts';
+import { RFC_TIME_REGEX } from '../../regex.ts';
 import type { StringIssue } from '../../schemas/index.ts';
-import { expectActionIssue } from '../../vitest/expectActionIssue.ts';
-import { expectNoActionIssue } from '../../vitest/expectNoActionIssue.ts';
+import { expectActionIssue, expectNoActionIssue } from '../../vitest/index.ts';
 import { rfcTime, type RfcTimeAction, type RfcTimeIssue } from './rfcTime.ts';
 
 describe('rfcTime', () => {
-  test('should constrain seconds in exported regex', () => {
-    expect(RFC_3339_TIME_REGEX.test('23:59:59Z')).toBe(true);
-    expect(RFC_3339_TIME_REGEX.test('23:59:60Z')).toBe(true);
-    expect(RFC_3339_TIME_REGEX.test('23:59:61Z')).toBe(false);
-    expect(RFC_3339_TIME_REGEX.test('23:59:99Z')).toBe(false);
-  });
-
   describe('should return action object', () => {
     const baseAction: Omit<RfcTimeAction<string, never>, 'message'> = {
       kind: 'validation',
       type: 'rfc_time',
       reference: rfcTime,
       expects: null,
-      requirement: RFC_3339_TIME_REGEX,
+      requirement: RFC_TIME_REGEX,
       async: false,
       '~run': expect.any(Function),
     };
@@ -72,20 +64,31 @@ describe('rfcTime', () => {
       });
     });
 
-    test('for valid RFC 3339 times', () => {
+    test('for valid RFC times', () => {
       expectNoActionIssue(action, [
         '00:00:00Z',
-        '14:30:45Z',
-        '14:30:45z',
-        '23:59:59-05:00',
-        '14:30:45+02:00',
-        '14:30:45.1Z',
-        '14:30:45.123Z',
-        '14:30:45.123456789+14:00',
-        '23:59:60Z',
-        '23:59:60.123Z',
-        '15:59:60-08:00',
-        '01:59:60+02:00',
+        '12:34:56Z',
+        '23:59:59Z',
+        '12:34:56z',
+      ]);
+    });
+
+    test('for valid fractions', () => {
+      expectNoActionIssue(action, [
+        '12:34:56.7Z',
+        '12:34:56.789Z',
+        '12:34:56.789012345678901Z',
+      ]);
+    });
+
+    test('for valid offsets', () => {
+      expectNoActionIssue(action, [
+        '12:34:56+00:00',
+        '12:34:56-00:00',
+        '12:34:56+05:30',
+        '12:34:56-08:00',
+        '12:34:56+23:59',
+        '12:34:56.789-23:59',
       ]);
     });
   });
@@ -97,7 +100,7 @@ describe('rfcTime', () => {
       type: 'rfc_time',
       expected: null,
       message: 'message',
-      requirement: RFC_3339_TIME_REGEX,
+      requirement: RFC_TIME_REGEX,
     };
 
     test('for empty strings', () => {
@@ -106,63 +109,93 @@ describe('rfcTime', () => {
 
     test('for blank spaces', () => {
       expectActionIssue(action, baseIssue, [
-        ' 14:30:45Z',
-        '14:30:45Z ',
-        '14:30:45 Z',
-      ]);
-    });
-
-    test('for missing offset', () => {
-      expectActionIssue(action, baseIssue, [
-        '14:30:45',
-        '14:30:45.123',
-        '00:00:00',
+        ' 12:34:56Z',
+        '12:34:56Z ',
+        '12:34:56 Z',
+        '12:34:56Z\n',
       ]);
     });
 
     test('for missing seconds', () => {
-      expectActionIssue(action, baseIssue, ['14:30Z', '14:30+02:00', '14:30']);
+      expectActionIssue(action, baseIssue, ['12:34Z', '12:34+00:00']);
+    });
+
+    test('for missing offset', () => {
+      expectActionIssue(action, baseIssue, ['12:34:56', '12:34:56.789']);
+    });
+
+    test('for wrong separators', () => {
+      expectActionIssue(action, baseIssue, [
+        '12 34 56Z',
+        '12.34.56Z',
+        '123456Z',
+        '12::34:56Z',
+      ]);
     });
 
     test('for invalid hour', () => {
       expectActionIssue(action, baseIssue, [
-        ':30:45Z', // missing digits
-        '4:30:45Z', // 1 digit
-        '024:30:45Z', // 3 digits
-        '24:30:45Z', // 24
-        '99:30:45Z', // 99
+        ':34:56Z', // 0 digit
+        '1:34:56Z', // 1 digit
+        '012:34:56Z', // 3 digits
+        '24:00:00Z', // 24
+        '99:00:00Z', // 99
       ]);
     });
 
     test('for invalid minute', () => {
-      expectActionIssue(action, baseIssue, ['14:60:45Z', '14:99:45Z']);
+      expectActionIssue(action, baseIssue, [
+        '12::56Z', // 0 digit
+        '12:3:56Z', // 1 digit
+        '12:034:56Z', // 3 digits
+        '12:60:00Z', // 60
+        '12:99:00Z', // 99
+      ]);
     });
 
     test('for invalid second', () => {
-      expectActionIssue(action, baseIssue, ['14:30:61Z', '14:30:99Z']);
+      expectActionIssue(action, baseIssue, [
+        '12:34:Z', // 0 digit
+        '12:34:5Z', // 1 digit
+        '12:34:056Z', // 3 digits
+        '12:34:60Z', // 60
+        '12:34:99Z', // 99
+      ]);
     });
 
-    test('for leap-second outside 23:59:60Z', () => {
+    test('for leap seconds', () => {
       expectActionIssue(action, baseIssue, [
-        '14:30:60Z',
-        '23:59:60+02:00',
-        '23:59:60-05:00',
-        '23:58:60Z',
-        '22:59:60Z',
+        '23:59:60Z',
+        '01:29:60+01:30',
+        '15:59:60-08:00',
       ]);
     });
 
     test('for invalid fraction', () => {
-      expectActionIssue(action, baseIssue, ['14:30:45.Z', '14:30:45,5Z']);
+      expectActionIssue(action, baseIssue, [
+        '12:34:56.Z', // 0 digit
+        '12:34:56,7Z', // comma
+        '12:34:56.7', // missing offset
+      ]);
     });
 
     test('for invalid offset', () => {
       expectActionIssue(action, baseIssue, [
-        '14:30:45+99:00', // hour out of range
-        '14:30:45+02:60', // minute out of range
-        '14:30:45+0200', // missing colon
-        '14:30:45+2:00', // 1-digit hour
-        '14:30:45UTC', // not Z or numeric offset
+        '12:34:56+24:00', // hour out of range
+        '12:34:56+00:60', // minute out of range
+        '12:34:56+0000', // missing separator
+        '12:34:56+00', // missing minute
+        '12:34:56+0:00', // 1 digit hour
+        '12:34:56Z+00:00', // Z and offset
+        '12:34:56 PST', // abbreviation
+        '12:34:56UTC', // abbreviation
+      ]);
+    });
+
+    test('for non-ASCII characters', () => {
+      expectActionIssue(action, baseIssue, [
+        '1২:34:56Z', // Bengali digit
+        '12:34:56\u017F', // long s
       ]);
     });
   });
