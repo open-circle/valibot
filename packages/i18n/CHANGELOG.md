@@ -4,8 +4,8 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
-- Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count
-- Fix Portuguese (pt) `isoTimeSecond` message to describe a time with seconds
+- Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count (pull request #1806)
+- Fix Portuguese (pt) `isoTimeSecond` message to describe a time with seconds (pull request #1806)
 
 ## v1.4.0 (December 04, 2026)
 
