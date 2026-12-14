@@ -15,7 +15,7 @@ Creates an [ISO week](https://en.wikipedia.org/wiki/ISO_8601) validation action.
 
 Format: `yyyy-Www`
 
-> The regex used cannot validate the maximum number of weeks based on the year. For example, "2021W53" is valid although 2021 has only 52 weeks.
+> The regex accepts week numbers from 01 to 53 for every year. For example, `2021-W53` passes validation even though 2021 had only 52 ISO weeks.
 
 ```ts
 const Action = v.isoWeek<TInput, TMessage>(message);
