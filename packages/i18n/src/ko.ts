@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `유효하지 않은 해시: ${issue.received} 을(를) 받았습니다`,
     hexadecimal:       (issue) => `유효하지 않은 16진수: ${issue.received} 을(를) 받았습니다`,
     hexColor:          (issue) => `유효하지 않은 16진수 색상: ${issue.received} 을(를) 받았습니다`,
+    iban:              (issue) => `유효하지 않은 IBAN: ${issue.received} 을(를) 받았습니다`,
     imei:              (issue) => `유효하지 않은 IMEI: ${issue.received} 을(를) 받았습니다`,
     includes:          (issue) => `유효하지 않은 포함: ${issue.expected} 을(를) 예상했으나 ${issue.received} 을(를) 받았습니다`,
     integer:           (issue) => `유효하지 않은 정수: ${issue.received} 을(를) 받았습니다`,

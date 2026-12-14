@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Буруу хэш: ${issue.received} ирлээ`,
     hexColor:          (issue) => `Буруу hex өнгө: ${issue.received} ирлээ`,
     hexadecimal:       (issue) => `Буруу 16-тын тоо: ${issue.received} ирлээ`,
+    iban:              (issue) => `Буруу IBAN: ${issue.received} ирлээ`,
     imei:              (issue) => `Буруу IMEI: ${issue.received} ирлээ`,
     includes:          (issue) => `Буруу агуулга: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
     integer:           (issue) => `Буруу бүхэл тоо: ${issue.received} ирлээ`,

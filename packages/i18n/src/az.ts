@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Yanlış hash: Alınan ${issue.received}`,
     hexadecimal:       (issue) => `Yanlış onaltılıq: Alınan ${issue.received}`,
     hexColor:          (issue) => `Yanlış hex rəng: Alınan ${issue.received}`,
+    iban:              (issue) => `Yanlış IBAN: Alınan ${issue.received}`,
     imei:              (issue) => `Yanlış IMEI: Alınan ${issue.received}`,
     includes:          (issue) => `Yanlış məzmun: Gözlənilən ${issue.expected} lakin alınan ${issue.received}`,
     integer:           (issue) => `Yanlış tam ədəd: Alınan ${issue.received}`,

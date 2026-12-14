@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Ungültiger Hash: ${issue.received} erhalten`,
     hexadecimal:       (issue) => `Ungültige Hexadezimale: ${issue.received} erhalten`,
     hexColor:          (issue) => `Ungültige Hex-Farbe: ${issue.received} erhalten`,
+    iban:              (issue) => `Ungültige IBAN: ${issue.received} erhalten`,
     imei:              (issue) => `Ungültige IMEI: ${issue.received} erhalten`,
     includes:          (issue) => `Ungültiger Inhalt: ${issue.expected} erwartet aber ${issue.received} erhalten`,
     integer:           (issue) => `Ungültige Ganzzahl: ${issue.received} erhalten`,

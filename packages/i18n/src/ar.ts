@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `رقم تجزئة غير صحيح: القيمة المُدخلة ${issue.received}`,
     hexadecimal:       (issue) => `رقم سداسي عشري غير صالح: القيمة المُدخلة ${issue.received}`,
     hexColor:          (issue) => `رمز لون غير صالح: القيمة المُدخلة ${issue.received}`,
+    iban:              (issue) => `IBAN غير صالح: القيمة المُدخلة ${issue.received}`,
     imei:              (issue) => `رقم IMEI غير صالح: القيمة المُدخلة ${issue.received}`,
     includes:          (issue) => `محتوى غير صالح: القيمة المتوقّعة ${issue.expected} لكن القيمة المُدخلة ${issue.received}`,
     integer:           (issue) => `رقم غير صالح: القيمة المُدخلة ${issue.received}`,

@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Mã hash không hợp lệ: Nhận được ${issue.received}`,
     hexadecimal:       (issue) => `Số thập lục phân không hợp lệ: Nhận được ${issue.received}`,
     hexColor:          (issue) => `Mã màu hex không hợp lệ: Nhận được ${issue.received}`,
+    iban:              (issue) => `IBAN không hợp lệ: Nhận được ${issue.received}`,
     imei:              (issue) => `IMEI không hợp lệ: Nhận được ${issue.received}`,
     includes:          (issue) => `Nội dung không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
     integer:           (issue) => `Số nguyên không hợp lệ: Nhận được ${issue.received}`,

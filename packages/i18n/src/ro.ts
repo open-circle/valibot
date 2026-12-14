@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Hash incorect: S-a introdus ${issue.received}`,
     hexadecimal:       (issue) => `Hexazecimal incorect: S-a introdus ${issue.received}`,
     hexColor:          (issue) => `Culoare hex incorectă: S-a introdus ${issue.received}`,
+    iban:              (issue) => `IBAN incorect: S-a introdus ${issue.received}`,
     imei:              (issue) => `IMEI incorect: S-a introdus ${issue.received}`,
     includes:          (issue) => `Conținut incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
     integer:           (issue) => `Număr întreg incorect: S-a introdus ${issue.received}`,

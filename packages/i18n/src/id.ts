@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Hash tidak valid: Menerima ${issue.received}`,
     hexadecimal:       (issue) => `Heksadesimal tidak valid: Menerima ${issue.received}`,
     hexColor:          (issue) => `Warna hex tidak valid: Menerima ${issue.received}`,
+    iban:              (issue) => `IBAN tidak valid: Menerima ${issue.received}`,
     imei:              (issue) => `IMEI tidak valid: Menerima ${issue.received}`,
     includes:          (issue) => `Konten tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
     integer:           (issue) => `Bukan integer: Menerima ${issue.received}`,

@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Érvénytelen hash: ${issue.received} kapott`,
     hexadecimal:       (issue) => `Érvénytelen hexadecimális: ${issue.received} kapott`,
     hexColor:          (issue) => `Érvénytelen hex szín: ${issue.received} kapott`,
+    iban:              (issue) => `Érvénytelen IBAN: ${issue.received} kapott`,
     imei:              (issue) => `Érvénytelen IMEI: ${issue.received} kapott`,
     includes:          (issue) => `Érvénytelen tartalom: ${issue.expected} várt, de ${issue.received} kapott`,
     integer:           (issue) => `Érvénytelen egész szám: ${issue.received} kapott`,

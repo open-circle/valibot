@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Λάθος σύνοψη: Ήρθε ${issue.received}`,
     hexadecimal:       (issue) => `Λάθος δεκαεξαδικός: Ήρθε ${issue.received}`,
     hexColor:          (issue) => `Λάθος hex χρώμα: Ήρθε ${issue.received}`,
+    iban:              (issue) => `Λάθος IBAN: Ήρθε ${issue.received}`,
     imei:              (issue) => `Λάθος IMEI: Ήρθε ${issue.received}`,
     includes:          (issue) => `Λάθος περιεχόμενο: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
     integer:           (issue) => `Λάθος ακέραιος: Ήρθε ${issue.received}`,

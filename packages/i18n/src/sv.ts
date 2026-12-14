@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Ogiltig hash: Fick ${issue.received}`,
     hexadecimal:       (issue) => `Ogiltig hexadecimal: Fick ${issue.received}`,
     hexColor:          (issue) => `Ogiltig hexadecimal färg: Fick ${issue.received}`,
+    iban:              (issue) => `Ogiltigt IBAN: Fick ${issue.received}`,
     imei:              (issue) => `Ogiltigt IMEI: Fick ${issue.received}`,
     includes:          (issue) => `Ogiltigt innehåll: Förväntade ${issue.expected}, men fick ${issue.received}`,
     integer:           (issue) => `Ogiltigt heltal: Fick ${issue.received}`,

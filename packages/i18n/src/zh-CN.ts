@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `无效的哈希值：输入为 ${issue.received}`,
     hexadecimal:       (issue) => `无效的十六进制：输入为 ${issue.received}`,
     hexColor:          (issue) => `无效的十六进制颜色：输入为 ${issue.received}`,
+    iban:              (issue) => `无效的 IBAN：输入为 ${issue.received}`,
     imei:              (issue) => `无效的国际移动设备识别码：输入为 ${issue.received}`,
     includes:          (issue) => `无效的内容：预期为 ${issue.expected}，而输入为 ${issue.received}`,
     integer:           (issue) => `无效的整数：输入为 ${issue.received}`,

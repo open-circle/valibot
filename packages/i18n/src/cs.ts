@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Neplatný hash: Obdrženo ${issue.received}`,
     hexadecimal:       (issue) => `Neplatné hexadecimální číslo: Obdrženo ${issue.received}`,
     hexColor:          (issue) => `Neplatná hexadecimální barva: Obdrženo ${issue.received}`,
+    iban:              (issue) => `Neplatný IBAN: Obdrženo ${issue.received}`,
     imei:              (issue) => `Neplatné IMEI: Obdrženo ${issue.received}`,
     includes:          (issue) => `Neplatný obsah: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`,
     integer:           (issue) => `Neplatné celé číslo: Obdrženo ${issue.received}`,
