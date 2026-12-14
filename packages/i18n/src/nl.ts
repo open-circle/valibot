@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
     rawTransformAsync: (issue) => `Ongeldige invoer: ${issue.received} ontvangen`,
     regex:             (issue) => `Ongeldig formaat: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
+    rfcDuration:       (issue) => `Ongeldige duur: ${issue.received} ontvangen`,
     rfcEmail:          (issue) => `Ongeldige e-mail: ${issue.received} ontvangen`,
     safeInteger:       (issue) => `Ongeldig veilig geheel getal: ${issue.received} ontvangen`,
     size:              (issue) => `Ongeldige grootte: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,

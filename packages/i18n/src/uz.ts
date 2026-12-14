@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
     rawTransformAsync: (issue) => `Yaroqsiz kirish: ${issue.received} qabul qilindi`,
     regex:             (issue) => `Yaroqsiz format: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
+    rfcDuration:       (issue) => `Yaroqsiz davomiylik: ${issue.received} qabul qilindi`,
     rfcEmail:          (issue) => `Yaroqsiz email: ${issue.received} qabul qilindi`,
     safeInteger:       (issue) => `Yaroqsiz xavfsiz butun son: ${issue.received} qabul qilindi`,
     size:              (issue) => `Yaroqsiz hajm: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,

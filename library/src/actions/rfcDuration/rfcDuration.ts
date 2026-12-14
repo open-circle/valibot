@@ -67,11 +67,8 @@ export interface RfcDurationAction<
  *
  * Format: PnYnMnDTnHnMnS or PnW
  *
- * Hint: This action intentionally follows the practical duration profile of
- * [ajv-formats](https://github.com/ajv-validator/ajv-formats), as used by JSON
- * Schema and OpenAPI tooling, rather than the strict Appendix A ABNF. Skipped
- * intermediate components such as `P1Y1D` are allowed, while fractional values
- * such as `P0,5Y` and negative values such as `-P1D` are rejected.
+ * Hint: Skipped components such as `P1Y1D` are allowed, while fractional
+ * values such as `PT0.5S` and negative values such as `-P1D` are rejected.
  *
  * @returns An RFC duration action.
  */
@@ -85,11 +82,8 @@ export function rfcDuration<TInput extends string>(): RfcDurationAction<
  *
  * Format: PnYnMnDTnHnMnS or PnW
  *
- * Hint: This action intentionally follows the practical duration profile of
- * [ajv-formats](https://github.com/ajv-validator/ajv-formats), as used by JSON
- * Schema and OpenAPI tooling, rather than the strict Appendix A ABNF. Skipped
- * intermediate components such as `P1Y1D` are allowed, while fractional values
- * such as `P0,5Y` and negative values such as `-P1D` are rejected.
+ * Hint: Skipped components such as `P1Y1D` are allowed, while fractional
+ * values such as `PT0.5S` and negative values such as `-P1D` are rejected.
  *
  * @param message The error message.
  *

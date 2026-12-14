@@ -69,7 +69,7 @@ describe('rfcDuration', () => {
       });
     });
 
-    test('for valid RFC 3339 durations', () => {
+    test('for valid RFC durations', () => {
       expectNoActionIssue(action, [
         'P1D',
         'PT5H30M',
@@ -84,7 +84,7 @@ describe('rfcDuration', () => {
       ]);
     });
 
-    test('for skipped intermediate components', () => {
+    test('for skipped components', () => {
       expectNoActionIssue(action, ['P1Y1D', 'P1YT1S', 'PT1H1S', 'P1MT1M']);
     });
   });
@@ -112,10 +112,10 @@ describe('rfcDuration', () => {
     });
 
     test('for blank spaces', () => {
-      expectActionIssue(action, baseIssue, [' P1D', 'P1D ', 'P 1D']);
+      expectActionIssue(action, baseIssue, [' P1D', 'P1D ', 'P 1D', 'P1D\n']);
     });
 
-    test('for time parts outside the T section', () => {
+    test('for time components in date part', () => {
       expectActionIssue(action, baseIssue, ['P1H', 'P5S', 'P1Y2M3D4H']);
     });
 
@@ -139,6 +139,14 @@ describe('rfcDuration', () => {
 
     test('for negative values', () => {
       expectActionIssue(action, baseIssue, ['-P1D', 'P-1D', 'PT-5H']);
+    });
+
+    test('for lowercase letters', () => {
+      expectActionIssue(action, baseIssue, ['p1d', 'P1d', 'Pt1h']);
+    });
+
+    test('for non-ASCII digits', () => {
+      expectActionIssue(action, baseIssue, ['P২Y']);
     });
   });
 });

@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
     rawTransformAsync: (issue) => `Intrare incorectă: S-a introdus ${issue.received}`,
     regex:             (issue) => `Format incorect: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
+    rfcDuration:       (issue) => `Durată incorectă: S-a introdus ${issue.received}`,
     rfcEmail:          (issue) => `Email incorect: S-a introdus ${issue.received}`,
     safeInteger:       (issue) => `Întreg sigur incorect: S-a introdus ${issue.received}`,
     size:              (issue) => `Dimensiune incorectă: Specificat era ${issue.expected} dar s-a introdus ${issue.received}`,
