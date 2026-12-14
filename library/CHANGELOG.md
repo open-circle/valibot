@@ -4,7 +4,20 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
+- Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
+- Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)
+- Fix `tupleWithRestAsync` schema to validate empty slots in sparse rest items as `undefined` (pull request #1812)
+- Fix `ip` and `ipv6` actions to validate `fe80` addresses with a zone ID and reject leading zeros in embedded IPv4 octets (pull request #1808)
+- Fix `creditCard` action to reject Mastercard numbers with the 2220 prefix and JCB numbers with 3500 to 3527 and 3590 to 3599 prefixes (pull request #1796)
+- Fix `creditCard` action to accept JCB numbers with 17 to 19 digits and to accept the JCB prefixes 3088 to 3094, 3096 to 3102, 3112 to 3120, 3158 to 3159 and 3337 to 3349 with 16 to 19 digits (pull request #1817)
+- Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
+
+## v1.6.0 (December 04, 2026)
+
+- Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
 - Add `trimmed` and `nonTrimmed` validation actions to validate whether a string has leading or trailing whitespace (pull request #1761)
+- Change `SchemaWithPartial`, `SchemaWithPartialAsync`, `SchemaWithRequired`, `SchemaWithRequiredAsync`, `SchemaWithPick` and `SchemaWithOmit` types to match object schemas structurally to improve TypeScript performance (pull request #1676)
 - Change internal `ReadonlyOutputKeys` type of `object` schemas and `WithReadonly` type of `record` schema to use a structural readonly action type to improve TypeScript performance (pull request #1671)
 - Change internal `InputWithQuestionMarks` and `OutputWithQuestionMarks` types of `object` schemas to skip `MarkOptional` when no entry is optional to improve TypeScript performance (pull request #1666)
 - Change internal `VariantObjectEntries` and `VariantObjectEntriesAsync` types of `variant` schema to only contain base schema types to improve TypeScript performance (pull request #1764)
@@ -14,6 +27,8 @@ All notable changes to the library will be documented in this file.
 - Change internal `VariantOption` and `VariantOptionAsync` types of `variant` schema to use a structural object option type to improve TypeScript performance (pull request #1670)
 - Change `minBytes`, `maxBytes`, `notBytes`, `minCodePoints`, `maxCodePoints`, `notCodePoints`, `minGraphemes`, `maxGraphemes`, `notGraphemes`, `minWords`, `maxWords` and `notWords` actions to stop counting early or skip counting entirely when the string length already decides the result to improve performance (pull request #1631)
 - Change `isbn`, `creditCard` and `imei` actions to check digits by character code instead of splitting and parsing the input to improve performance (pull request #1634)
+- Change `object`, `looseObject`, `objectWithRest` and `strictObject` schemas and their async variants to check the presence of each entry key only once to improve performance (pull request #1639)
+- Fix `pick` and `omit` methods to return a schema type instead of `never` for `objectWithRestAsync` schemas with an async rest schema (pull request #1676)
 - Fix `uuid` action to reject UUIDs with a version outside 1 to 8 or a variant outside RFC 9562, while still accepting the Nil and Max UUIDs (pull request #1643)
 - Fix `toCamelCase`, `toKebabCase`, `toPascalCase` and `toSnakeCase` actions to detect case boundaries at supplementary-plane letters (pull request #1659)
 - Fix `checkItems` and `checkItemsAsync` actions to stop adding issues after the first invalid item when `abortEarly` is enabled (pull request #1702)
@@ -23,6 +38,9 @@ All notable changes to the library will be documented in this file.
 - Fix `cache` and `cacheAsync` methods to escape strings in cache keys, preventing key collisions between string inputs and config values (pull request #1691)
 - Fix `creditCard` action to accept Discover cards with 644 to 649 prefixes (pull request #1742)
 - Fix `ip` and `ipv6` actions to reject non-ASCII characters in zone IDs accepted by Unicode case folding (pull request #1750)
+- Fix `base64` action to not throw a `RangeError` for long strings in V8 (pull request #1733)
+- Fix `jwsCompact` action to not throw a `RangeError` for long strings in V8 (pull request #1774)
+- Fix `getDotPath` util and `flatten` method to preserve empty string keys in dot paths (pull request #1698)
 
 ## v1.5.0 (September 09, 2026)
 
