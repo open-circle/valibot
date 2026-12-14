@@ -2,9 +2,12 @@
 
 All notable changes to the library will be documented in this file.
 
-## vX.X.X (Month DD, YYYY)
+## v0.2.0 (December 04, 2026)
 
+- Add support for converting the `.brand()` method to the `brand` action (pull request #1560)
 - Change build target to ES2020 so distributed output stays compatible with environments that lack support for newer syntax (pull request #1455)
+- Fix conversion of static method calls like `z.partial(Schema)` and `z.extend(Schema, {...})` (pull request #1506)
+- Fix conversion of validation methods that follow the `.array()` method, such as `z.number().array().min(1)`, to use array actions like `minLength` (pull request #1768)
 
 ## v0.1.2 (December 07, 2025)
 

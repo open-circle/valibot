@@ -1,0 +1,21 @@
+name: Publish to npm
+description: Publish a package to npm unless its version is already published
+
+inputs:
+  directory:
+    description: Directory of the package to publish
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Publish package
+      shell: bash
+      run: |
+        PACKAGE="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+        if [ -n "$(npm view "$PACKAGE" version 2>/dev/null)" ]; then
+          echo "$PACKAGE is already published"
+        else
+          npm publish --access public
+        fi
+      working-directory: ${{ inputs.directory }}

@@ -1,8 +1,7 @@
 import type { PropertyProps } from '~/components';
 
 export const properties: Record<string, PropertyProps> = {
-  TSchema: {
-    modifier: 'extends',
+  schema: {
     type: {
       type: 'union',
       options: [
@@ -188,12 +187,6 @@ export const properties: Record<string, PropertyProps> = {
           ],
         },
       ],
-    },
-  },
-  schema: {
-    type: {
-      type: 'custom',
-      name: 'TSchema',
     },
   },
   title: {

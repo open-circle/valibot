@@ -83,6 +83,15 @@ describe('jwsCompact', () => {
     test('for empty payload segments', () => {
       expectNoActionIssue(action, ['abcd..ijkl', 'abcdef..']);
     });
+
+    test('for long JWS compact strings', () => {
+      const segment = 'abcd'.repeat(2_500_000);
+      expectNoActionIssue(action, [
+        `${segment}.efgh.ijkl`,
+        `abcd.${segment}.ijkl`,
+        `abcd.efgh.${segment}`,
+      ]);
+    });
   });
 
   describe('should return dataset with issues', () => {
@@ -133,6 +142,15 @@ describe('jwsCompact', () => {
         'segment.twopart.si gnature',
         'segment.twopart.si\\u00a9gnature',
         'segment.twopart.si©gnature',
+      ]);
+    });
+
+    test('for long invalid JWS compact strings', () => {
+      const segment = 'abcd'.repeat(2_500_000);
+      expectActionIssue(action, baseIssue, [
+        `${segment}abc!.efgh.ijkl`,
+        `abcd.${segment}abc!.ijkl`,
+        `abcd.efgh.${segment}abc!`,
       ]);
     });
   });
