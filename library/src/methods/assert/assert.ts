@@ -1,4 +1,5 @@
 import { ABORT_EARLY_CONFIG } from '../../const.ts';
+import { getGlobalConfig } from '../../storages/index.ts';
 import type { BaseIssue, BaseSchema, InferInput } from '../../types/index.ts';
 import { ValiError } from '../../utils/index.ts';
 
@@ -12,7 +13,10 @@ import { ValiError } from '../../utils/index.ts';
 export function assert<
   const TSchema extends BaseSchema<unknown, unknown, BaseIssue<unknown>>,
 >(schema: TSchema, input: unknown): asserts input is InferInput<TSchema> {
-  const issues = schema['~run']({ value: input }, ABORT_EARLY_CONFIG).issues;
+  const issues = schema['~run'](
+    { value: input },
+    getGlobalConfig(ABORT_EARLY_CONFIG)
+  ).issues;
   if (issues) {
     throw new ValiError(issues);
   }
