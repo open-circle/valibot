@@ -77,9 +77,18 @@ export function checkItemsAsync(
     message,
     async '~run'(dataset, config) {
       if (dataset.typed) {
-        const requirementResults = await Promise.all(
-          dataset.value.map(this.requirement)
-        );
+        // Check each index, including empty slots
+        const requirementRuns = [];
+        for (let index = 0; index < dataset.value.length; index++) {
+          requirementRuns[index] = this.requirement(
+            dataset.value[index],
+            index,
+            dataset.value
+          );
+        }
+        const requirementResults = await Promise.all(requirementRuns);
+
+        // Add issue for each invalid item
         for (let index = 0; index < dataset.value.length; index++) {
           if (!requirementResults[index]) {
             const item = dataset.value[index];
@@ -95,6 +104,9 @@ export function checkItemsAsync(
                 },
               ],
             });
+            if (config.abortEarly) {
+              break;
+            }
           }
         }
       }
