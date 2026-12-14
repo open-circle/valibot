@@ -22,7 +22,7 @@ class _LruCache<TValue> implements Cache<TValue> {
   constructor(config?: CacheConfig) {
     this.maxSize = config?.maxSize ?? 1000;
     this.maxAge = config?.maxAge ?? Infinity;
-    this.hasMaxAge = isFinite(this.maxAge);
+    this.hasMaxAge = Number.isFinite(this.maxAge);
   }
 
   /**
@@ -39,7 +39,7 @@ class _LruCache<TValue> implements Cache<TValue> {
       return JSON.stringify(input);
     }
     if (type === 'number' || type === 'boolean') {
-      return `${input}`;
+      return Object.is(input, -0) ? '-0' : `${input}`;
     }
     if (type === 'bigint') {
       return `${input}n`;
