@@ -9,31 +9,81 @@ export const properties: Record<string, PropertyProps> = {
       href: '../ArrayInput/',
     },
   },
+  TOutput: {
+    modifier: 'extends',
+    type: {
+      type: 'custom',
+      name: 'TInput',
+      indexes: ['number'],
+    },
+    default: {
+      type: 'custom',
+      name: 'TInput',
+      indexes: ['number'],
+    },
+  },
   ArrayRequirement: {
     type: {
-      type: 'function',
-      params: [
+      type: 'union',
+      options: [
         {
-          name: 'item',
-          type: {
-            type: 'custom',
-            name: 'TInput',
-            indexes: ['number'],
+          type: 'function',
+          params: [
+            {
+              name: 'item',
+              type: {
+                type: 'custom',
+                name: 'TInput',
+                indexes: ['number'],
+              },
+            },
+            {
+              name: 'index',
+              type: 'number',
+            },
+            {
+              name: 'array',
+              type: {
+                type: 'custom',
+                name: 'TInput',
+              },
+            },
+          ],
+          return: {
+            type: 'predicate',
+            param: 'item',
+            is: {
+              type: 'custom',
+              name: 'TOutput',
+            },
           },
         },
         {
-          name: 'index',
-          type: 'number',
-        },
-        {
-          name: 'array',
-          type: {
-            type: 'custom',
-            name: 'TInput',
-          },
+          type: 'function',
+          params: [
+            {
+              name: 'item',
+              type: {
+                type: 'custom',
+                name: 'TInput',
+                indexes: ['number'],
+              },
+            },
+            {
+              name: 'index',
+              type: 'number',
+            },
+            {
+              name: 'array',
+              type: {
+                type: 'custom',
+                name: 'TInput',
+              },
+            },
+          ],
+          return: 'boolean',
         },
       ],
-      return: 'boolean',
     },
   },
 };

@@ -31,18 +31,10 @@ export interface FilterItemsAction<
  */
 export function filterItems<
   TInput extends ArrayInput,
-  TOutput extends TInput[number],
+  TOutput extends TInput[number] = TInput[number],
 >(
-  operation: (
-    item: TInput[number],
-    index: number,
-    array: TInput
-  ) => item is TOutput
+  operation: ArrayRequirement<TInput, TOutput>
 ): FilterItemsAction<TInput, TOutput>;
-
-export function filterItems<TInput extends ArrayInput>(
-  operation: (item: TInput[number], index: number, array: TInput) => boolean
-): FilterItemsAction<TInput>;
 
 // @__NO_SIDE_EFFECTS__
 export function filterItems(

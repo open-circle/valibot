@@ -9,6 +9,19 @@ export const properties: Record<string, PropertyProps> = {
       href: '../ArrayInput/',
     },
   },
+  TOutput: {
+    modifier: 'extends',
+    type: {
+      type: 'custom',
+      name: 'TInput',
+      indexes: ['number'],
+    },
+    default: {
+      type: 'custom',
+      name: 'TInput',
+      indexes: ['number'],
+    },
+  },
   BaseTransformation: {
     modifier: 'extends',
     type: {
@@ -21,8 +34,11 @@ export const properties: Record<string, PropertyProps> = {
           name: 'TInput',
         },
         {
-          type: 'custom',
-          name: 'TInput',
+          type: 'array',
+          item: {
+            type: 'custom',
+            name: 'TOutput',
+          },
         },
         'never',
       ],
@@ -51,6 +67,10 @@ export const properties: Record<string, PropertyProps> = {
         {
           type: 'custom',
           name: 'TInput',
+        },
+        {
+          type: 'custom',
+          name: 'TOutput',
         },
       ],
     },

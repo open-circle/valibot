@@ -14,12 +14,13 @@ import { properties } from './properties';
 Creates a filter items transformation action.
 
 ```ts
-const Action = v.filterItems<TInput>(operation);
+const Action = v.filterItems<TInput, TOutput>(operation);
 ```
 
 ## Generics
 
 - `TInput` <Property {...properties.TInput} />
+- `TOutput` <Property {...properties.TOutput} />
 
 ## Parameters
 
@@ -27,7 +28,7 @@ const Action = v.filterItems<TInput>(operation);
 
 ### Explanation
 
-With `filterItems` you can filter the items of an array. Returning `true` for an item will keep it in the array and returning `false` will remove it.
+With `filterItems` you can filter the items of an array. Returning `true` for an item will keep it in the array and returning `false` will remove it. If `operation` is a type predicate, the item type of the output is narrowed accordingly.
 
 ## Returns
 
@@ -45,6 +46,17 @@ Schema to filter duplicate items from an array.
 const FilteredArraySchema = v.pipe(
   v.array(v.string()),
   v.filterItems((item, index, array) => array.indexOf(item) === index)
+);
+```
+
+### Filter items by type
+
+Schema to filter the numbers from an array and narrow its output type.
+
+```ts
+const NumberArraySchema = v.pipe(
+  v.array(v.union([v.string(), v.number()])),
+  v.filterItems((item): item is number => typeof item === 'number')
 );
 ```
 
