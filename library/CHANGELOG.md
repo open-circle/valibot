@@ -2,6 +2,18 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
+- Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
+- Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)
+- Fix `tupleWithRestAsync` schema to validate empty slots in sparse rest items as `undefined` (pull request #1812)
+- Fix `ip` and `ipv6` actions to validate `fe80` addresses with a zone ID and reject leading zeros in embedded IPv4 octets (pull request #1808)
+- Fix `creditCard` action to reject Mastercard numbers with the 2220 prefix and JCB numbers with 3500 to 3527 and 3590 to 3599 prefixes (pull request #1796)
+- Fix `creditCard` action to accept JCB numbers with 17 to 19 digits and to accept the JCB prefixes 3088 to 3094, 3096 to 3102, 3112 to 3120, 3158 to 3159 and 3337 to 3349 with 16 to 19 digits (pull request #1817)
+- Fix `assert` method to respect the globally configured language (pull request #1798)
+- Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
+
 ## v1.6.0 (December 04, 2026)
 
 - Add variance annotations to all generic base interfaces (schema, validation, transformation, metadata, issue, config, dataset and Standard Schema interfaces) to improve TypeScript performance (pull request #1669)
