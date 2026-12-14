@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
     rawTransformAsync: (issue) => `ورودی نامعتبر: ${issue.received} دریافت شد`,
     regex:             (issue) => `قالب نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
+    rfcDuration:       (issue) => `مدت‌زمان نامعتبر: ${issue.received} دریافت شد`,
     rfcEmail:          (issue) => `ایمیل نامعتبر: ${issue.received} دریافت شد`,
     safeInteger:       (issue) => `عدد صحیح امن نامعتبر: ${issue.received} دریافت شد`,
     size:              (issue) => `اندازه نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,

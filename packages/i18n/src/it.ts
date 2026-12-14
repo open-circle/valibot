@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Input non valido: Ricevuto ${issue.received}`,
     rawTransformAsync: (issue) => `Input non valido: Ricevuto ${issue.received}`,
     regex:             (issue) => `Formato non valido: Previsto ${issue.expected} ma ricevuto ${issue.received}`,
+    rfcDuration:       (issue) => `Durata non valida: Ricevuto ${issue.received}`,
     rfcEmail:          (issue) => `Email non valida: Ricevuto ${issue.received}`,
     safeInteger:       (issue) => `Intero sicuro non valido: Ricevuto ${issue.received}`,
     size:              (issue) => `Dimensione non valida: Previsto ${issue.expected} ma ricevuto ${issue.received}`,

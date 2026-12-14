@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Geçersiz girdi: ${issue.received} alındı`,
     rawTransformAsync: (issue) => `Geçersiz girdi: ${issue.received} alındı`,
     regex:             (issue) => `Geçersiz format: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,
+    rfcDuration:       (issue) => `Geçersiz süre: ${issue.received} alındı`,
     rfcEmail:          (issue) => `Geçersiz e-posta: ${issue.received} alındı`,
     safeInteger:       (issue) => `Geçersiz güvenli tamsayı: ${issue.received} alındı`,
     size:              (issue) => `Geçersiz boyut: ${issue.expected} bekleniyordu ancak ${issue.received} alındı`,

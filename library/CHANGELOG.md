@@ -4,6 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Add `rfcDuration` validation action to validate RFC 3339 durations (pull request #1526)
 - Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
 - Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
 - Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)

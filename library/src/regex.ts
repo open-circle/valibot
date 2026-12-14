@@ -202,6 +202,15 @@ export const NANO_ID_REGEX: RegExp = /^[\w-]+$/u;
 export const OCTAL_REGEX: RegExp = /^(?:0[oO])?[0-7]+$/u;
 
 /**
+ * [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#appendix-A)
+ * duration regex. Allows skipped components such as `P1Y1D` like the regex of
+ * [ajv-formats](https://github.com/ajv-validator/ajv-formats).
+ */
+export const RFC_DURATION_REGEX: RegExp =
+  // eslint-disable-next-line redos-detector/no-unsafe-regex -- false positive
+  /^P(?!$)(?:\d+W|(?:\d+Y)?(?:\d+M)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?)$/u;
+
+/**
  * [RFC 5322 email address](https://datatracker.ietf.org/doc/html/rfc5322#section-3.4.1) regex.
  *
  * Hint: This regex was taken from the [HTML Living Standard Specification](https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address) and does not perfectly represent RFC 5322.

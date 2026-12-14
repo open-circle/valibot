@@ -1,0 +1,71 @@
+---
+title: rfcDuration
+description: Creates an RFC 3339 duration validation action.
+source: /actions/rfcDuration/rfcDuration.ts
+contributors:
+  - fabian-hiller
+  - tungyhardDevOps
+---
+
+import { ApiList, Property } from '~/components';
+import { properties } from './properties';
+
+# rfcDuration
+
+Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#appendix-A) duration validation action.
+
+Format: `PnYnMnDTnHnMnS` or `PnW`
+
+```ts
+const Action = v.rfcDuration<TInput, TMessage>(message);
+```
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Parameters
+
+- `message` <Property {...properties.message} />
+
+### Explanation
+
+With `rfcDuration` you can validate the formatting of a string. If the input is not an RFC duration, you can use `message` to customize the error message.
+
+> Skipped components such as `P1Y1D` are allowed, while fractional values such as `PT0.5S` and negative values such as `-P1D` are rejected. This matches the `duration` format of [ajv-formats](https://github.com/ajv-validator/ajv-formats), which is commonly used to validate JSON Schema and OpenAPI.
+
+## Returns
+
+- `Action` <Property {...properties.Action} />
+
+## Examples
+
+The following examples show how `rfcDuration` can be used.
+
+### RFC duration schema
+
+Schema to validate an RFC duration.
+
+```ts
+const RfcDurationSchema = v.pipe(
+  v.string(),
+  v.rfcDuration('The duration is badly formatted.')
+);
+```
+
+## Related
+
+The following APIs can be combined with `rfcDuration`.
+
+### Schemas
+
+<ApiList items={['any', 'custom', 'string']} />
+
+### Methods
+
+<ApiList items={['pipe']} />
+
+### Utils
+
+<ApiList items={['isOfKind', 'isOfType']} />

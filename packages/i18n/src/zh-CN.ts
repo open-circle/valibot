@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `无效的输入：输入为 ${issue.received}`,
     rawTransformAsync: (issue) => `无效的输入：输入为 ${issue.received}`,
     regex:             (issue) => `无效的格式：预期为 ${issue.expected}，而输入为 ${issue.received}`,
+    rfcDuration:       (issue) => `无效的时长：输入为 ${issue.received}`,
     rfcEmail:          (issue) => `无效的电子邮箱：输入为 ${issue.received}`,
     safeInteger:       (issue) => `无效的安全整数：输入为 ${issue.received}`,
     size:              (issue) => `无效的大小：预期为 ${issue.expected}，而输入为 ${issue.received}`,
