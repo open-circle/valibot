@@ -2,10 +2,9 @@
  * Returns the code point count of the input.
  *
  * @param input The input to be measured.
- * @param limit The optional count limit, at least 1. Defaults to counting
- * the entire input.
+ * @param limit The count limit.
  *
- * @returns The code point count, or the count at which the limit was reached.
+ * @returns The code point count or the count that reached the limit.
  *
  * @internal
  */
@@ -14,24 +13,11 @@ export function _getCodePointCount(
   input: string,
   limit: number = Infinity
 ): number {
-  // Hint: The prefix up to index i contains i - pairs code points, so the limit
-  // is reached at index limit + pairs. Using this as the loop end avoids an
-  // extra limit check per code unit. The limit is rounded up because the
-  // count is an integer, which also keeps the loop end within the input.
-  let pairs = 0;
-  let end = Math.min(input.length, Math.ceil(limit));
-  let i = 0;
-  while (i < end) {
+  let count = 0;
+  for (let i = 0; i < input.length && count < limit; count++) {
     // codePointAt never returns undefined because i is always in bounds
-    if (input.codePointAt(i)! <= 0xffff) {
-      i++;
-    } else {
-      i += 2; // Move past both code units of the surrogate pair
-      pairs++; // Count the pair as one code point instead of two code units
-      if (end < input.length) {
-        end++; // The limit is now reached one code unit later
-      }
-    }
+    // and code points above 0xffff consist of two code units
+    i += input.codePointAt(i)! > 0xffff ? 2 : 1;
   }
-  return i - pairs;
+  return count;
 }

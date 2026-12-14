@@ -12,6 +12,7 @@ All notable changes to the library will be documented in this file.
 - Fix `creditCard` action to reject Mastercard numbers with the 2220 prefix and JCB numbers with 3500 to 3527 and 3590 to 3599 prefixes (pull request #1796)
 - Fix `creditCard` action to accept JCB numbers with 17 to 19 digits and to accept the JCB prefixes 3088 to 3094, 3096 to 3102, 3112 to 3120, 3158 to 3159 and 3337 to 3349 with 16 to 19 digits (pull request #1817)
 - Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
+- Change `minBytes`, `maxBytes`, `notBytes`, `minCodePoints`, `maxCodePoints`, `notCodePoints`, `minGraphemes`, `maxGraphemes`, `notGraphemes`, `minWords`, `maxWords` and `notWords` actions to stop counting early or skip counting entirely when the string length already decides the result to improve performance (pull request #1631)
 
 ## v1.6.0 (December 04, 2026)
 
@@ -25,7 +26,6 @@ All notable changes to the library will be documented in this file.
 - Change `ObjectEntries` and `ObjectEntriesAsync` types to only contain base schema types to improve TypeScript performance (pull request #1668)
 - Change internal `OptionalInputKeys` and `OptionalOutputKeys` types to detect optional entries structurally to improve TypeScript performance (pull request #1667)
 - Change internal `VariantOption` and `VariantOptionAsync` types of `variant` schema to use a structural object option type to improve TypeScript performance (pull request #1670)
-- Change `minBytes`, `maxBytes`, `notBytes`, `minCodePoints`, `maxCodePoints`, `notCodePoints`, `minGraphemes`, `maxGraphemes`, `notGraphemes`, `minWords`, `maxWords` and `notWords` actions to stop counting early or skip counting entirely when the string length already decides the result to improve performance (pull request #1631)
 - Change `isbn`, `creditCard` and `imei` actions to check digits by character code instead of splitting and parsing the input to improve performance (pull request #1634)
 - Change `object`, `looseObject`, `objectWithRest` and `strictObject` schemas and their async variants to check the presence of each entry key only once to improve performance (pull request #1639)
 - Fix `pick` and `omit` methods to return a schema type instead of `never` for `objectWithRestAsync` schemas with an async rest schema (pull request #1676)

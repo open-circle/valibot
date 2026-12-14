@@ -84,7 +84,7 @@ describe('minWords', () => {
       ]);
     });
 
-    test('for any string if requirement is zero', () => {
+    test('for zero requirement', () => {
       expectNoActionIssue(minWords('en', 0), ['', ' ', 'foo', 'foo bar']);
     });
   });

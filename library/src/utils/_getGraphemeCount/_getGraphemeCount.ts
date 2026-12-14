@@ -4,10 +4,9 @@ let segmenter: Intl.Segmenter;
  * Returns the grapheme count of the input.
  *
  * @param input The input to be measured.
- * @param limit The optional count limit, at least 1. Defaults to counting
- * the entire input.
+ * @param limit The count limit.
  *
- * @returns The grapheme count, or the count at which the limit was reached.
+ * @returns The grapheme count or the count that reached the limit.
  *
  * @internal
  */

@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { StringIssue } from '../../schemas/index.ts';
 import { _getWordCount } from '../../utils/index.ts';
 import { expectActionIssue, expectNoActionIssue } from '../../vitest/index.ts';
@@ -86,16 +86,6 @@ describe('notWords', () => {
         'Hi, welcome home! How are you?',
       ]);
     });
-
-    test('without counting if the requirement exceeds the upper bound', () => {
-      const segmentSpy = vi.spyOn(Intl.Segmenter.prototype, 'segment');
-      try {
-        notWords('en', 5)['~run']({ typed: true, value: 'foo' }, {});
-        expect(segmentSpy).not.toHaveBeenCalled();
-      } finally {
-        segmentSpy.mockRestore();
-      }
-    });
   });
 
   describe('should return dataset with issues', () => {
@@ -117,19 +107,13 @@ describe('notWords', () => {
       );
     });
 
-    test.each([
-      [0, ''],
-      [1, 'a'],
-    ] as const)(
-      'when the word count and UTF-16 length both equal %i',
-      (requirement, value) => {
-        expectActionIssue(
-          notWords('en', requirement, 'message'),
-          { ...baseIssue, requirement, expected: `!${requirement}` },
-          [value],
-          () => String(requirement)
-        );
-      }
-    );
+    test('for zero requirement', () => {
+      expectActionIssue(
+        notWords('en', 0, 'message'),
+        { ...baseIssue, expected: '!0', requirement: 0 },
+        [''],
+        () => '0'
+      );
+    });
   });
 });

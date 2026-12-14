@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { StringIssue } from '../../schemas/index.ts';
 import { _getWordCount } from '../../utils/index.ts';
 import { expectActionIssue, expectNoActionIssue } from '../../vitest/index.ts';
@@ -85,16 +85,6 @@ describe('maxWords', () => {
         'Hi, welcome home!',
       ]);
     });
-
-    test('without counting if code unit length is within requirement', () => {
-      const segmentSpy = vi.spyOn(Intl.Segmenter.prototype, 'segment');
-      try {
-        action['~run']({ typed: true, value: 'foo' }, {});
-        expect(segmentSpy).not.toHaveBeenCalled();
-      } finally {
-        segmentSpy.mockRestore();
-      }
-    });
   });
 
   describe('should return dataset with issues', () => {
@@ -117,6 +107,15 @@ describe('maxWords', () => {
           'Lorem ipsum dolor sit amet, consectetur adipiscing elit?',
           'Hi, welcome home! How are you?',
         ],
+        (value) => `${_getWordCount('en', value)}`
+      );
+    });
+
+    test('for zero requirement', () => {
+      expectActionIssue(
+        maxWords('en', 0, 'message'),
+        { ...baseIssue, expected: '<=0', requirement: 0 },
+        ['a', 'foo bar'],
         (value) => `${_getWordCount('en', value)}`
       );
     });

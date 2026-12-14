@@ -132,9 +132,9 @@ export function notWords(
     message,
     '~run'(dataset, config) {
       if (dataset.typed) {
-        // Hint: Word count is between zero and the UTF-16 length, so skip
-        // counting when the requirement is outside this range and cannot match
-        if (this.requirement >= 0 && this.requirement <= dataset.value.length) {
+        // Hint: Word count cannot exceed UTF-16 length, so skip counting when
+        // the requirement is above the length
+        if (this.requirement <= dataset.value.length) {
           const count = _getWordCount(
             this.locales,
             dataset.value,

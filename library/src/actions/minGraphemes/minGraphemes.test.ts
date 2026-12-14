@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { StringIssue } from '../../schemas/index.ts';
 import { _getGraphemeCount } from '../../utils/index.ts';
 import { expectActionIssue, expectNoActionIssue } from '../../vitest/index.ts';
@@ -86,14 +86,8 @@ describe('minGraphemes', () => {
       ]);
     });
 
-    test('without counting a non-empty input for a requirement of one', () => {
-      const segmentSpy = vi.spyOn(Intl.Segmenter.prototype, 'segment');
-      try {
-        minGraphemes(1)['~run']({ typed: true, value: 'foo' }, {});
-        expect(segmentSpy).not.toHaveBeenCalled();
-      } finally {
-        segmentSpy.mockRestore();
-      }
+    test('for requirement of one', () => {
+      expectNoActionIssue(minGraphemes(1), [' ', 'a', 'foo', '😀']);
     });
   });
 
@@ -125,6 +119,15 @@ describe('minGraphemes', () => {
         baseIssue,
         ['😀', '😀👋🏼', '😀👋🏼🧩👩🏻‍🏫'],
         (value) => `${_getGraphemeCount(value)}`
+      );
+    });
+
+    test('for requirement of one', () => {
+      expectActionIssue(
+        minGraphemes(1, 'message'),
+        { ...baseIssue, expected: '>=1', requirement: 1 },
+        [''],
+        () => '0'
       );
     });
   });

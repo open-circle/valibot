@@ -18,7 +18,7 @@ describe('_getCodePointCount', () => {
     expect(_getCodePointCount('\udc00\udfff')).toBe(2);
   });
 
-  test('should stop at the limit', () => {
+  test('should stop at limit', () => {
     expect(_getCodePointCount('😀👋🏼🧩', 2)).toBe(2);
     expect(_getCodePointCount('hello', 8)).toBe(5);
     expect(_getCodePointCount('😀😀', 3)).toBe(2);
