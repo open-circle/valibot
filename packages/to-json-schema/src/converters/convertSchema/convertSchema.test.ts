@@ -7,6 +7,19 @@ import { convertSchema } from './convertSchema.ts';
 console.warn = vi.fn();
 
 describe('convertSchema', () => {
+  test('should ignore inherited schema entries', () => {
+    const entries = { key: v.string() };
+    Object.setPrototypeOf(entries, { inherited: v.string() });
+    const schema = convertSchema(
+      {},
+      v.object(entries),
+      undefined,
+      createContext()
+    );
+    expect(schema.properties).toStrictEqual({ key: { type: 'string' } });
+    expect(schema.required).toStrictEqual(['key']);
+  });
+
   test('should preserve an own __proto__ property', () => {
     const key = '__proto__';
     const dictionary = convertSchema(

@@ -12,7 +12,9 @@ export function setSchemaProperty(
   key: string,
   value: JsonSchema
 ): void {
-  if (key in dictionary) {
+  // Hint: Only `__proto__` has a setter on the standard `Object.prototype`.
+  // Assigning to it directly can change the dictionary's prototype.
+  if (key === '__proto__') {
     Object.defineProperty(dictionary, key, {
       value,
       enumerable: true,

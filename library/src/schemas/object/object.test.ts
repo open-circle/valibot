@@ -13,6 +13,12 @@ import { object, type ObjectSchema } from './object.ts';
 import type { ObjectIssue } from './types.ts';
 
 describe('object', () => {
+  test('should ignore inherited schema entries', () => {
+    const entries = { key: string() };
+    Object.setPrototypeOf(entries, { inherited: string() });
+    expectNoSchemaIssue(object(entries), [{ key: 'foo' }]);
+  });
+
   test('should preserve a declared __proto__ field', () => {
     const key = '__proto__';
     const schema = object({ [key]: string() });

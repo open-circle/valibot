@@ -14,6 +14,12 @@ import { looseObject, type LooseObjectSchema } from './looseObject.ts';
 import type { LooseObjectIssue } from './types.ts';
 
 describe('looseObject', () => {
+  test('should ignore inherited schema entries', () => {
+    const entries = { key: string() };
+    Object.setPrototypeOf(entries, { inherited: string() });
+    expectNoSchemaIssue(looseObject(entries), [{ key: 'foo' }]);
+  });
+
   test('should preserve a declared __proto__ field', () => {
     const key = '__proto__';
     const schema = looseObject({ [key]: string() });

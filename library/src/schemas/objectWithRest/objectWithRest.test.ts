@@ -18,6 +18,12 @@ import { objectWithRest, type ObjectWithRestSchema } from './objectWithRest.ts';
 import type { ObjectWithRestIssue } from './types.ts';
 
 describe('objectWithRest', () => {
+  test('should ignore inherited schema entries', () => {
+    const entries = { key: string() };
+    Object.setPrototypeOf(entries, { inherited: string() });
+    expectNoSchemaIssue(objectWithRest(entries, string()), [{ key: 'foo' }]);
+  });
+
   test('should preserve a declared __proto__ field', () => {
     const key = '__proto__';
     const schema = objectWithRest({ [key]: string() }, string());

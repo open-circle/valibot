@@ -14,6 +14,12 @@ import { strictObject, type StrictObjectSchema } from './strictObject.ts';
 import type { StrictObjectIssue } from './types.ts';
 
 describe('strictObject', () => {
+  test('should ignore inherited schema entries', () => {
+    const entries = { key: string() };
+    Object.setPrototypeOf(entries, { inherited: string() });
+    expectNoSchemaIssue(strictObject(entries), [{ key: 'foo' }]);
+  });
+
   test('should reject an inherited enumerable extra field', () => {
     const schema = strictObject({});
     const result = schema['~run']({ value: Object.create({ extra: 1 }) }, {});
