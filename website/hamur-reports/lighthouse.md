@@ -161,3 +161,26 @@ What changed against "port, sixth run":
 - The four pages other than the playground are the same within noise (perf 98, 98, 96, 99; LCP 2.16, 2.16, 2.45 and 2.04 s against 2.30, 2.16, 2.45 and 2.05 s; page weight and requests unchanged).
 - `/playground/`: perf 63 against the original's 64, LCP 10.1 s (runs 10.1, 10.0, 10.2 s) against 10.4 s. Both are the editor's first text (Monaco's `div.view-line > span`) and the two sites are equal. The fifth run's 2.0 s was the footer note (correction at the top).
 - TTFB: 190 to 280 ms on the port's Worker-first pages, 30 to 109 ms on the original; `curl` of `/guides/introduction/`, 8 requests: port 40 to 390 ms, original 36 to 97 ms.
+
+## Eighth run: the published Hamur 0.0.8, 2026-12-14
+
+`hamur` 0.0.8, `@hamur/adapter-qwik` 0.0.7, `@hamur/tailwind` 0.0.6, from npm; the port built (`build.cloudflare:demo`) and deployed unchanged to the same Worker (version `a90e10a2-a0b1-42f8-9c72-ecffd9dec389`). Fresh Namespace instance (8 vCPU, 16 GB, Chromium 149, Node 24.22, Lighthouse 12.8.2), mobile, 5 rounds with both sites in each round, medians of 5 (n=5 in each cell).
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original, eighth run | 98 | 96 | 100 | 92 | 1189 | 2424 | 25 | 0.000 | 1299 | 75 | 1575 | 113 | 13 |
+| `/` | **port, eighth run** | 98 | 96 | 100 | 61 | 1577 | 2179 | 0 | 0.000 | 1579 | 239 | 459 | 93 | 25 |
+| `/guides/introduction/` | original, eighth run | 97 | 96 | 100 | 85 | 1390 | 2440 | 18 | 0.000 | 1390 | 63 | 1568 | 110 | 36 |
+| `/guides/introduction/` | **port, eighth run** | 98 | 96 | 100 | 54 | 1725 | 2175 | 45 | 0.000 | 1725 | 364 | 519 | 130 | 50 |
+| `/api/object/` | original, eighth run | 90 | 96 | 100 | 92 | 1987 | 3037 | 105 | 0.000 | 1987 | 131 | 1667 | 112 | 133 |
+| `/api/object/` | **port, eighth run** | 95 | 96 | 100 | 61 | 2030 | 2458 | 125 | 0.000 | 2030 | 278 | 604 | 134 | 130 |
+| `/blog/` | original, eighth run | 98 | 100 | 100 | 92 | 1100 | 2283 | 13 | 0.000 | 1100 | 65 | 1558 | 115 | 13 |
+| `/blog/` | **port, eighth run** | 98 | 100 | 100 | 61 | 1788 | 2082 | 0 | 0.000 | 1788 | 439 | 445 | 92 | 30 |
+| `/playground/` | original, eighth run | 56 | 96 | 100 | 92 | 1080 | 10380 | 625 | 0.000 | 4673 | 40 | 1753 | 119 | 13 |
+| `/playground/` | **port, eighth run** | 50 | 96 | 100 | 58 | 1570 | 10502 | 768 | 0.000 | 6817 | 91 | 1730 | 119 | 25 |
+
+What changed against "port, seventh run" (Hamur main of 2026-12-13, `d3e1524ef`):
+
+- `/`, `/guides/introduction/`, `/api/object/` and `/blog/` are the same within noise: perf 98, 98, 95, 98 against 98, 98, 96, 99; LCP 2.18, 2.18, 2.46 and 2.08 s against 2.16, 2.16, 2.45 and 2.04 s; page weight and requests as before (`/` 459 KB and 93 requests against 458 and 89).
+- `/playground/`: perf 50 against the original's 56 (seventh run 63 against 64), LCP 10.5 s against 10.4 s, TBT 768 against 625 ms. The LCP is the same as the original's (the editor); the lower score is the editor's script time on a 5-run median, and the original's own score moved from 64 to 56 between the runs.
+- TTFB: 239 to 439 ms on the port's Worker-first pages against 63 to 131 ms (seventh run 190 to 280 against 30 to 109 ms).

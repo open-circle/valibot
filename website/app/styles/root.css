@@ -127,7 +127,7 @@
   }
 
   /* Images */
-  /* hamur 0.0.5: each route level sits in a Qwik Catch host, <div q:cc>, inside the .mdx element */
+  /* hamur 0.0.8: each route level sits in a Qwik Catch host, <div q:cc>, inside the .mdx element */
   :is(.mdx, .mdx > [q\:cc]) > img {
     @apply w-auto rounded-2xl border-2 border-slate-200 lg:rounded-3xl lg:border-[3px] dark:border-slate-800;
   }

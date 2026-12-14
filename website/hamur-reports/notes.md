@@ -116,3 +116,7 @@ Status on Hamur main: unchanged, documented behaviour (the SEO docs say a relati
 What: the docs of SEO say the canonical link is not written on the error page. A 404 of the port carries `<link rel="canonical" href="https://valibot.dev/nope/">` and `og:url` of the requested path. valibot.dev's 404 page points both at `https://valibot.dev/404.html`; the port's `_not-found.tsx` now sets the same two tags and `og:image` itself.
 
 Status on Hamur main: fixed (productdevbook/hamur#349). A 404 of the deployed port built from `d87b363a9` (`/nope/`, `/guides/nope/`, `/api/nope/`) has exactly one `canonical` and one `og:url`, the two the port's `_not-found.tsx` sets (`https://valibot.dev/404.html`), and Hamur adds none of the requested path. The port keeps its own tags, because they match valibot.dev's `404.html`.
+
+## Status on Hamur 0.0.8 (2026-12-14)
+
+Checked with `hamur` 0.0.8, `@hamur/adapter-qwik` 0.0.7, `@hamur/tailwind` 0.0.6: gap 1 (the Catch host, `q:cc`), gap 2 (the meta-refresh page at `/guides/index.html`, answered by `slashRedirects`) and gap 4 (the stand-in processor of the `.md` imports, `mdxOnly`) are unchanged, so their workarounds stay. Gaps 5 and the loader and 404 notes are fixed, as above. The build and the deploy needed no config change.
