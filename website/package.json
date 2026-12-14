@@ -20,7 +20,6 @@
     "agents": "tsm ./scripts/agents.ts",
     "contributors": "tsm ./scripts/contributors.ts",
     "deploy.cloudflare": "wrangler deploy",
-    "deploy.vercel": "vercel deploy",
     "dev": "vite --mode ssr",
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
     "format": "prettier --write .",
@@ -59,7 +58,6 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.47.0",
     "undici": "^7.16.0",
-    "vercel": "^48.10.10",
     "vite": "^7.2.4",
     "vite-imagetools": "^9.0.0",
     "vite-plugin-node-polyfills": "^0.24.0",
@@ -69,7 +67,6 @@
   "dependencies": {
     "@valibot/to-json-schema": "workspace:*",
     "@valibot/zod-to-valibot": "workspace:*",
-    "@vercel/speed-insights": "^1.2.0",
     "clsx": "^2.1.1",
     "jscodeshift": "^17.3.0",
     "lz-string": "^1.5.0",
