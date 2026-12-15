@@ -37,10 +37,14 @@ const DESCRIPTION =
 
 type LogLevel = 'log' | 'info' | 'debug' | 'warn' | 'error';
 
-type MessageEventData = {
-  type: 'log';
-  log: [LogLevel, string];
-};
+type MessageEventData =
+  | {
+      type: 'log';
+      log: [LogLevel, string];
+    }
+  | {
+      type: 'clear';
+    };
 
 export default component$(() => {
   useHead({
@@ -178,8 +182,14 @@ export default component$(() => {
    * Captures logs from the iframe.
    */
   const captureLogs = $((event: MessageEvent<MessageEventData>) => {
+    if (event.source !== iframeElement.value?.contentWindow) {
+      return;
+    }
+
     if (event.data.type === 'log') {
       logs.value = [...logs.value, event.data.log];
+    } else if (event.data.type === 'clear') {
+      logs.value = [];
     }
   });
 

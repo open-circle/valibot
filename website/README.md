@@ -2,7 +2,7 @@
 
 Our [website](https://valibot.dev/) contains guides, an API reference and a playground to quickly learn and understand Valibot.
 
-The website is a [Hamur](https://github.com/productdevbook/hamur) app on the Qwik adapter: the pages are prerendered, and a Cloudflare Worker answers the agent endpoints (`/mcp`, Markdown negotiation, `/.well-known/api-catalog`). The search, Umami analytics, Vercel Speed Insights and the Open Graph images generated on Vercel need accounts of the Valibot team: search, analytics and Speed Insights are off, and the Open Graph images are generated at build time (`bun run og`).
+The website is a [Hamur](https://github.com/productdevbook/hamur) app on the Qwik adapter: the pages are prerendered, and a Cloudflare Worker answers the agent endpoints (`/mcp`, Markdown negotiation, `/.well-known/api-catalog`). The search and Umami analytics need accounts of the Valibot team and are off. The Open Graph images are generated at build time (`bun run og`).
 
 ## Getting started
 
@@ -56,8 +56,7 @@ The build writes `.output/`: `server/index.mjs` (the Worker), `public/` (the pre
 ## Differences from the Qwik City website
 
 - Search is off: the Algolia keys belong to the owner's account.
-- Umami analytics and Vercel Speed Insights are removed.
-- Open Graph images are generated at build time only; there is no `/og-image` service on Vercel.
+- Umami analytics is removed.
 - Blog and guide images are the original JPEG or WebP with their size, not the resized WebP `srcset` of vite-imagetools.
 - A request that does not accept HTML gets the 404 as JSON; a browser gets the 404 page.
 - The playground loads `valibot` and `@valibot/to-json-schema` from `/bundles/`, a fixed path with CORS, instead of a hashed asset.
