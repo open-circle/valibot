@@ -1,0 +1,25 @@
+---
+title: CheckIssue
+description: Check issue interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# CheckIssue
+
+Check issue interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+
+## Definition
+
+- `CheckIssue` <Property {...properties.BaseIssue} />
+  - `kind` <Property {...properties.kind} />
+  - `type` <Property {...properties.type} />
+  - `expected` <Property {...properties.expected} />
+  - `requirement` <Property {...properties.requirement} />

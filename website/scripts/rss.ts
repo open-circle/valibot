@@ -20,7 +20,7 @@ function escapeXml(text: string): string {
 }
 
 // Read frontmatter of every blog post and sort posts by date
-const postsDirPath = path.join('src', 'routes', 'blog', '(posts)');
+const postsDirPath = path.join('app', 'pages', 'blog', '(posts)');
 const posts = fs
   .readdirSync(postsDirPath)
   .map((dirName) => ({

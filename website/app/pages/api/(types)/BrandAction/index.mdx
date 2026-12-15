@@ -1,0 +1,25 @@
+---
+title: BrandAction
+description: Brand action interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# BrandAction
+
+Brand action interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TName` <Property {...properties.TName} />
+
+## Definition
+
+- `BrandAction` <Property {...properties.BaseTransformation} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `name` <Property {...properties.name} />

@@ -1,4 +1,4 @@
-import type { PropertyProps } from '~/components';
+import type { PropertyProps } from '#app/components/index.ts';
 
 type DefinitionData = PropertyProps['type'];
 

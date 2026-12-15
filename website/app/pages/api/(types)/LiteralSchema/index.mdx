@@ -1,0 +1,26 @@
+---
+title: LiteralSchema
+description: Literal schema interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# LiteralSchema
+
+Literal schema interface.
+
+## Generics
+
+- `TLiteral` <Property {...properties.TLiteral} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Definition
+
+- `LiteralSchema` <Property {...properties.BaseSchema} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `literal` <Property {...properties.literal} />
+  - `message` <Property {...properties.message} />

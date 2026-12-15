@@ -1,0 +1,20 @@
+---
+title: PicklistIssue
+description: Picklist issue interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# PicklistIssue
+
+Picklist issue interface.
+
+## Definition
+
+- `PicklistIssue` <Property {...properties.BaseIssue} />
+  - `kind` <Property {...properties.kind} />
+  - `type` <Property {...properties.type} />
+  - `expected` <Property {...properties.expected} />
