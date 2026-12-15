@@ -1,0 +1,26 @@
+---
+title: RfcDateTimeIssue
+description: RFC date-time issue interface.
+contributors:
+  - onlineopti
+---
+
+import { Property } from '~/components';
+import { properties } from './properties';
+
+# RfcDateTimeIssue
+
+RFC date-time issue interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+
+## Definition
+
+- `RfcDateTimeIssue` <Property {...properties.BaseIssue} />
+  - `kind` <Property {...properties.kind} />
+  - `type` <Property {...properties.type} />
+  - `expected` <Property {...properties.expected} />
+  - `received` <Property {...properties.received} />
+  - `requirement` <Property {...properties.requirement} />

@@ -84,6 +84,10 @@ export interface IsoTimestampAction<
  * Hint: The regex also allows a space before the UTC offset (e.g., " +00:00")
  * to support PostgreSQL's `timestamptz` output format.
  *
+ * Hint: If you are interested in an action that strictly validates RFC 3339
+ * date-time strings (OpenAPI `format: date-time`), please use the `rfcDateTime`
+ * action instead.
+ *
  * @returns An ISO timestamp action.
  */
 export function isoTimestamp<TInput extends string>(): IsoTimestampAction<
@@ -113,6 +117,10 @@ export function isoTimestamp<TInput extends string>(): IsoTimestampAction<
  *
  * Hint: The regex also allows a space before the UTC offset (e.g., " +00:00")
  * to support PostgreSQL's `timestamptz` output format.
+ *
+ * Hint: If you are interested in an action that strictly validates RFC 3339
+ * date-time strings (OpenAPI `format: date-time`), please use the `rfcDateTime`
+ * action instead.
  *
  * @param message The error message.
  *

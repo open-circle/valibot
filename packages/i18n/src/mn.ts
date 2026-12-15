@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Буруу утга: ${issue.received} ирлээ`,
     rawTransformAsync: (issue) => `Буруу утга: ${issue.received} ирлээ`,
     regex:             (issue) => `Буруу формат: ${issue.expected} хүлээсэн ч ${issue.received} ирлээ`,
+    rfcDateTime:       (issue) => `Буруу огноо-цаг: ${issue.received} ирлээ`,
     rfcEmail:          (issue) => `Буруу имэйл: ${issue.received} ирлээ`,
     rfcTime:           (issue) => `Буруу цаг: ${issue.received} ирлээ`,
     safeInteger:       (issue) => `Буруу аюулгүй бүхэл тоо: ${issue.received} ирлээ`,
