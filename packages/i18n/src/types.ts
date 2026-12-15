@@ -69,6 +69,7 @@ export interface Language {
     hash: ErrorMessage<BaseIssue<unknown>>;
     hexadecimal: ErrorMessage<BaseIssue<unknown>>;
     hexColor: ErrorMessage<BaseIssue<unknown>>;
+    iban: ErrorMessage<BaseIssue<unknown>>;
     imei: ErrorMessage<BaseIssue<unknown>>;
     includes: ErrorMessage<BaseIssue<unknown>>;
     integer: ErrorMessage<BaseIssue<unknown>>;

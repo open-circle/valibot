@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `無効なハッシュ値: ${issue.received} を受け取りました`,
     hexadecimal:       (issue) => `無効な16進数: ${issue.received} を受け取りました`,
     hexColor:          (issue) => `無効な16進数カラーコード: ${issue.received} を受け取りました`,
+    iban:              (issue) => `無効なIBAN: ${issue.received} を受け取りました`,
     imei:              (issue) => `無効なIMEI: ${issue.received} を受け取りました`,
     includes:          (issue) => `無効な内容: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
     integer:           (issue) => `無効な整数: ${issue.received} を受け取りました`,

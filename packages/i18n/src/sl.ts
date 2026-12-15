@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Neveljaven hash: Prejet ${issue.received}`,
     hexadecimal:       (issue) => `Neveljavna šestnajstiška številka: Prejeta ${issue.received}`,
     hexColor:          (issue) => `Neveljavna šestnajstiška barva: Prejeta ${issue.received}`,
+    iban:              (issue) => `Neveljaven IBAN: Prejet ${issue.received}`,
     imei:              (issue) => `Neveljaven IMEI: Prejet ${issue.received}`,
     includes:          (issue) => `Neveljaven content: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`,
     integer:           (issue) => `Neveljavno celo število: Prejeto ${issue.received}`,

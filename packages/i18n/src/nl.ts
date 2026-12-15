@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Ongeldige hash: ${issue.received} ontvangen`,
     hexadecimal:       (issue) => `Ongeldige hexadecimaal: ${issue.received} ontvangen`,
     hexColor:          (issue) => `Ongeldige hex kleur: ${issue.received} ontvangen`,
+    iban:              (issue) => `Ongeldig IBAN: ${issue.received} ontvangen`,
     imei:              (issue) => `Ongeldige IMEI: ${issue.received} ontvangen`,
     includes:          (issue) => `Ongeldige inhoud: ${issue.expected} verwacht, maar ${issue.received} ontvangen`,
     integer:           (issue) => `Ongeldig geheel getal: ${issue.received} ontvangen`,

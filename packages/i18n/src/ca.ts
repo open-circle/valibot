@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Hash invàlid: S'ha rebut ${issue.received}`,
     hexadecimal:       (issue) => `Hexadecimal invàlid: S'ha rebut ${issue.received}`,
     hexColor:          (issue) => `Color hexadecimal invàlid: S'ha rebut ${issue.received}`,
+    iban:              (issue) => `IBAN invàlid: S'ha rebut ${issue.received}`,
     imei:              (issue) => `IMEI invàlid: S'ha rebut ${issue.received}`,
     includes:          (issue) => `Contingut invàlid: S'esperava ${issue.expected} però s'ha rebut ${issue.received}`,
     integer:           (issue) => `Enter invàlid: S'ha rebut ${issue.received}`,

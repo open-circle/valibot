@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Hash itemewe: hakiriwe ${issue.received}`,
     hexadecimal:       (issue) => `Hexadecimal itemewe: hakiriwe ${issue.received}`,
     hexColor:          (issue) => `Ibara rya hex ritemewe: hakiriwe ${issue.received}`,
+    iban:              (issue) => `IBAN itemewe: hakiriwe ${issue.received}`,
     imei:              (issue) => `IMEI itemewe: hakiriwe ${issue.received}`,
     includes:          (issue) => `Ibirimo bitemewe: hari hitezwe ${issue.expected} ariko hakiriwe ${issue.received}`,
     integer:           (issue) => `Umubare wose utemewe: hakiriwe ${issue.received}`,

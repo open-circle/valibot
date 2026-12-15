@@ -4,6 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Add translations for `iban` action (pull request #1662)
 - Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count (pull request #1806)
 - Improve Korean (ko) error messages and align the expected and received values with the English messages (pull request #1802)
 

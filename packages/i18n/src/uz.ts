@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Yaroqsiz hash: ${issue.received} qabul qilindi`,
     hexadecimal:       (issue) => `Yaroqsiz oʻn oltilik son: ${issue.received} qabul qilindi`,
     hexColor:          (issue) => `Yaroqsiz hex rang: ${issue.received} qabul qilindi`,
+    iban:              (issue) => `Yaroqsiz IBAN: ${issue.received} qabul qilindi`,
     imei:              (issue) => `Yaroqsiz IMEI: ${issue.received} qabul qilindi`,
     includes:          (issue) => `Yaroqsiz kontent: ${issue.expected} kutilgan edi, ammo ${issue.received} qabul qilindi`,
     integer:           (issue) => `Yaroqsiz butun son: ${issue.received} qabul qilindi`,

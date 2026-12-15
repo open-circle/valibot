@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `هش نامعتبر: ${issue.received} دریافت شد`,
     hexadecimal:       (issue) => `هگزادسیمال نامعتبر: ${issue.received} دریافت شد`,
     hexColor:          (issue) => `رنگ هگزادسیمال نامعتبر: ${issue.received} دریافت شد`,
+    iban:              (issue) => `IBAN نامعتبر: ${issue.received} دریافت شد`,
     imei:              (issue) => `IMEI نامعتبر: ${issue.received} دریافت شد`,
     includes:          (issue) => `محتوای نامعتبر: ${issue.expected} انتظار می‌رفت اما ${issue.received} دریافت شد`,
     integer:           (issue) => `عدد صحیح نامعتبر: ${issue.received} دریافت شد`,

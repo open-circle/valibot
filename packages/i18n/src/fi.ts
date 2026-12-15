@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Virheellinen hash: saatiin ${issue.received}`,
     hexColor:          (issue) => `Virheellinen heksaväri: saatiin ${issue.received}`,
     hexadecimal:       (issue) => `Virheellinen heksadesimaali: saatiin ${issue.received}`,
+    iban:              (issue) => `Virheellinen IBAN: saatiin ${issue.received}`,
     imei:              (issue) => `Virheellinen IMEI: saatiin ${issue.received}`,
     includes:          (issue) => `Virheellinen sisältö: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
     integer:           (issue) => `Virheellinen kokonaisluku: saatiin ${issue.received}`,

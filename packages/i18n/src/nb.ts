@@ -32,6 +32,7 @@ const language: Language = {
     hash:              (issue) => `Ugyldig hash: Mottok ${issue.received}`,
     hexadecimal:       (issue) => `Ugyldig heksadesimal: Mottok ${issue.received}`,
     hexColor:          (issue) => `Ugyldig heksadesimal farge: Mottok ${issue.received}`,
+    iban:              (issue) => `Ugyldig IBAN: Mottok ${issue.received}`,
     imei:              (issue) => `Ugyldig IMEI: Mottok ${issue.received}`,
     includes:          (issue) => `Ugyldig innhold: Forventet ${issue.expected}, men mottok ${issue.received}`,
     integer:           (issue) => `Ugyldig heltall: Mottok ${issue.received}`,
