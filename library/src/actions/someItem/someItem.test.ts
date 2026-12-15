@@ -83,6 +83,15 @@ describe('someItem', () => {
         [1, 2, 3, 4, 99, 6],
       ]);
     });
+
+    test('for sparse array', () => {
+      const sparseAction = someItem<(number | undefined)[]>(
+        (item) => item === undefined
+      );
+      const input: (number | undefined)[] = [10];
+      input[2] = 12;
+      expectNoActionIssue(sparseAction, [input]);
+    });
   });
 
   describe('should return dataset with issues', () => {
@@ -107,6 +116,22 @@ describe('someItem', () => {
         [7, 8, 9],
         [-1, 0, 1, 2, 3, 4],
       ]);
+    });
+
+    test('for sparse array', () => {
+      const input: (number | undefined)[] = [10];
+      input[2] = 12;
+      const sparseRequirement = (item: number | undefined) =>
+        item !== undefined && item > 99;
+      const sparseAction = someItem<typeof input, 'message'>(
+        sparseRequirement,
+        'message'
+      );
+      expectActionIssue(
+        sparseAction,
+        { ...baseIssue, requirement: sparseRequirement },
+        [input]
+      );
     });
   });
 });
