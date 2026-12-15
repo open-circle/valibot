@@ -85,6 +85,10 @@ describe('minGraphemes', () => {
         '😀👋🏼🧩👩🏻‍🏫🫥🫠🧑‍💻👻🥎',
       ]);
     });
+
+    test('for requirement of one', () => {
+      expectNoActionIssue(minGraphemes(1), [' ', 'a', 'foo', '😀']);
+    });
   });
 
   describe('should return dataset with issues', () => {
@@ -115,6 +119,15 @@ describe('minGraphemes', () => {
         baseIssue,
         ['😀', '😀👋🏼', '😀👋🏼🧩👩🏻‍🏫'],
         (value) => `${_getGraphemeCount(value)}`
+      );
+    });
+
+    test('for requirement of one', () => {
+      expectActionIssue(
+        minGraphemes(1, 'message'),
+        { ...baseIssue, expected: '>=1', requirement: 1 },
+        [''],
+        () => '0'
       );
     });
   });

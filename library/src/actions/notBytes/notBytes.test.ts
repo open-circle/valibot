@@ -103,8 +103,18 @@ describe('notBytes', () => {
         baseIssue,
         [
           '12あ', // 'あ' is 3 bytes
+          'あé', // 'é' is 2 bytes
           '🤖!', // '🤖' is 4 bytes
         ],
+        getReceived
+      );
+    });
+
+    test('for 3-byte chars', () => {
+      expectActionIssue(
+        notBytes(6, 'message'),
+        { ...baseIssue, expected: '!6', requirement: 6 },
+        ['あい'],
         getReceived
       );
     });

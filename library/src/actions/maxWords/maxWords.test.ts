@@ -110,5 +110,14 @@ describe('maxWords', () => {
         (value) => `${_getWordCount('en', value)}`
       );
     });
+
+    test('for zero requirement', () => {
+      expectActionIssue(
+        maxWords('en', 0, 'message'),
+        { ...baseIssue, expected: '<=0', requirement: 0 },
+        ['a', 'foo bar'],
+        (value) => `${_getWordCount('en', value)}`
+      );
+    });
   });
 });

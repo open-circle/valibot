@@ -121,5 +121,14 @@ describe('notGraphemes', () => {
         (value) => `${_getGraphemeCount(value)}`
       );
     });
+
+    test('for zero requirement', () => {
+      expectActionIssue(
+        notGraphemes(0, 'message'),
+        { ...baseIssue, expected: '!0', requirement: 0 },
+        [''],
+        () => '0'
+      );
+    });
   });
 });

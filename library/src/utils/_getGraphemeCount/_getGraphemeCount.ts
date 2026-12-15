@@ -4,13 +4,22 @@ let segmenter: Intl.Segmenter;
  * Returns the grapheme count of the input.
  *
  * @param input The input to be measured.
+ * @param limit The count limit.
  *
- * @returns The grapheme count.
+ * @returns The grapheme count or the count that reached the limit.
  *
  * @internal
  */
 // @__NO_SIDE_EFFECTS__
-export function _getGraphemeCount(input: string): number {
+export function _getGraphemeCount(
+  input: string,
+  limit: number = Infinity
+): number {
+  // Hint: An empty input has no graphemes, so skip the expensive segmentation
+  // and avoid creating the segmenter
+  if (!input) {
+    return 0;
+  }
   if (!segmenter) {
     segmenter = new Intl.Segmenter();
   }
@@ -19,6 +28,9 @@ export function _getGraphemeCount(input: string): number {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   for (const _ of segments) {
     count++;
+    if (count >= limit) {
+      break;
+    }
   }
   return count;
 }

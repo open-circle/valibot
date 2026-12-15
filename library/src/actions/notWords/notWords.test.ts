@@ -106,5 +106,14 @@ describe('notWords', () => {
         (value) => `${_getWordCount('en', value)}`
       );
     });
+
+    test('for zero requirement', () => {
+      expectActionIssue(
+        notWords('en', 0, 'message'),
+        { ...baseIssue, expected: '!0', requirement: 0 },
+        [''],
+        () => '0'
+      );
+    });
   });
 });
