@@ -7,7 +7,7 @@ contributors:
   - tungyhardDevOps
 ---
 
-import { ApiList, Property } from '~/components';
+import { ApiList, Link, Property } from '~/components';
 import { properties } from './properties';
 
 # rfcTime
@@ -34,6 +34,8 @@ const Action = v.rfcTime<TInput, TMessage>(message);
 With `rfcTime` you can validate the formatting of a string. If the input is not an RFC time, you can use `message` to customize the error message.
 
 > The fraction can have any number of digits and the UTC offset is required. Leap seconds like `23:59:60Z` are not supported. This matches the `time` format of JSON Schema and OpenAPI.
+>
+> If you are interested in an action that validates a time without a UTC offset, please use the <Link href="../isoTime/">`isoTime`</Link> or <Link href="../isoTimeSecond/">`isoTimeSecond`</Link> action instead.
 
 ## Returns
 

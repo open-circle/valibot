@@ -27,7 +27,7 @@ export interface RfcTimeIssue<TInput extends string> extends BaseIssue<TInput> {
    */
   readonly received: `"${string}"`;
   /**
-   * The ISO time with seconds regex.
+   * The RFC time regex.
    */
   readonly requirement: RegExp;
 }
@@ -66,6 +66,13 @@ export interface RfcTimeAction<
  *
  * Format: hh:mm:ss[.fraction](Z|±hh:mm)
  *
+ * Hint: The fraction can have any number of digits and the UTC offset is
+ * required. Leap seconds like `23:59:60Z` are not supported. This matches the
+ * `time` format of JSON Schema and OpenAPI.
+ *
+ * Hint: If you are interested in an action that validates a time without a
+ * UTC offset, please use the `isoTime` or `isoTimeSecond` action instead.
+ *
  * @returns An RFC time action.
  */
 export function rfcTime<TInput extends string>(): RfcTimeAction<
@@ -77,6 +84,13 @@ export function rfcTime<TInput extends string>(): RfcTimeAction<
  * Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) time validation action.
  *
  * Format: hh:mm:ss[.fraction](Z|±hh:mm)
+ *
+ * Hint: The fraction can have any number of digits and the UTC offset is
+ * required. Leap seconds like `23:59:60Z` are not supported. This matches the
+ * `time` format of JSON Schema and OpenAPI.
+ *
+ * Hint: If you are interested in an action that validates a time without a
+ * UTC offset, please use the `isoTime` or `isoTimeSecond` action instead.
  *
  * @param message The error message.
  *
