@@ -17,7 +17,7 @@ export function _getGraphemeCount(
 ): number {
   // Hint: An empty input has no graphemes, so skip the expensive segmentation
   // and avoid creating the segmenter
-  if (input.length === 0) {
+  if (!input) {
     return 0;
   }
   if (!segmenter) {

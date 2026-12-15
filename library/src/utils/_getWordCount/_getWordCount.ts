@@ -19,7 +19,7 @@ export function _getWordCount(
 ): number {
   // Hint: An empty input has no words, so skip the expensive segmentation and
   // avoid creating the segmenter
-  if (input.length === 0) {
+  if (!input) {
     return 0;
   }
   if (!store) {
