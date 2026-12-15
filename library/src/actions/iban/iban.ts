@@ -61,7 +61,7 @@ export interface IbanAction<
 }
 
 /**
- * IBAN countries by first letter of country code, based on the
+ * IBAN countries by first letter of country code, based on release 103 of the
  * [SWIFT IBAN Registry](https://www.swift.com/standards/data-standards/iban-international-bank-account-number).
  *
  * Hint: Each entry is the second letter of a country code followed by its
@@ -132,20 +132,29 @@ export function iban(
     async: false,
     expects: null,
     requirement(input) {
-      // Check maximum length of print format with single spaces
+      // Check maximum length of print format, which is 34 characters with
+      // single spaces between them
       if (input.length > 67) {
         return false;
       }
 
-      // Create necessary variables, starting with the segment of two letters
-      // of the country code
+      // Create variables for number of characters, country code with check
+      // digits as number and remainder of BBAN
       let count = 0;
       let prefix = 0;
       let remainder = 0;
+
+      // Create variables for BBAN structure of country and position in it
       let structure = '';
       let cursor = 0;
+
+      // Create variables for remaining length and character type of current
+      // segment, starting with the two letters of the country code
       let size = 2;
       let type = 'a';
+
+      // Create variable for whether previous character was a space, starting
+      // with `true` to reject leading spaces
       let space = true;
 
       // Validate characters against segments of IBAN structure and calculate
@@ -168,11 +177,12 @@ export function iban(
             size = 2;
             type = 'n';
           } else {
+            // Reject character after end of BBAN structure
             if (cursor === structure.length || structure[cursor] === ' ') {
               return false;
             }
 
-            // Read the segment length followed by its character type
+            // Read segment length followed by its character type
             while (structure[cursor] >= '0' && structure[cursor] <= '9') {
               size = size * 10 + structure.charCodeAt(cursor++) - 48;
             }
@@ -192,7 +202,8 @@ export function iban(
           return false;
         }
 
-        // Collect country code and check digits or add character to remainder
+        // Collect country code and check digits or add character to remainder,
+        // shifting by two digits for letters as their values have two digits
         if (count < 4) {
           prefix = prefix * (value > 9 ? 100 : 10) + value;
         } else {
@@ -200,7 +211,8 @@ export function iban(
         }
         count++;
 
-        // Find BBAN structure after second letter of country code
+        // Find BBAN structure of country, which follows its second letter in
+        // the row of its first letter, and reject unknown country codes
         if (count === 2) {
           structure = IBAN_COUNTRIES[input.charCodeAt(0) - 65];
           cursor = structure.indexOf(input[index]) + 1;
@@ -212,7 +224,8 @@ export function iban(
 
       // Check trailing space, end of structure and that check digits match
       // the ones calculated from BBAN and country code, which are moved to the
-      // end with `00` as check digits
+      // end with `00` as check digits. As the result is always between `02`
+      // and `98`, this also rejects `00`, `01` and `99`.
       const checkDigits = prefix % 100;
       return (
         !space &&
