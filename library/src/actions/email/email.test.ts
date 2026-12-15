@@ -120,6 +120,10 @@ describe('email', () => {
       expectNoActionIssue(action, ['firstname+lastname@example.com']);
     });
 
+    test('for equal sign in local part', () => {
+      expectNoActionIssue(action, ['example=something@example.com']);
+    });
+
     // Special local parts
 
     test('for numerical local part', () => {
