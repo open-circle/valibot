@@ -135,6 +135,171 @@ function getDefinitionRef(referenceId: string): string {
 }
 
 /**
+ * Serializes a primitive JSON value into a canonical key for disjointness checks.
+ *
+ * @param value The literal or enum value.
+ *
+ * @returns A canonical string key, or undefined for non-primitive values.
+ */
+function getDiscriminatorValueKey(value: unknown): string | undefined {
+  if (value === null) {
+    return 'null';
+  }
+  if (typeof value === 'boolean') {
+    return `b:${value}`;
+  }
+  if (typeof value === 'string') {
+    return `s:${value}`;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return `n:${value === 0 ? 0 : value}`;
+  }
+  return undefined;
+}
+
+/**
+ * Extracts a finite set of primitive JSON values allowed by a property schema.
+ *
+ * @param propSchema The converted JSON Schema for a required object property.
+ *
+ * @returns The set of allowed primitive keys, or undefined if unrestricted or unknown.
+ */
+function getPropertyValueSet(
+  propSchema: JsonSchema | boolean | undefined
+): Set<string> | undefined {
+  if (propSchema === false) {
+    return new Set();
+  }
+  if (!propSchema || typeof propSchema !== 'object') {
+    return undefined;
+  }
+  if (propSchema.$ref !== undefined || propSchema.nullable === true) {
+    return undefined;
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(propSchema, 'const') &&
+    propSchema.const !== undefined
+  ) {
+    const key = getDiscriminatorValueKey(propSchema.const);
+    return key === undefined ? undefined : new Set([key]);
+  }
+  if (Array.isArray(propSchema.enum)) {
+    const values = new Set<string>();
+    for (const item of propSchema.enum) {
+      const key = getDiscriminatorValueKey(item);
+      if (key === undefined) {
+        return undefined;
+      }
+      values.add(key);
+    }
+    return values;
+  }
+  if (propSchema.type === 'null') {
+    return new Set(['null']);
+  }
+  return undefined;
+}
+
+/**
+ * Collects finite primitive value sets for each required property of an object schema.
+ *
+ * @param branch A converted oneOf branch schema.
+ *
+ * @returns A map from required property name to allowed primitive value keys, or undefined.
+ */
+function getRequiredPropertyValueSets(
+  branch: JsonSchema | boolean
+): Map<string, Set<string>> | undefined {
+  if (!branch || typeof branch !== 'object') {
+    return undefined;
+  }
+  if (
+    branch.$ref !== undefined ||
+    branch.type !== 'object' ||
+    branch.nullable === true
+  ) {
+    return undefined;
+  }
+  if (!Array.isArray(branch.required) || !branch.properties) {
+    return undefined;
+  }
+  const valueSets = new Map<string, Set<string>>();
+  for (const key of branch.required) {
+    if (Object.prototype.hasOwnProperty.call(branch.properties, key)) {
+      const values = getPropertyValueSet(branch.properties[key]);
+      if (values !== undefined) {
+        valueSets.set(key, values);
+      }
+    }
+  }
+  return valueSets;
+}
+
+/**
+ * Checks whether two required-property value maps are disjoint on at least one key.
+ *
+ * @param mapA The required property values of the first branch.
+ * @param mapB The required property values of the second branch.
+ *
+ * @returns Whether the two branches cannot both match the same object.
+ */
+function areMapsDisjoint(
+  mapA: Map<string, Set<string>>,
+  mapB: Map<string, Set<string>>
+): boolean {
+  for (const [key, valuesA] of mapA) {
+    const valuesB = mapB.get(key);
+    if (!valuesB) {
+      continue;
+    }
+    let hasOverlap = false;
+    for (const value of valuesA) {
+      if (valuesB.has(value)) {
+        hasOverlap = true;
+        break;
+      }
+    }
+    if (!hasOverlap) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Checks whether converted oneOf branches are provably pairwise disjoint.
+ *
+ * @param branches The converted inner oneOf branch schemas.
+ *
+ * @returns Whether at most one branch can match any given JSON value.
+ */
+function areDisjointBranches(branches: (JsonSchema | boolean)[]): boolean {
+  if (branches.length <= 1) {
+    return true;
+  }
+  const branchMaps = branches.map(getRequiredPropertyValueSets);
+  for (let i = 0; i < branches.length; i++) {
+    if (branches[i] === false) {
+      continue;
+    }
+    const mapA = branchMaps[i];
+    if (!mapA) {
+      return false;
+    }
+    for (let j = i + 1; j < branches.length; j++) {
+      if (branches[j] === false) {
+        continue;
+      }
+      const mapB = branchMaps[j];
+      if (!mapB || !areMapsDisjoint(mapA, mapB)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
  * Converts any supported Valibot schema to the JSON Schema format.
  *
  * @param jsonSchema The JSON Schema object.
@@ -584,9 +749,27 @@ export function convertSchema(
     }
 
     case 'variant': {
-      jsonSchema.oneOf = valibotSchema.options.map((option) =>
-        convertSchema({}, option as SchemaOrPipe, config, context)
-      );
+      jsonSchema.oneOf = valibotSchema.options.flatMap((option) => {
+        const schemaOption = option as SchemaOrPipe;
+        const convertedOption = convertSchema(
+          {},
+          schemaOption,
+          config,
+          context
+        );
+        // Hint: Flatten only options that are themselves a variant (or a
+        // variant wrapped in a pipe) whose converted branches are pairwise
+        // disjoint. Otherwise an input matching two inner branches and another
+        // outer branch would change from valid to invalid under a flat `oneOf`.
+        const unwrapped =
+          'pipe' in schemaOption ? schemaOption.pipe[0] : schemaOption;
+        return unwrapped.type === 'variant' &&
+          Array.isArray(convertedOption.oneOf) &&
+          Object.keys(convertedOption).length === 1 &&
+          areDisjointBranches(convertedOption.oneOf)
+          ? convertedOption.oneOf
+          : [convertedOption];
+      });
       break;
     }
 
