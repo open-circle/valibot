@@ -102,8 +102,20 @@ export function someItem(
     requirement,
     message,
     '~run'(dataset, config) {
-      if (dataset.typed && !dataset.value.some(this.requirement)) {
-        _addIssue(this, 'item', dataset, config);
+      if (dataset.typed) {
+        // Check each index, including empty slots in sparse arrays, which
+        // `Array.prototype.some` would skip
+        const { requirement } = this;
+        let valid = false;
+        for (let index = 0; index < dataset.value.length; index++) {
+          if (requirement(dataset.value[index], index, dataset.value)) {
+            valid = true;
+            break;
+          }
+        }
+        if (!valid) {
+          _addIssue(this, 'item', dataset, config);
+        }
       }
       return dataset;
     },

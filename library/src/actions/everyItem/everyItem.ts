@@ -102,8 +102,16 @@ export function everyItem(
     requirement,
     message,
     '~run'(dataset, config) {
-      if (dataset.typed && !dataset.value.every(this.requirement)) {
-        _addIssue(this, 'item', dataset, config);
+      if (dataset.typed) {
+        // Check each index, including empty slots in sparse arrays, which
+        // `Array.prototype.every` would skip
+        const { requirement } = this;
+        for (let index = 0; index < dataset.value.length; index++) {
+          if (!requirement(dataset.value[index], index, dataset.value)) {
+            _addIssue(this, 'item', dataset, config);
+            break;
+          }
+        }
       }
       return dataset;
     },
