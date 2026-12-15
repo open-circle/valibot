@@ -133,6 +133,13 @@ export const ISO_TIME_SECOND_REGEX: RegExp =
   /^(?:0\d|1\d|2[0-3])(?::[0-5]\d){2}$/u;
 
 /**
+ * [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) time
+ * regex.
+ */
+export const RFC_TIME_REGEX: RegExp =
+  /^(?:0\d|1\d|2[0-3])(?::[0-5]\d){2}(?:\.\d+)?(?:[Zz]|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/u;
+
+/**
  * [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) timestamp regex. Allows a
  * space as a date/time separator and an optional space before the UTC offset.
  */

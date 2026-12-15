@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `無效的輸入：輸入為 ${issue.received}`,
     regex:             (issue) => `無效的格式：預期為 ${issue.expected}，但輸入為 ${issue.received}`,
     rfcEmail:          (issue) => `無效的電子郵件：輸入為 ${issue.received}`,
+    rfcTime:           (issue) => `無效的時間：輸入為 ${issue.received}`,
     safeInteger:       (issue) => `無效的安全整數：輸入為 ${issue.received}`,
     size:              (issue) => `無效的大小：預期為 ${issue.expected}，但輸入為 ${issue.received}`,
     slug:              (issue) => `無效的短標籤：輸入為 ${issue.received}`,
