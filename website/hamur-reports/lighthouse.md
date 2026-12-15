@@ -184,3 +184,47 @@ What changed against "port, seventh run" (Hamur main of 2026-12-13, `d3e1524ef`)
 - `/`, `/guides/introduction/`, `/api/object/` and `/blog/` are the same within noise: perf 98, 98, 95, 98 against 98, 98, 96, 99; LCP 2.18, 2.18, 2.46 and 2.08 s against 2.16, 2.16, 2.45 and 2.04 s; page weight and requests as before (`/` 459 KB and 93 requests against 458 and 89).
 - `/playground/`: perf 50 against the original's 56 (seventh run 63 against 64), LCP 10.5 s against 10.4 s, TBT 768 against 625 ms. The LCP is the same as the original's (the editor); the lower score is the editor's script time on a 5-run median, and the original's own score moved from 64 to 56 between the runs.
 - TTFB: 239 to 439 ms on the port's Worker-first pages against 63 to 131 ms (seventh run 190 to 280 against 30 to 109 ms).
+
+## Ninth run: the published Hamur 0.1.0, 2026-12-15
+
+`hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.1.0, from npm, with valibot's `main` of 2026-12-15 merged; the port built (`build.cloudflare:demo`) and deployed to the same Worker (version `fd1971cf`). Fresh Namespace instance (8 vCPU, 16 GB, Chromium 149, Node 24.22, Lighthouse 12.8.2) with nothing else running, each URL of both sites requested once first. `lighthouse.sh` unchanged: mobile and desktop, 3 rounds with both sites in each round. Each cell is the median of 3 with the lowest and highest run in brackets. A difference counts only where the two ranges do not overlap; otherwise it is a tie.
+### mobile
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original, ninth run | 96 (87-99) | 96 | 100 | 92 | 1418 (1068-1784) | 2433 (1821-3785) | 74 (0-152) | 0.000 | 1418 (1068-1784) | 47 (33-55) | 1575 (1575-1575) | 113 (113-113) | 13 |
+| `/` | **port, ninth run** | 97 (97-98) | 96 | 100 | 61 | 1740 (1624-1940) | 2380 (2149-2459) | 0 (0-0) | 0.000 | 1740 (1624-1940) | 215 (46-230) | 453 (452-454) | 94 (94-96) | 25 |
+| `/guides/introduction/` | original, ninth run | 97 (97-97) | 96 | 100 | 85 | 1626 (1378-1743) | 2443 (2429-2456) | 9 (0-13) | 0.000 | 1626 (1378-1743) | 49 (33-72) | 1568 (1568-1569) | 110 (110-110) | 36 |
+| `/guides/introduction/` | **port, ninth run** | 98 (98-100) | 96 | 100 | 54 | 1711 (1382-1793) | 2161 (1532-2168) | 25 (16-31) | 0.000 | 1711 (1521-1793) | 201 (27-268) | 513 (512-515) | 130 (130-132) | 50 |
+| `/api/object/` | original, ninth run | 92 (92-92) | 96 | 100 | 92 | 2013 (1978-2015) | 3028 (3026-3028) | 94 (71-123) | 0.000 | 2013 (1978-2015) | 116 (106-137) | 1667 (1667-1667) | 112 (112-112) | 133 |
+| `/api/object/` | **port, ninth run** | 93 (92-95) | 96 | 100 | 61 | 2020 (1697-2265) | 2470 (1847-2797) | 101 (92-300) | 0.000 | 2020 (1901-2265) | 322 (222-336) | 598 (597-599) | 136 (136-136) | 129 |
+| `/blog/` | original, ninth run | 98 (94-98) | 100 | 100 | 92 | 1079 (1077-1607) | 2283 (2281-3039) | 27 (3-42) | 0.000 | 1079 (1077-1607) | 39 (36-50) | 1558 (1558-1558) | 115 (115-115) | 13 |
+| `/blog/` | **port, ninth run** | 99 (98-99) | 100 | 100 | 61 | 1580 (1577-1586) | 2030 (1881-2053) | 0 (0-0) | 0.000 | 1580 (1577-1586) | 223 (221-273) | 439 (439-439) | 94 (94-94) | 30 |
+| `/playground/` | original, ninth run | 57 (54-58) | 96 | 100 | 92 | 1072 (1071-1396) | 10398 (10308-10443) | 595 (541-729) | 0.000 | 4791 (4653-4821) | 30 (18-35) | 1753 (1753-1753) | 119 (119-119) | 13 |
+| `/playground/` | **port, ninth run** | 48 (40-60) | 96 | 100 | 58 | 1638 (1242-1854) | 10801 (8564-10809) | 1012 (436-2181) | 0.000 | 5395 (5379-6886) | 70 (48-71) | 1724 (1701-1724) | 121 (121-121) | 26 |
+
+### desktop
+
+| page | site | perf | a11y | best pr. | seo | FCP ms | LCP ms | TBT ms | CLS | SI ms | TTFB ms | KB | requests | HTML KB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `/` | original, ninth run | 100 (100-100) | 96 | 100 | 92 | 452 (381-577) | 594 (581-627) | 0 (0-0) | 0.000 | 475 (381-577) | 68 (41-68) | 1575 (1575-1575) | 113 (113-113) | 13 |
+| `/` | **port, ninth run** | 100 (100-100) | 96 | 100 | 61 | 456 (447-465) | 545 (527-551) | 0 (0-0) | 0.000 | 456 (447-510) | 228 (212-274) | 452 (452-452) | 93 (93-93) | 25 |
+| `/guides/introduction/` | original, ninth run | 100 (100-100) | 96 | 100 | 85 | 463 (345-606) | 608 (606-654) | 0 (0-0) | 0.000 | 463 (345-606) | 44 (41-59) | 1568 (1568-1568) | 110 (110-110) | 36 |
+| `/guides/introduction/` | **port, ninth run** | 100 (100-100) | 96 | 100 | 54 | 507 (505-512) | 585 (547-592) | 0 (0-0) | 0.000 | 507 (505-574) | 269 (220-419) | 514 (514-514) | 131 (131-131) | 50 |
+| `/api/object/` | original, ninth run | 100 (100-100) | 96 | 100 | 92 | 419 (418-580) | 694 (678-725) | 0 (0-0) | 0.000 | 419 (418-580) | 107 (99-123) | 1667 (1667-1668) | 112 (112-112) | 133 |
+| `/api/object/` | **port, ninth run** | 100 (100-100) | 96 | 100 | 61 | 543 (542-560) | 622 (583-640) | 0 (0-0) | 0.000 | 543 (542-560) | 221 (170-231) | 599 (598-599) | 137 (137-137) | 129 |
+| `/blog/` | original, ninth run | 100 (100-100) | 100 | 100 | 92 | 302 (301-305) | 553 (547-613) | 0 (0-0) | 0.000 | 311 (302-336) | 59 (56-132) | 1565 (1565-1566) | 117 (117-117) | 13 |
+| `/blog/` | **port, ninth run** | 100 (100-100) | 100 | 100 | 61 | 538 (518-551) | 589 (563-594) | 0 (0-0) | 0.000 | 538 (518-659) | 223 (53-286) | 446 (445-446) | 95 (95-95) | 30 |
+| `/playground/` | original, ninth run | 91 (89-92) | 96 | 100 | 92 | 340 (301-455) | 1874 (1848-1937) | 53 (37-110) | 0.000 | 1188 (1019-1295) | 28 (22-61) | 1753 (1753-1753) | 119 (119-119) | 13 |
+| `/playground/` | **port, ninth run** | 87 (79-88) | 96 | 100 | 58 | 454 (449-480) | 2071 (2060-2330) | 83 (32-166) | 0.000 | 1817 (1514-2235) | 54 (44-68) | 1721 (1721-1721) | 117 (117-117) | 26 |
+
+What the ranges allow to say:
+
+- **Mobile, faster on the port:** LCP of `/guides/introduction/` (2.16 against 2.44 s), `/api/object/` (2.47 against 3.03 s) and `/blog/` (2.03 against 2.28 s). The perf score of `/guides/introduction/` is 98 against 97. Every other mobile perf score is a tie, and so is the LCP of `/`.
+- **Mobile FCP is a tie by range on every page**, but the port's median is the later one on all five, by 7 to 566 ms.
+- **`/playground/` mobile** is a tie by range with the worse median on the port: perf 48 (40-60) against 57 (54-58), TBT 1,012 (436-2,181) against 595 (541-729) ms, LCP 10.8 against 10.4 s.
+- **`/playground/` desktop is slower on the port**: perf 87 (79-88) against 91 (89-92), LCP 2.07 (2.06-2.33) against 1.87 (1.85-1.94) s. This is the first desktop run since the footer note was removed, so it is the first valid desktop comparison of this page.
+- **Desktop, the other pages:** perf 100 on both. The port's LCP is lower on `/`, `/guides/introduction/` and `/api/object/` and a tie on `/blog/`; its FCP is later on `/blog/` (538 against 302 ms) and a tie elsewhere.
+- **TTFB, mobile:** medians of 201 to 322 ms on the port's Worker-first pages against 39 to 116 ms. `curl` of `/guides/introduction/`, 8 requests: port 39 to 223 ms, original 49 to 108 ms.
+- In three of the port's six `/playground/` runs (mobile 1, desktop 1 and 3) Lighthouse gave an LCP time but named no LCP element; in every other playground run of both sites it is the editor's `div.view-line > span`.
+- Against the seventh run (Hamur main of 2026-12-13, mobile, 3 rounds): page weight is within 6 KB (`/` 453 against 458 KB), requests are 94 to 136 against 88 to 127, and `/playground/` went from 63 against the original's 64 to 48 against 57.

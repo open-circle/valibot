@@ -523,3 +523,27 @@ Lighthouse mobile: perf 98, 98, 96, 99, 63 (original 97, 97, 92, 98, 64); LCP 2.
 - URL check of 869 paths (`check-urls.ts`, `paths.txt`, from the instance): the deploy before, the local build of 0.0.8 under `wrangler dev` and the deploy after answer the same status, location and title on every path (0 differences); against valibot.dev the one difference is `/api/null/`, as before. The text and the head tags of 8 pages (`/`, a guide, an API page, the blog index and a post, the playground, a nested guide, a 404) are equal between the deploy before and the build of 0.0.8.
 - Workarounds checked against 0.0.8: the Catch host selector (`q:cc`), `mdxOnly` (the stand-in processor in `runMarkdownPlugins`) and `slashRedirects` (`/guides/index.html` is still a meta-refresh page and `_redirects` has no `/guides/` rule) are still needed, so none was removed; their notes now say 0.0.8.
 - Lighthouse mobile: perf 98, 98, 95, 98, 50 (original 98, 97, 90, 98, 56); LCP 2.18, 2.18, 2.46, 2.08 and 10.5 s (original 2.42, 2.44, 3.04, 2.28 and 10.4 s). The first four pages are as in the seventh run; the playground is lower on the median of 5 (TBT 768 against 625 ms for the original), with the original's own score also lower than in the seventh run (56 against 64).
+
+## 11. Ninth run: the published Hamur 0.1.0, 2026-12-15
+
+`hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.1.0 from npm, with valibot's `main` of 2026-12-15 merged; port built with `build.cloudflare:demo` and deployed to the same Worker (version `fd1971cf`), fresh Namespace instance (8 vCPU, 16 GB) with nothing else running, each URL of both sites requested once first. `nav.mjs` and `nav-idle.mjs` unchanged, original and port interleaved in 7 rounds. Lighthouse (12.8.2, 3 rounds, mobile and desktop): `lighthouse.md`. Each cell is the median with the lowest and highest run in brackets; overlapping ranges are a tie.
+
+Clicks (`nav.mjs`, path installation -> `/api/` -> `/api/object/`, painted ms, 7 runs; none was a full document load):
+
+| Step | desktop original | desktop port | mobile original | mobile port |
+| ---- | ---------------- | ------------ | --------------- | ----------- |
+| `/guides/installation/` (first click) | 248 (213-322) | 197 (178-479) | 1,321 (1,198-1,563) | 1,179 (936-1,536) |
+| `/api/` | 120 (78-136) | 93 (86-215) | 327 (252-409) | 312 (247-390) |
+| `/api/object/` | 164 (148-244) | 179 (162-214) | 892 (740-1,099) | 835 (666-1,242) |
+
+Every row is a tie. The first click on the port makes 17 requests and 34 KB (seventh run 17 and 20 KB), the original 8 and 4 KB. Later clicks on the port are 5 to 12 requests and 4 to 11 KB, on the original 5 to 6 requests and 2 to 5 KB.
+
+Idle then click (`nav-idle.mjs`, Fast 4G, 4x CPU, 7 runs):
+
+| Site | Load | Page weight after 5 s idle | First click painted | Click requests / KB |
+| ---- | ---- | -------------------------- | ------------------- | ------------------- |
+| original | 152 KB | 1,568 KB (1,380 KB JS) | 1,132 ms (1,352 / 1,132 / 1,544 / 1,120 / 1,097 / 1,066 / 1,296) | 8 / 4 |
+| port | 131 KB | 514 KB (320 KB JS) | 1,157 ms (1,352 / 1,025 / 1,120 / 1,157 / 1,298 / 916 / 1,441) | 17 / 34 |
+
+- The first click after idle is a tie (916-1,441 against 1,066-1,544 ms). The port's lead of the sixth and seventh runs (0.84x and 0.85x) did not show again.
+- The later mobile clicks are ties too, where the seventh run had the port at 1.8x and 1.9x the original's time. The instance was slower for both sites (the original's first mobile click 1,321 against 897 ms), so only the comparison within this run counts. The run does not show which Hamur change, if any, closed the gap.
