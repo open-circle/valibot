@@ -132,12 +132,6 @@ export function iban(
     async: false,
     expects: null,
     requirement(input) {
-      // Check maximum length of print format, which is 34 characters with
-      // single spaces between them
-      if (input.length > 67) {
-        return false;
-      }
-
       // Create variables for number of characters, country code with check
       // digits as number and remainder of BBAN
       let count = 0;
