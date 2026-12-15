@@ -51,7 +51,7 @@ The build writes `.output/`: `server/index.mjs` (the Worker), `public/` (the pre
 | `worker/` (Cloudflare Worker in front of SSG) | `server/agents/`, a pipeline stage in front of Hamur's stages (`server/index.ts`)        |
 | static adapter, `wrangler.jsonc` `main`       | `preset: 'cloudflare'`, `prerender.staticPages`, `cloudflare.runWorkerFirst`             |
 | `tsm ./scripts/*.ts`                          | `bun ./scripts/*.ts`                                                                     |
-| workarounds                                   | `app/compat.ts` and one marked rule set in `app/styles/root.css`, each for Hamur 0.0.8   |
+| workarounds                                   | `app/compat.ts` and one marked rule set in `app/styles/root.css`, each for Hamur 0.1.0   |
 
 ## Differences from the Qwik City website
 

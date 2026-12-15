@@ -1,5 +1,5 @@
 /**
- * Workarounds for hamur 0.0.8 and @hamur/adapter-qwik 0.0.7. Each one names
+ * Workarounds for hamur 0.1.0 and @hamur/adapter-qwik 0.1.0. Each one names
  * what it works around; remove it once Hamur does it itself.
  */
 

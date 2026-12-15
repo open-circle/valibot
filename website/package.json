@@ -66,12 +66,12 @@
     "wrangler": "^4.101.0"
   },
   "dependencies": {
-    "@hamur/adapter-qwik": "0.0.7",
-    "@hamur/tailwind": "0.0.6",
+    "@hamur/adapter-qwik": "0.1.0",
+    "@hamur/tailwind": "0.1.0",
     "@valibot/to-json-schema": "workspace:*",
     "@valibot/zod-to-valibot": "workspace:*",
     "clsx": "^2.1.1",
-    "hamur": "0.0.8",
+    "hamur": "0.1.0",
     "jscodeshift": "^17.3.0",
     "lz-string": "^1.5.0",
     "monaco-editor": "^0.55.1",

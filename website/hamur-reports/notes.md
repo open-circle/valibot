@@ -120,3 +120,14 @@ Status on Hamur main: fixed (productdevbook/hamur#349). A 404 of the deployed po
 ## Status on Hamur 0.0.8 (2026-12-14)
 
 Checked with `hamur` 0.0.8, `@hamur/adapter-qwik` 0.0.7, `@hamur/tailwind` 0.0.6: gap 1 (the Catch host, `q:cc`), gap 2 (the meta-refresh page at `/guides/index.html`, answered by `slashRedirects`) and gap 4 (the stand-in processor of the `.md` imports, `mdxOnly`) are unchanged, so their workarounds stay. Gaps 5 and the loader and 404 notes are fixed, as above. The build and the deploy needed no config change.
+
+## Status on Hamur 0.1.0 (2026-12-15)
+
+Checked with `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.1.0 on Bun 1.4.5; gaps 2, 3 and 4 by a build without the workaround:
+
+- Gap 1: unchanged, the served pages still have the `<div q:cc>` hosts. The selector in `root.css` stays.
+- Gap 2: without `slashRedirects`, `/guides/` answers 200 with the redirect page; the other redirects answer their slash form. It stays.
+- Gap 3: `DocsLayout.tsx` calls `useFrontmatter()` again and every page prerenders, so this workaround is removed.
+- Gap 4: without `mdxOnly` on `remark-gfm` the build fails with `HAMUR_E1178` on the two menus. It stays.
+
+The move needed no config change.

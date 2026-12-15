@@ -1,3 +1,4 @@
+import { useFrontmatter } from '#app/hooks/index.ts';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -9,7 +10,7 @@ import {
 import { useChapters, useChaptersToggle } from '#app/plugin@chapters.ts';
 import { trackEvent } from '#app/utils/index.ts';
 import { type ContentMenu, menuOf } from '#app/utils/menu.ts';
-import { useMarkdownPage, useRoute } from '@hamur/adapter-qwik';
+import { useRoute } from '@hamur/adapter-qwik';
 import {
   $,
   component$,
@@ -33,9 +34,9 @@ type NavItem = ContentMenu & { group: string };
  * Provides the layout for the documentation pages.
  */
 export const DocsLayout = component$(() => {
-  // Use route, Markdown page and chapters
+  // Use route, frontmatter and chapters
   const route = useRoute();
-  const markdownPage = useMarkdownPage();
+  const frontmatter = useFrontmatter();
   const chapters = useChapters();
 
   // Use side bar and chapters toggle
@@ -99,9 +100,7 @@ export const DocsLayout = component$(() => {
         >
           <NavButtons
             pageIndex={navIndex.value}
-            sourcePath={
-              markdownPage.value?.frontmatter.source as string | undefined
-            }
+            sourcePath={frontmatter.value.source}
             markdownPath={markdownPath.value}
             prevPage={prevPage.value}
             nextPage={nextPage.value}
@@ -164,9 +163,7 @@ export const DocsLayout = component$(() => {
         <div q:slot="buttons" class="mr-4 flex gap-6 lg:hidden">
           <NavButtons
             pageIndex={navIndex.value}
-            sourcePath={
-              markdownPage.value?.frontmatter.source as string | undefined
-            }
+            sourcePath={frontmatter.value.source}
             markdownPath={markdownPath.value}
             prevPage={prevPage.value}
             nextPage={nextPage.value}
