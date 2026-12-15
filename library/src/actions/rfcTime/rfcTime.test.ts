@@ -133,6 +133,13 @@ describe('rfcTime', () => {
       ]);
     });
 
+    test('for date and time designators', () => {
+      expectActionIssue(action, baseIssue, [
+        'T12:34:56Z',
+        '2000-01-01T12:34:56Z',
+      ]);
+    });
+
     test('for invalid hour', () => {
       expectActionIssue(action, baseIssue, [
         ':34:56Z', // 0 digit
@@ -174,6 +181,7 @@ describe('rfcTime', () => {
     test('for invalid fraction', () => {
       expectActionIssue(action, baseIssue, [
         '12:34:56.Z', // 0 digit
+        '12:34:56.7.8Z', // 2 fractions
         '12:34:56,7Z', // comma
         '12:34:56.7', // missing offset
       ]);
@@ -183,6 +191,7 @@ describe('rfcTime', () => {
       expectActionIssue(action, baseIssue, [
         '12:34:56+24:00', // hour out of range
         '12:34:56+00:60', // minute out of range
+        '12:34:5600:00', // missing sign
         '12:34:56+0000', // missing separator
         '12:34:56+00', // missing minute
         '12:34:56+0:00', // 1 digit hour
@@ -194,8 +203,9 @@ describe('rfcTime', () => {
 
     test('for non-ASCII characters', () => {
       expectActionIssue(action, baseIssue, [
-        '1২:34:56Z', // Bengali digit
-        '12:34:56\u017F', // long s
+        '1\u09E8:34:56Z', // Bengali digit in hour
+        '12:34:56.\u09E8Z', // Bengali digit in fraction
+        '12:34:56\uFF3A', // fullwidth Z
       ]);
     });
   });
