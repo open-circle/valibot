@@ -405,14 +405,20 @@ export function convertAction(
         break;
       }
       if (config?.target === 'openapi-3.0') {
-        errors = addError(
-          errors,
-          'The "gt_value" action is not supported for OpenAPI 3.0.'
-        );
+        const requirement = valibotAction.requirement as number;
+        if (
+          jsonSchema.minimum === undefined ||
+          requirement >= jsonSchema.minimum
+        ) {
+          jsonSchema.minimum = requirement;
+          jsonSchema.exclusiveMinimum = true;
+        }
         break;
       }
       jsonSchema.exclusiveMinimum = getLowerBound(
-        jsonSchema.exclusiveMinimum,
+        typeof jsonSchema.exclusiveMinimum === 'number'
+          ? jsonSchema.exclusiveMinimum
+          : undefined,
         valibotAction.requirement as number
       );
       break;
@@ -528,14 +534,20 @@ export function convertAction(
         break;
       }
       if (config?.target === 'openapi-3.0') {
-        errors = addError(
-          errors,
-          'The "lt_value" action is not supported for OpenAPI 3.0.'
-        );
+        const requirement = valibotAction.requirement as number;
+        if (
+          jsonSchema.maximum === undefined ||
+          requirement <= jsonSchema.maximum
+        ) {
+          jsonSchema.maximum = requirement;
+          jsonSchema.exclusiveMaximum = true;
+        }
         break;
       }
       jsonSchema.exclusiveMaximum = getUpperBound(
-        jsonSchema.exclusiveMaximum,
+        typeof jsonSchema.exclusiveMaximum === 'number'
+          ? jsonSchema.exclusiveMaximum
+          : undefined,
         valibotAction.requirement as number
       );
       break;
@@ -603,6 +615,17 @@ export function convertAction(
           errors,
           'The requirement of the "max_value" action is not JSON compatible.'
         );
+        break;
+      }
+      if (config?.target === 'openapi-3.0') {
+        const requirement = valibotAction.requirement as number;
+        if (
+          jsonSchema.maximum === undefined ||
+          requirement < jsonSchema.maximum
+        ) {
+          jsonSchema.maximum = requirement;
+          delete jsonSchema.exclusiveMaximum;
+        }
         break;
       }
       jsonSchema.maximum = getUpperBound(
@@ -710,6 +733,17 @@ export function convertAction(
           errors,
           'The requirement of the "min_value" action is not JSON compatible.'
         );
+        break;
+      }
+      if (config?.target === 'openapi-3.0') {
+        const requirement = valibotAction.requirement as number;
+        if (
+          jsonSchema.minimum === undefined ||
+          requirement > jsonSchema.minimum
+        ) {
+          jsonSchema.minimum = requirement;
+          delete jsonSchema.exclusiveMinimum;
+        }
         break;
       }
       jsonSchema.minimum = getLowerBound(
