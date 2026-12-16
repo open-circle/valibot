@@ -942,6 +942,25 @@ describe('convertAction', () => {
       maximum: 5,
       exclusiveMaximum: true,
     });
+
+    // safe_integer clears stale exclusivity when it tightens a bound
+    expect(
+      convertAction(
+        {
+          type: 'number',
+          minimum: -1e16,
+          exclusiveMinimum: true,
+          maximum: 1e16,
+          exclusiveMaximum: true,
+        },
+        v.safeInteger<number>(),
+        { target: 'openapi-3.0' }
+      )
+    ).toStrictEqual({
+      type: 'integer',
+      minimum: Number.MIN_SAFE_INTEGER,
+      maximum: Number.MAX_SAFE_INTEGER,
+    });
   });
 
   test('should convert max entries action', () => {

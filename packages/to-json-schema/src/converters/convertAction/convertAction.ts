@@ -407,8 +407,8 @@ export function convertAction(
       if (config?.target === 'openapi-3.0') {
         const requirement = valibotAction.requirement as number;
         if (
-          jsonSchema.minimum === undefined ||
-          requirement >= jsonSchema.minimum
+          !Number.isFinite(jsonSchema.minimum) ||
+          requirement >= jsonSchema.minimum!
         ) {
           jsonSchema.minimum = requirement;
           jsonSchema.exclusiveMinimum = true;
@@ -536,8 +536,8 @@ export function convertAction(
       if (config?.target === 'openapi-3.0') {
         const requirement = valibotAction.requirement as number;
         if (
-          jsonSchema.maximum === undefined ||
-          requirement <= jsonSchema.maximum
+          !Number.isFinite(jsonSchema.maximum) ||
+          requirement <= jsonSchema.maximum!
         ) {
           jsonSchema.maximum = requirement;
           jsonSchema.exclusiveMaximum = true;
@@ -620,8 +620,8 @@ export function convertAction(
       if (config?.target === 'openapi-3.0') {
         const requirement = valibotAction.requirement as number;
         if (
-          jsonSchema.maximum === undefined ||
-          requirement < jsonSchema.maximum
+          !Number.isFinite(jsonSchema.maximum) ||
+          requirement < jsonSchema.maximum!
         ) {
           jsonSchema.maximum = requirement;
           delete jsonSchema.exclusiveMaximum;
@@ -738,8 +738,8 @@ export function convertAction(
       if (config?.target === 'openapi-3.0') {
         const requirement = valibotAction.requirement as number;
         if (
-          jsonSchema.minimum === undefined ||
-          requirement > jsonSchema.minimum
+          !Number.isFinite(jsonSchema.minimum) ||
+          requirement > jsonSchema.minimum!
         ) {
           jsonSchema.minimum = requirement;
           delete jsonSchema.exclusiveMinimum;
@@ -826,14 +826,31 @@ export function convertAction(
 
     case 'safe_integer': {
       jsonSchema.type = 'integer';
-      jsonSchema.minimum = getLowerBound(
-        jsonSchema.minimum,
-        Number.MIN_SAFE_INTEGER
-      );
-      jsonSchema.maximum = getUpperBound(
-        jsonSchema.maximum,
-        Number.MAX_SAFE_INTEGER
-      );
+      if (config?.target === 'openapi-3.0') {
+        if (
+          !Number.isFinite(jsonSchema.minimum) ||
+          Number.MIN_SAFE_INTEGER > jsonSchema.minimum!
+        ) {
+          jsonSchema.minimum = Number.MIN_SAFE_INTEGER;
+          delete jsonSchema.exclusiveMinimum;
+        }
+        if (
+          !Number.isFinite(jsonSchema.maximum) ||
+          Number.MAX_SAFE_INTEGER < jsonSchema.maximum!
+        ) {
+          jsonSchema.maximum = Number.MAX_SAFE_INTEGER;
+          delete jsonSchema.exclusiveMaximum;
+        }
+      } else {
+        jsonSchema.minimum = getLowerBound(
+          jsonSchema.minimum,
+          Number.MIN_SAFE_INTEGER
+        );
+        jsonSchema.maximum = getUpperBound(
+          jsonSchema.maximum,
+          Number.MAX_SAFE_INTEGER
+        );
+      }
       break;
     }
 
