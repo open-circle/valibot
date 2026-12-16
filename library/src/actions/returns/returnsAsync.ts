@@ -19,7 +19,10 @@ export interface ReturnsActionAsync<
     | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
 > extends BaseTransformation<
     TInput,
-    (...args: Parameters<TInput>) => Promise<Awaited<InferOutput<TSchema>>>,
+    (
+      this: ThisParameterType<TInput>,
+      ...args: Parameters<TInput>
+    ) => Promise<Awaited<InferOutput<TSchema>>>,
     never
   > {
   /**
@@ -69,9 +72,10 @@ export function returnsAsync(
     schema,
     '~run'(dataset, config) {
       const func = dataset.value;
-      dataset.value = async (...args_) => {
-        const returnsDataset = await this.schema['~run'](
-          { value: await func(...args_) },
+      const { schema } = this;
+      dataset.value = async function (this: unknown, ...args_) {
+        const returnsDataset = await schema['~run'](
+          { value: await Reflect.apply(func, this, args_) },
           config
         );
         if (returnsDataset.issues) {
