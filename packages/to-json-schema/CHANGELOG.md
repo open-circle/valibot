@@ -4,7 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
-- Add support for `rfcTime` action
+- Add support for `rfcTime` action (pull request #1832)
 
 ## v1.8.1 (December 04, 2026)
 
