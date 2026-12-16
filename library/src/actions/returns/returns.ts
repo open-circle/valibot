@@ -15,7 +15,10 @@ export interface ReturnsAction<
   TSchema extends BaseSchema<unknown, unknown, BaseIssue<unknown>>,
 > extends BaseTransformation<
     TInput,
-    (...args: Parameters<TInput>) => InferOutput<TSchema>,
+    (
+      this: ThisParameterType<TInput>,
+      ...args: Parameters<TInput>
+    ) => InferOutput<TSchema>,
     never
   > {
   /**
@@ -60,9 +63,10 @@ export function returns(
     schema,
     '~run'(dataset, config) {
       const func = dataset.value;
-      dataset.value = (...args_) => {
-        const returnsDataset = this.schema['~run'](
-          { value: func(...args_) },
+      const { schema } = this;
+      dataset.value = function (this: unknown, ...args_) {
+        const returnsDataset = schema['~run'](
+          { value: Reflect.apply(func, this, args_) },
           config
         );
         if (returnsDataset.issues) {

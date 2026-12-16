@@ -1,6 +1,9 @@
-import { describe, expect, test } from 'vitest';
-import { number } from '../../schemas/index.ts';
+import { describe, expect, expectTypeOf, test } from 'vitest';
+import { parse, pipe } from '../../methods/index.ts';
+import { custom, number, tuple } from '../../schemas/index.ts';
+import { args, argsAsync } from '../args/index.ts';
 import { returns, type ReturnsAction } from './returns.ts';
+import { returnsAsync } from './returnsAsync.ts';
 
 describe('returns', () => {
   type Input = (arg1: unknown) => unknown;
@@ -44,4 +47,33 @@ describe('returns', () => {
       expect(() => dataset.value(null)).toThrowError();
     }
   });
+});
+
+test('function validation keeps the receiver through argument and return actions', async () => {
+  interface Counter {
+    value: number;
+  }
+  function increment(this: Counter, amount: number) {
+    this.value += amount;
+    return this.value;
+  }
+  const input = custom<typeof increment>(
+    (value) => typeof value === 'function'
+  );
+  const parameters = tuple([number()]);
+  const sync = parse(
+    pipe(input, args(parameters), returns(number())),
+    increment
+  );
+  const async = parse(
+    pipe(input, argsAsync(parameters), returnsAsync(number())),
+    increment
+  );
+  const counter = { value: 2, sync, async };
+
+  expect(counter.sync(3)).toBe(5);
+  await expect(counter.async(4)).resolves.toBe(9);
+  expect(counter.value).toBe(9);
+  expectTypeOf<ThisParameterType<typeof sync>>().toEqualTypeOf<Counter>();
+  expectTypeOf<ThisParameterType<typeof async>>().toEqualTypeOf<Counter>();
 });

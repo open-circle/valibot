@@ -62,7 +62,10 @@ export interface ArgsActionAsync<
   TSchema extends Schema,
 > extends BaseTransformation<
     TInput,
-    (...args: InferInput<TSchema>) => Promise<Awaited<ReturnType<TInput>>>,
+    (
+      this: ThisParameterType<TInput>,
+      ...args: InferInput<TSchema>
+    ) => Promise<Awaited<ReturnType<TInput>>>,
     never
   > {
   /**
@@ -104,12 +107,12 @@ export function argsAsync(
     schema,
     '~run'(dataset, config) {
       const func = dataset.value;
-      dataset.value = async (...args) => {
+      dataset.value = async function (this: unknown, ...args) {
         const argsDataset = await schema['~run']({ value: args }, config);
         if (argsDataset.issues) {
           throw new ValiError(argsDataset.issues);
         }
-        return func(...argsDataset.value);
+        return Reflect.apply(func, this, argsDataset.value);
       };
       return dataset as SuccessDataset<
         (...args: unknown[]) => Promise<unknown>
