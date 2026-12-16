@@ -386,6 +386,23 @@ describe('toJsonSchema', () => {
         },
       });
     });
+
+    test('for empty picklist piped with string actions', () => {
+      expect(
+        toJsonSchema(v.pipe(v.picklist([]), v.minLength(1)))
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+        minLength: 1,
+        not: {},
+      });
+      expect(toJsonSchema(v.pipe(v.picklist([]), v.empty()))).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+        maxLength: 0,
+        not: {},
+      });
+    });
   });
 
   describe('should throw error', () => {

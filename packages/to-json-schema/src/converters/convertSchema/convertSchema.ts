@@ -551,6 +551,11 @@ export function convertSchema(
     case 'enum':
     case 'picklist': {
       const options = valibotSchema.options;
+      if (options.length === 0) {
+        jsonSchema.type = 'string';
+        jsonSchema.not = {};
+        break;
+      }
       if (
         !options.every(
           (option) =>
