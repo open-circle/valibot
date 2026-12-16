@@ -106,6 +106,7 @@ This package is particularly popular for:
 | `octal`         | ✅     |                                                        |
 | `regex`         | ⚠️     | RegExp flags are not supported in JSON Schema          |
 | `rfcEmail`      | ✅     |                                                        |
+| `rfcTime`       | ✅     |                                                        |
 | `safeInteger`   | ✅     |                                                        |
 | `slug`          | ✅     |                                                        |
 | `startsWith`    | ✅     |                                                        |
