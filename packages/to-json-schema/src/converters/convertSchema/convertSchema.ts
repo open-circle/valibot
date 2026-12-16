@@ -598,6 +598,16 @@ export function convertSchema(
     }
 
     case 'lazy': {
+      // Hint: The getter of an async lazy schema may return a promise, so the
+      // wrapped schema cannot be resolved synchronously.
+      if (valibotSchema.async) {
+        errors = addError(
+          errors,
+          'The "lazy" schema with an async getter cannot be converted to JSON Schema.'
+        );
+        break;
+      }
+
       // Get wrapped Valibot schema
       let wrappedValibotSchema = context.getterMap.get(valibotSchema.getter);
 
@@ -649,6 +659,36 @@ export function convertSchema(
         errors,
         // @ts-expect-error
         `The "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
+      );
+    }
+  }
+
+  // Hint: Async default values of async schemas resolve to a promise or
+  // another thenable, which cannot be represented in JSON Schema. We handle
+  // its rejection so that dropping it does not cause an unhandled rejection,
+  // and treat a value whose `then` cannot be read like a rejecting thenable.
+  if (valibotSchema.async && jsonSchema.default !== undefined) {
+    let isAsyncDefault: boolean;
+    try {
+      const defaultValue = jsonSchema.default as PromiseLike<unknown> | null;
+      isAsyncDefault = typeof defaultValue?.then === 'function';
+      if (isAsyncDefault) {
+        if (defaultValue instanceof Promise) {
+          Promise.prototype.then.call(defaultValue, undefined, () => undefined);
+        } else {
+          new Promise((resolve) => resolve(defaultValue)).catch(
+            () => undefined
+          );
+        }
+      }
+    } catch {
+      isAsyncDefault = true;
+    }
+    if (isAsyncDefault) {
+      delete jsonSchema.default;
+      errors = addError(
+        errors,
+        `The async default value of the "${valibotSchema.type}" schema cannot be converted to JSON Schema.`
       );
     }
   }

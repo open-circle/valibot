@@ -13,7 +13,9 @@ const SUPPORTED_TARGETS = ['draft-07', 'draft-2020-12', 'openapi-3.0'];
  * @returns The Standard JSON Schema.
  */
 export function toStandardJsonSchema<
-  TSchema extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+  TSchema extends
+    | v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+    | v.BaseSchemaAsync<unknown, unknown, v.BaseIssue<unknown>>,
 >(
   schema: TSchema
 ): StandardJsonSchema<v.InferInput<TSchema>, v.InferOutput<TSchema>> {
