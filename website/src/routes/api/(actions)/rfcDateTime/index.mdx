@@ -51,6 +51,8 @@ The following examples show how `rfcDateTime` can be used.
 Schema to validate an RFC date-time.
 
 ```ts
+import * as v from 'valibot';
+
 const RfcDateTimeSchema = v.pipe(
   v.string(),
   v.rfcDateTime('The date-time is badly formatted.')
