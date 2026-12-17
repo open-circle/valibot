@@ -40,7 +40,7 @@ const Action = v.isoTimestamp<TInput, TMessage>(message);
 
 With `isoTimestamp` you can validate the formatting of a string. If the input is not an ISO timestamp, you can use `message` to customize the error message.
 
-> If you are interested in an action that strictly validates RFC 3339 date-time strings (OpenAPI `format: date-time`), please use the <Link href="../rfcDateTime/">`rfcDateTime`</Link> action instead.
+> If you are interested in an action that validates RFC 3339 date-time syntax (OpenAPI `format: date-time`) with its documented regex limitations, please use the <Link href="../rfcDateTime/">`rfcDateTime`</Link> action instead.
 
 ## Returns
 
