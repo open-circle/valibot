@@ -133,6 +133,13 @@ export const ISO_TIME_SECOND_REGEX: RegExp =
   /^(?:0\d|1\d|2[0-3])(?::[0-5]\d){2}$/u;
 
 /**
+ * [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6)
+ * date-time regex.
+ */
+export const RFC_DATE_TIME_REGEX: RegExp =
+  /^\d{4}-(?:0[1-9]|1[0-2])-(?:[12]\d|0[1-9]|3[01])[Tt](?:0\d|1\d|2[0-3])(?::[0-5]\d){2}(?:\.\d+)?(?:[Zz]|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/u;
+
+/**
  * [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) time
  * regex.
  */
