@@ -1,0 +1,27 @@
+---
+title: RfcDateTimeAction
+description: RFC date-time action interface.
+contributors:
+  - onlineopti
+---
+
+import { Property } from '~/components';
+import { properties } from './properties';
+
+# RfcDateTimeAction
+
+RFC date-time action interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Definition
+
+- `RfcDateTimeAction` <Property {...properties.BaseValidation} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `expects` <Property {...properties.expects} />
+  - `requirement` <Property {...properties.requirement} />
+  - `message` <Property {...properties.message} />

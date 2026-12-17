@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Neplatný vstup: Obdrženo ${issue.received}`,
     rawTransformAsync: (issue) => `Neplatný vstup: Obdrženo ${issue.received}`,
     regex:             (issue) => `Neplatný formát: Očekáváno ${issue.expected}, ale obdrženo ${issue.received}`,
+    rfcDateTime:       (issue) => `Neplatné datum a čas: Obdrženo ${issue.received}`,
     rfcEmail:          (issue) => `Neplatný email: Obdrženo ${issue.received}`,
     rfcTime:           (issue) => `Neplatný čas: Obdrženo ${issue.received}`,
     safeInteger:       (issue) => `Neplatné bezpečné celé číslo: Obdrženo ${issue.received}`,

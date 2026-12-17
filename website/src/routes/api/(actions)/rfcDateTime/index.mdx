@@ -1,0 +1,76 @@
+---
+title: rfcDateTime
+description: Creates an RFC 3339 date-time validation action.
+source: /actions/rfcDateTime/rfcDateTime.ts
+contributors:
+  - onlineopti
+---
+
+import { ApiList, Link, Property } from '~/components';
+import { properties } from './properties';
+
+# rfcDateTime
+
+Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) date-time validation action.
+
+Format: `yyyy-mm-ddThh:mm:ss[.fraction](Z|±hh:mm)`
+
+```ts
+const Action = v.rfcDateTime<TInput, TMessage>(message);
+```
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Parameters
+
+- `message` <Property {...properties.message} />
+
+### Explanation
+
+With `rfcDateTime` you can validate the formatting of a string. If the input is not an RFC date-time, you can use `message` to customize the error message.
+
+> The fraction can have any number of digits, the `T` or `t` separator is case-insensitive, and the `Z`, `z`, or `±hh:mm` UTC offset is required. It validates the RFC 3339 `date-time` syntax used by JSON Schema and OpenAPI with the regex limitations noted below.
+>
+> The regex used cannot validate the maximum number of days based on year and month (e.g., `2023-06-31T00:00:00Z` is valid although June has only 30 days), and leap seconds like `2023-06-30T23:59:60Z` are not supported.
+>
+> If you are interested in an action that validates ISO 8601 timestamps with spaces or optional offset formatting, please use the <Link href="../isoTimestamp/">`isoTimestamp`</Link> action instead.
+
+## Returns
+
+- `Action` <Property {...properties.Action} />
+
+## Examples
+
+The following examples show how `rfcDateTime` can be used.
+
+### RFC date-time schema
+
+Schema to validate an RFC date-time.
+
+```ts
+import * as v from 'valibot';
+
+const RfcDateTimeSchema = v.pipe(
+  v.string(),
+  v.rfcDateTime('The date-time is badly formatted.')
+);
+```
+
+## Related
+
+The following APIs can be combined with `rfcDateTime`.
+
+### Schemas
+
+<ApiList items={['any', 'custom', 'string']} />
+
+### Methods
+
+<ApiList items={['pipe']} />
+
+### Utils
+
+<ApiList items={['isOfKind', 'isOfType']} />
