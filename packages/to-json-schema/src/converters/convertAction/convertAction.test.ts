@@ -1207,6 +1207,7 @@ describe('convertAction', () => {
           undefined
         )
       ).toThrowError(error);
+      vi.mocked(console.warn).mockClear();
       expect(
         convertAction(
           { type: 'number' },
@@ -1214,7 +1215,9 @@ describe('convertAction', () => {
           { errorMode: 'warn' }
         )
       ).toStrictEqual({ type: 'number' });
+      expect(console.warn).toHaveBeenCalledTimes(1);
       expect(console.warn).toHaveBeenLastCalledWith(error);
+      vi.mocked(console.warn).mockClear();
       expect(
         convertAction(
           { type: 'number' },
@@ -1222,7 +1225,49 @@ describe('convertAction', () => {
           { errorMode: 'ignore' }
         )
       ).toStrictEqual({ type: 'number' });
+      expect(console.warn).not.toHaveBeenCalled();
     }
+  });
+
+  test('should keep multiple of restriction for duplicate requirement', () => {
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 5 },
+        v.multipleOf<number, -5>(-5),
+        undefined
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 5 });
+  });
+
+  test('should throw error for different multiple of restriction', () => {
+    const error =
+      'The "multiple_of" action is not supported in combination with a different "multipleOf" restriction.';
+    expect(() =>
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toThrowError(error);
+    vi.mocked(console.warn).mockClear();
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        { errorMode: 'warn' }
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 2 });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenLastCalledWith(error);
+    vi.mocked(console.warn).mockClear();
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        { errorMode: 'ignore' }
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 2 });
+    expect(console.warn).not.toHaveBeenCalled();
   });
 
   test('should convert non empty action for strings', () => {

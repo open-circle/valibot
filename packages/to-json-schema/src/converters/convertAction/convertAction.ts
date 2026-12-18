@@ -733,6 +733,16 @@ export function convertAction(
       }
       // Hint: JSON Schema requires a positive multipleOf value, and a
       // negative requirement accepts the same values as its absolute value.
+      if (
+        jsonSchema.multipleOf !== undefined &&
+        jsonSchema.multipleOf !== Math.abs(valibotAction.requirement)
+      ) {
+        errors = addError(
+          errors,
+          'The "multiple_of" action is not supported in combination with a different "multipleOf" restriction.'
+        );
+        break;
+      }
       jsonSchema.multipleOf = Math.abs(valibotAction.requirement);
       break;
     }
