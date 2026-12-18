@@ -1187,6 +1187,44 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert negative multiple of requirement to positive value', () => {
+    expect(
+      convertAction({ type: 'number' }, v.multipleOf<number, -5>(-5), undefined)
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 5,
+    });
+  });
+
+  test('should throw error for multiple of requirement that is not JSON compatible', () => {
+    for (const requirement of [0, NaN, Infinity, -Infinity]) {
+      const error =
+        'The requirement of the "multiple_of" action is not JSON compatible.';
+      expect(() =>
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          undefined
+        )
+      ).toThrowError(error);
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'warn' }
+        )
+      ).toStrictEqual({ type: 'number' });
+      expect(console.warn).toHaveBeenLastCalledWith(error);
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'ignore' }
+        )
+      ).toStrictEqual({ type: 'number' });
+    }
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)

@@ -720,7 +720,20 @@ export function convertAction(
     }
 
     case 'multiple_of': {
-      jsonSchema.multipleOf = valibotAction.requirement;
+      if (
+        typeof valibotAction.requirement !== 'number' ||
+        !Number.isFinite(valibotAction.requirement) ||
+        valibotAction.requirement === 0
+      ) {
+        errors = addError(
+          errors,
+          'The requirement of the "multiple_of" action is not JSON compatible.'
+        );
+        break;
+      }
+      // Hint: JSON Schema requires a positive multipleOf value, and a
+      // negative requirement accepts the same values as its absolute value.
+      jsonSchema.multipleOf = Math.abs(valibotAction.requirement);
       break;
     }
 
