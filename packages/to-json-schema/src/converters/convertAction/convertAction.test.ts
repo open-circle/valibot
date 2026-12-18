@@ -1187,6 +1187,89 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert negative multiple of requirement to positive value', () => {
+    expect(
+      convertAction({ type: 'number' }, v.multipleOf<number, -5>(-5), undefined)
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 5,
+    });
+  });
+
+  test('should throw error for multiple of requirement that is not JSON compatible', () => {
+    for (const requirement of [0, NaN, Infinity, -Infinity]) {
+      const error =
+        'The requirement of the "multiple_of" action is not JSON compatible.';
+      expect(() =>
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          undefined
+        )
+      ).toThrowError(error);
+      vi.mocked(console.warn).mockClear();
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'warn' }
+        )
+      ).toStrictEqual({ type: 'number' });
+      expect(console.warn).toHaveBeenCalledTimes(1);
+      expect(console.warn).toHaveBeenLastCalledWith(error);
+      vi.mocked(console.warn).mockClear();
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'ignore' }
+        )
+      ).toStrictEqual({ type: 'number' });
+      expect(console.warn).not.toHaveBeenCalled();
+    }
+  });
+
+  test('should keep multiple of restriction for duplicate requirement', () => {
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 5 },
+        v.multipleOf<number, -5>(-5),
+        undefined
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 5 });
+  });
+
+  test('should throw error for different multiple of restriction', () => {
+    const error =
+      'The "multiple_of" action is not supported in combination with a different "multipleOf" restriction.';
+    expect(() =>
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toThrowError(error);
+    vi.mocked(console.warn).mockClear();
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        { errorMode: 'warn' }
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 2 });
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenLastCalledWith(error);
+    vi.mocked(console.warn).mockClear();
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2 },
+        v.multipleOf<number, 3>(3),
+        { errorMode: 'ignore' }
+      )
+    ).toStrictEqual({ type: 'number', multipleOf: 2 });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)
