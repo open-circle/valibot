@@ -1504,6 +1504,24 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty union, variant, and intersect schemas', () => {
+      expect(
+        convertSchema({}, v.union([]), undefined, createContext())
+      ).toStrictEqual({
+        not: {},
+      });
+      expect(
+        convertSchema({}, v.variant('type', []), undefined, createContext())
+      ).toStrictEqual({
+        not: {},
+      });
+      expect(
+        convertSchema({}, v.intersect([]), undefined, createContext())
+      ).toStrictEqual({
+        not: {},
+      });
+    });
+
     test('should convert variant schema', () => {
       expect(
         convertSchema(
