@@ -122,11 +122,10 @@ export function notCodePoints(
     message,
     '~run'(dataset, config) {
       if (dataset.typed) {
-        // Hint: Code point count is between the ceiling of half the UTF-16
-        // length and its full length, so skip counting when the requirement is
-        // outside this range and cannot be matched
+        // Hint: Each code point uses one or two UTF-16 code units, so skip
+        // counting when the requirement is outside the possible range
         if (
-          this.requirement >= Math.ceil(dataset.value.length / 2) &&
+          this.requirement >= dataset.value.length / 2 &&
           this.requirement <= dataset.value.length
         ) {
           const count = _getCodePointCount(dataset.value, this.requirement + 1);
