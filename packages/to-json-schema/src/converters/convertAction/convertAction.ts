@@ -720,6 +720,12 @@ export function convertAction(
     }
 
     case 'multiple_of': {
+      if (jsonSchema.multipleOf !== undefined) {
+        jsonSchema.allOf = [
+          ...(jsonSchema.allOf ?? []),
+          { multipleOf: jsonSchema.multipleOf },
+        ];
+      }
       jsonSchema.multipleOf = valibotAction.requirement;
       break;
     }
