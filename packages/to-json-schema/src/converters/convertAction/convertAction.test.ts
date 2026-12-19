@@ -148,6 +148,50 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert iso date time action', () => {
+    expect(convertAction({}, v.isoDateTime<string>(), undefined)).toStrictEqual(
+      {
+        pattern: v.ISO_DATE_TIME_REGEX.source,
+      }
+    );
+    expect(
+      convertAction({ type: 'string' }, v.isoDateTime<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      pattern: v.ISO_DATE_TIME_REGEX.source,
+    });
+  });
+
+  test('should convert iso date time second action', () => {
+    expect(
+      convertAction({}, v.isoDateTimeSecond<string>(), undefined)
+    ).toStrictEqual({
+      pattern: v.ISO_DATE_TIME_SECOND_REGEX.source,
+    });
+    expect(
+      convertAction(
+        { type: 'string' },
+        v.isoDateTimeSecond<string>(),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'string',
+      pattern: v.ISO_DATE_TIME_SECOND_REGEX.source,
+    });
+  });
+
+  test('should convert iso time action', () => {
+    expect(convertAction({}, v.isoTime<string>(), undefined)).toStrictEqual({
+      pattern: v.ISO_TIME_REGEX.source,
+    });
+    expect(
+      convertAction({ type: 'string' }, v.isoTime<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      pattern: v.ISO_TIME_REGEX.source,
+    });
+  });
+
   test('should convert iso time second action', () => {
     expect(
       convertAction({}, v.isoTimeSecond<string>(), undefined)
@@ -604,20 +648,6 @@ describe('convertAction', () => {
     });
   });
 
-  test('should convert ISO date time action', () => {
-    expect(convertAction({}, v.isoDateTime<string>(), undefined)).toStrictEqual(
-      {
-        format: 'date-time',
-      }
-    );
-    expect(
-      convertAction({ type: 'string' }, v.isoDateTime<string>(), undefined)
-    ).toStrictEqual({
-      type: 'string',
-      format: 'date-time',
-    });
-  });
-
   test('should convert ISO timestamp action', () => {
     expect(
       convertAction({}, v.isoTimestamp<string>(), undefined)
@@ -629,18 +659,6 @@ describe('convertAction', () => {
     ).toStrictEqual({
       type: 'string',
       format: 'date-time',
-    });
-  });
-
-  test('should convert ISO time action', () => {
-    expect(convertAction({}, v.isoTime<string>(), undefined)).toStrictEqual({
-      format: 'time',
-    });
-    expect(
-      convertAction({ type: 'string' }, v.isoTime<string>(), undefined)
-    ).toStrictEqual({
-      type: 'string',
-      format: 'time',
     });
   });
 
