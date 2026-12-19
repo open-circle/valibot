@@ -584,7 +584,7 @@ export function convertSchema(
     }
 
     case 'variant': {
-      jsonSchema.oneOf = valibotSchema.options.map((option) =>
+      jsonSchema.anyOf = valibotSchema.options.map((option) =>
         convertSchema({}, option as SchemaOrPipe, config, context)
       );
       break;
