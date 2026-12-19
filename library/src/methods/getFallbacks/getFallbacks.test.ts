@@ -12,6 +12,16 @@ import { fallback } from '../fallback/index.ts';
 import { getFallbacks } from './getFallbacks.ts';
 
 describe('getFallbacks', () => {
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = getFallbacks(object({ [key]: fallback(field, 'value') }));
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(
+      'value'
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   test('should return undefined', () => {
     expect(getFallbacks(string())).toBeUndefined();
     expect(getFallbacks(number())).toBeUndefined();

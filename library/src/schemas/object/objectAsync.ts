@@ -10,7 +10,11 @@ import type {
   ObjectPathItem,
   OutputDataset,
 } from '../../types/index.ts';
-import { _addIssue, _standardSchema } from '../../utils/index.ts';
+import {
+  _addIssue,
+  _setObjectKey,
+  _standardSchema,
+} from '../../utils/index.ts';
 import type { object } from './object.ts';
 import type { ObjectIssue } from './types.ts';
 
@@ -112,7 +116,10 @@ export function objectAsync(
         // parse input of key or default value asynchronously
         const valueDatasets = await Promise.all(
           Object.entries(this.entries).map(async ([key, valueSchema]) => {
-            const isKeyPresent = key in input;
+            const isKeyPresent = Object.prototype.hasOwnProperty.call(
+              input,
+              key
+            );
             if (
               isKeyPresent ||
               ((valueSchema.type === 'exact_optional' ||
@@ -132,13 +139,7 @@ export function objectAsync(
                 await valueSchema['~run']({ value }, config),
               ] as const;
             }
-            return [
-              key,
-              // @ts-expect-error
-              input[key] as unknown,
-              valueSchema,
-              null,
-            ] as const;
+            return [key, undefined, valueSchema, null] as const;
           })
         );
 
@@ -188,13 +189,13 @@ export function objectAsync(
 
             // Add entry to dataset
             // @ts-expect-error
-            dataset.value[key] = valueDataset.value;
+            _setObjectKey(dataset.value, key, valueDataset.value);
 
             // Otherwise, if key is missing but has a fallback, use it
             // @ts-expect-error
           } else if (valueSchema.fallback !== undefined) {
             // @ts-expect-error
-            dataset.value[key] = await getFallback(valueSchema);
+            _setObjectKey(dataset.value, key, await getFallback(valueSchema));
 
             // Otherwise, if key is missing and required, add issue
           } else if (

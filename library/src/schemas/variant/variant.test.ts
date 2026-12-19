@@ -23,6 +23,24 @@ import { string } from '../string/index.ts';
 import { variant, type VariantSchema } from './variant.ts';
 
 describe('variant', () => {
+  test('should skip an option with an inherited discriminator schema', () => {
+    const entries = { kind: literal('a') };
+    const inherited: typeof entries = Object.create(entries);
+    const schema = variant('kind', [object(inherited), object(entries)]);
+    const result = schema['~run']({ value: { kind: 'a' } }, {});
+    expect(result.issues).toBeUndefined();
+    expect(result.value).toStrictEqual({ kind: 'a' });
+  });
+
+  test('should treat an inherited discriminator as missing', () => {
+    const schema = variant('kind', [object({ kind: literal('a') })]);
+    const result = schema['~run']({ value: Object.create({ kind: 'a' }) }, {});
+    expect(result.issues?.[0]).toMatchObject({
+      type: 'variant',
+      path: [{ key: 'kind', value: undefined }],
+    });
+  });
+
   describe('should return schema object', () => {
     const key = 'type' as const;
     type Key = typeof key;

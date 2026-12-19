@@ -9,6 +9,7 @@ import type {
 import {
   _addIssue,
   _isValidObjectKey,
+  _setObjectKey,
   _standardSchema,
 } from '../../utils/index.ts';
 import type {
@@ -213,8 +214,12 @@ export function record(
 
             // If key is typed, add entry to dataset
             if (keyDataset.typed) {
-              // @ts-expect-error
-              dataset.value[keyDataset.value] = valueDataset.value;
+              _setObjectKey(
+                // @ts-expect-error
+                dataset.value,
+                keyDataset.value,
+                valueDataset.value
+              );
             }
           }
         }

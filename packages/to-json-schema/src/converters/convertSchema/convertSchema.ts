@@ -4,7 +4,12 @@ import type {
   ConversionContext,
   JsonSchema,
 } from '../../types/index.ts';
-import { addError, handleError, isJsonConstValue } from '../../utils/index.ts';
+import {
+  addError,
+  handleError,
+  isJsonConstValue,
+  setSchemaProperty,
+} from '../../utils/index.ts';
 import { convertAction } from '../convertAction/index.ts';
 
 /**
@@ -394,13 +399,26 @@ export function convertSchema(
     case 'loose_object':
     case 'strict_object': {
       jsonSchema.type = 'object';
-
-      // Add JSON Schema of properties and mark required keys
       jsonSchema.properties = {};
       jsonSchema.required = [];
-      for (const key in valibotSchema.entries) {
-        const entry = valibotSchema.entries[key] as SchemaOrPipe;
-        jsonSchema.properties[key] = convertSchema({}, entry, config, context);
+
+      // Hint: Using the same local variable for `for...in` and
+      // `hasOwnProperty` reduced runtime by 15–30% in V8 benchmarks
+      // with entries created via `Object.fromEntries` (Node.js 24).
+      const entries = valibotSchema.entries;
+
+      // Add JSON Schema of properties and mark required keys
+      for (const key in entries) {
+        if (!Object.prototype.hasOwnProperty.call(entries, key)) {
+          continue;
+        }
+
+        const entry = entries[key] as SchemaOrPipe;
+        setSchemaProperty(
+          jsonSchema.properties,
+          key,
+          convertSchema({}, entry, config, context)
+        );
         if (
           entry.type !== 'exact_optional' &&
           entry.type !== 'nullish' &&
@@ -482,7 +500,7 @@ export function convertSchema(
           config,
           context
         );
-        Object.assign(jsonSchema, innerSchema);
+        jsonSchema = { ...jsonSchema, ...innerSchema };
         jsonSchema.nullable = true;
 
         // Otherwise, use union of wrapped schema and null
