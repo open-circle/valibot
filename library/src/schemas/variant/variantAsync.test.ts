@@ -425,6 +425,43 @@ describe('variantAsync', () => {
       } satisfies FailureDataset<InferIssue<typeof schema>>);
     });
 
+    test('for equal discriminator priority despite a repeated key', async () => {
+      const schema = variantAsync('type', [
+        variantAsync('subType1', [
+          object({ type: literal('foo'), subType1: literal('foo-1') }),
+        ]),
+        variantAsync('type', [
+          variantAsync('subType2', [
+            object({ type: literal('foo'), subType2: literal('foo-2') }),
+          ]),
+        ]),
+      ]);
+      const input = { type: 'foo' };
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: false,
+        value: input,
+        issues: [
+          {
+            ...baseInfo,
+            kind: 'schema',
+            type: 'variant',
+            input: undefined,
+            expected: '"foo-1"',
+            received: 'undefined',
+            path: [
+              {
+                type: 'object',
+                origin: 'value',
+                input,
+                key: 'subType1',
+                value: undefined,
+              },
+            ],
+          },
+        ],
+      } satisfies FailureDataset<InferIssue<typeof schema>>);
+    });
+
     test('for first nested missing discriminator', async () => {
       const schema = variantAsync('type', [
         variantAsync('subType1', [

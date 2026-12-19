@@ -127,12 +127,17 @@ export function variantAsync(
           variant:
             | VariantOptionSchema<string>
             | VariantOptionSchemaAsync<string>,
-          allKeys: Set<string>
+          allKeys: readonly string[]
         ) => {
           for (const schema of variant.options) {
             // If it is a variant schema, parse its options recursively
             if (schema.type === 'variant') {
-              await parseOptions(schema, new Set(allKeys).add(schema.key));
+              await parseOptions(
+                schema,
+                allKeys.includes(schema.key)
+                  ? allKeys
+                  : [...allKeys, schema.key]
+              );
 
               // Otherwise, check discriminators and parse object schema
             } else {
@@ -221,7 +226,7 @@ export function variantAsync(
         };
 
         // Parse input with nested variant options recursively
-        await parseOptions(this, new Set([this.key]));
+        await parseOptions(this, [this.key]);
 
         // If any output dataset is available, return it
         if (outputDataset) {
