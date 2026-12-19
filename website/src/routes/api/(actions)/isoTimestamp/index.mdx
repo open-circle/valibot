@@ -6,7 +6,7 @@ contributors:
   - fabian-hiller
 ---
 
-import { ApiList, Property } from '~/components';
+import { ApiList, Link, Property } from '~/components';
 import { properties } from './properties';
 
 # isoTimestamp
@@ -39,6 +39,8 @@ const Action = v.isoTimestamp<TInput, TMessage>(message);
 ### Explanation
 
 With `isoTimestamp` you can validate the formatting of a string. If the input is not an ISO timestamp, you can use `message` to customize the error message.
+
+> If you are interested in an action that validates RFC 3339 date-time syntax (with a `T`/`t` separator, arbitrary fractional seconds, and a `Z`, `z`, or `±hh:mm` UTC offset, subject to regex limitations), please use the <Link href="../rfcDateTime/">`rfcDateTime`</Link> action instead.
 
 ## Returns
 
