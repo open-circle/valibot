@@ -62,7 +62,7 @@ describe('toStandardJsonSchema', () => {
       expect(jsonSchema).toStrictEqual({
         $schema: 'http://json-schema.org/draft-07/schema#',
         type: 'string',
-        pattern: '^[+-]?(?:\\d*\\.)?\\d+$',
+        pattern: '^[+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?$',
       });
     });
 

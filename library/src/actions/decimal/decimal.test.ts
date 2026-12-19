@@ -100,6 +100,19 @@ describe('decimal', () => {
     test('for numbers with leading 0s', () => {
       expectNoActionIssue(action, ['000', '000123', '000.123', '00012.3']);
     });
+
+    test('for scientific notation', () => {
+      expectNoActionIssue(action, [
+        '1e3',
+        '1e-3',
+        '1e+3',
+        '1E3',
+        '1.5e-3',
+        '-2.5E+10',
+        '.5e3',
+        '1e-7',
+      ]);
+    });
   });
 
   describe('should return dataset with issues', () => {
@@ -124,8 +137,16 @@ describe('decimal', () => {
       expectActionIssue(action, baseIssue, ['1,000', '1_000', '1 000']);
     });
 
-    test('for scientific notation', () => {
-      expectActionIssue(action, baseIssue, ['1e3', '1e-3', '1e+3']);
+    test('for incomplete scientific notation', () => {
+      expectActionIssue(action, baseIssue, [
+        'e3',
+        '1e',
+        '1e+',
+        '1e-',
+        '1.e3',
+        '1e3.5',
+        '1ee3',
+      ]);
     });
 
     test('for floats ending with a dot', () => {
