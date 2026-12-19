@@ -1187,6 +1187,206 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert repeated multiple of actions', () => {
+    expect(
+      convertAction(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, 2>(2),
+          undefined
+        ),
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ multipleOf: 3 }],
+    });
+    expect(
+      convertAction(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, 3>(3),
+          undefined
+        ),
+        v.multipleOf<number, 2>(2),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 3,
+      allOf: [{ multipleOf: 2 }],
+    });
+  });
+
+  test('should keep every requirement of repeated multiple of actions', () => {
+    expect(
+      convertAction(
+        convertAction(
+          convertAction(
+            { type: 'number' },
+            v.multipleOf<number, 2>(2),
+            undefined
+          ),
+          v.multipleOf<number, 3>(3),
+          undefined
+        ),
+        v.multipleOf<number, 5>(5),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ multipleOf: 3 }, { multipleOf: 5 }],
+    });
+  });
+
+  test('should ignore duplicate multiple of requirements', () => {
+    expect(
+      convertAction(
+        convertAction(
+          convertAction(
+            { type: 'number' },
+            v.multipleOf<number, 2>(2),
+            undefined
+          ),
+          v.multipleOf<number, 2>(2),
+          undefined
+        ),
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ multipleOf: 3 }],
+    });
+    expect(
+      convertAction(
+        convertAction(
+          convertAction(
+            { type: 'number' },
+            v.multipleOf<number, 2>(2),
+            undefined
+          ),
+          v.multipleOf<number, 3>(3),
+          undefined
+        ),
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ multipleOf: 3 }],
+    });
+  });
+
+  test('should preserve existing allOf constraints for multiple of action', () => {
+    expect(
+      convertAction(
+        convertAction(
+          { type: 'number', allOf: [{ minimum: 0 }] },
+          v.multipleOf<number, 2>(2),
+          undefined
+        ),
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ minimum: 0 }, { multipleOf: 3 }],
+    });
+  });
+
+  test('should not duplicate multiple of constraints already in allOf', () => {
+    expect(
+      convertAction(
+        { type: 'number', allOf: [{ multipleOf: 2 }] },
+        v.multipleOf<number, 2>(2),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      allOf: [{ multipleOf: 2 }],
+    });
+  });
+
+  test('should not treat draft 7 ref siblings as multiple of constraints', () => {
+    expect(
+      convertAction(
+        {
+          type: 'number',
+          allOf: [{ $ref: '#/$defs/nonnegative', multipleOf: 2 }],
+        },
+        v.multipleOf<number, 2>(2),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ $ref: '#/$defs/nonnegative', multipleOf: 2 }],
+    });
+  });
+
+  test('should treat draft 2020-12 ref siblings as multiple of constraints', () => {
+    expect(
+      convertAction(
+        {
+          type: 'number',
+          allOf: [{ $ref: '#/$defs/nonnegative', multipleOf: 2 }],
+        },
+        v.multipleOf<number, 2>(2),
+        { target: 'draft-2020-12' }
+      )
+    ).toStrictEqual({
+      type: 'number',
+      allOf: [{ $ref: '#/$defs/nonnegative', multipleOf: 2 }],
+    });
+  });
+
+  test('should not reuse a draft 7 ref sibling in draft 2020-12', () => {
+    const resource = {
+      $id: 'urn:example:legacy',
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      $ref: 'urn:example:nonnegative',
+      multipleOf: 3,
+    };
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2, allOf: [resource] },
+        v.multipleOf<number, 3>(3),
+        { target: 'draft-2020-12' }
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [resource, { multipleOf: 3 }],
+    });
+  });
+
+  test('should reuse a ref sibling with an explicit draft 2020-12 dialect', () => {
+    const resource = {
+      $id: 'urn:example:modern',
+      $schema: 'https://json-schema.org/draft/2020-12/schema',
+      $ref: 'urn:example:nonnegative',
+      multipleOf: 3,
+    };
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2, allOf: [resource] },
+        v.multipleOf<number, 3>(3),
+        { target: 'draft-2020-12' }
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [resource],
+    });
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)
