@@ -432,7 +432,10 @@ export function convertSchema(
           'The "record" schema with a schema for the key that contains a "pipe" cannot be converted to JSON Schema.'
         );
       }
-      if (valibotSchema.key.type !== 'string') {
+      if (
+        valibotSchema.key.type !== 'string' &&
+        valibotSchema.key.type !== 'picklist'
+      ) {
         errors = addError(
           errors,
           `The "record" schema with the "${valibotSchema.key.type}" schema for the key cannot be converted to JSON Schema.`
