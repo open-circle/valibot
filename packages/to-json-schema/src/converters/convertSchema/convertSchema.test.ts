@@ -1365,6 +1365,14 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty enum and picklist schema', () => {
+      for (const schema of [v.enum({}), v.picklist([])]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({ not: {} });
+      }
+    });
+
     test('should convert supported picklist schema for openapi-3.0', () => {
       expect(
         convertSchema(

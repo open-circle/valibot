@@ -564,6 +564,10 @@ export function convertSchema(
         );
         break;
       }
+      if (options.length === 0) {
+        jsonSchema.not = {};
+        break;
+      }
       jsonSchema.enum = options as (number | string)[];
       if (options.every((option) => typeof option === 'string')) {
         jsonSchema.type = 'string';
