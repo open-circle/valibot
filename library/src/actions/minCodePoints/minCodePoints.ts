@@ -122,6 +122,11 @@ export function minCodePoints(
     message,
     '~run'(dataset, config) {
       if (dataset.typed) {
+        // Every code point uses at most two UTF-16 code units. If this lower
+        // bound already satisfies the requirement, no scan is necessary.
+        if (Math.ceil(dataset.value.length / 2) >= this.requirement) {
+          return dataset;
+        }
         const count = _getCodePointCount(dataset.value);
         if (count < this.requirement) {
           _addIssue(this, 'code points', dataset, config, {

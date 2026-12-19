@@ -78,6 +78,10 @@ describe('minCodePoints', () => {
       ]);
     });
 
+    test('for strings whose UTF-16 length proves the minimum', () => {
+      expectNoActionIssue(action, ['1234567890']);
+    });
+
     test('for valid emoji', () => {
       expectNoActionIssue(action, [
         '1️⃣㊙️',
