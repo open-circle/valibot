@@ -259,7 +259,7 @@ describe('convertSchema', () => {
       ).toStrictEqual({
         type: 'string',
         minLength: 1,
-        pattern: '^[+-]?(?:\\d*\\.)?\\d+$',
+        pattern: '^[+-]?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?$',
       });
     });
 

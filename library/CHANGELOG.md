@@ -4,8 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
-- Change `decimal` action to accept scientific notation, as produced when runtimes stringify very large or small numbers
-
+- Change `decimal` action to accept scientific notation, as produced when runtimes stringify very large or small numbers (pull request #1840)
 - Add `rfcTime` validation action to validate RFC 3339 times (pull request #1525)
 - Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
 - Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
