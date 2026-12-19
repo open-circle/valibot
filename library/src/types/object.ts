@@ -142,12 +142,17 @@ type InferEntriesOutput<TEntries extends ObjectEntries | ObjectEntriesAsync> = {
 };
 
 /**
- * Optional entry shape interface.
+ * Optional entry shape type.
+ *
+ * Hint: This is a type alias instead of an interface, because TypeScript can
+ * inline an unexported type alias when it writes a declaration file of a
+ * consumer, but not an unexported interface (error TS4023).
  */
-interface OptionalEntryShape {
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+type OptionalEntryShape = {
   readonly type: 'exact_optional' | 'nullish' | 'optional';
   readonly default: unknown;
-}
+};
 
 /**
  * Optional input keys type.
@@ -206,16 +211,17 @@ type OutputWithQuestionMarks<
     : MarkOptional<TObject, OptionalOutputKeys<TEntries>>;
 
 /**
- * Readonly action shape interface.
+ * Readonly action shape type.
  *
- * Hint: This interface is structurally equivalent to `ReadonlyAction<any>`.
- * We use it instead of `ReadonlyAction<any>` because relating two
- * instantiations of `ReadonlyAction` forces TypeScript to measure the variance
- * of `ReadonlyAction`, which is expensive (see issue #1663).
+ * Hint: This type is structurally equivalent to `ReadonlyAction<any>`. We use
+ * it instead of `ReadonlyAction<any>` because relating two instantiations of
+ * `ReadonlyAction` forces TypeScript to measure the variance of
+ * `ReadonlyAction`, which is expensive (see issue #1663). It is a type alias
+ * instead of an interface, because TypeScript can inline a type alias that is
+ * not exported from the package when it writes a declaration file of a
+ * consumer, but not such an interface (error TS4023).
  */
-export interface ReadonlyActionShape
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  extends BaseTransformation<any, any, never> {
+export type ReadonlyActionShape = {
   /**
    * The action type.
    */
@@ -224,7 +230,8 @@ export interface ReadonlyActionShape
    * The action reference.
    */
   readonly reference: typeof readonly;
-}
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+} & BaseTransformation<any, any, never>;
 
 /**
  * Readonly output keys type.
