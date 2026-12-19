@@ -21,14 +21,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan for vulnerabilities
-        uses: OWASP/cve-lite-cli@93883f6d8e23727abf685a90f7ad2050a0491363 # v1.45.0
+        uses: OWASP/cve-lite-cli@11e1aa070a7ab2fe586d59a73cbc286bb497c396 # v1.47.0
         with:
           path: .
           fail-on: critical
           verbose: 'true'
           sarif: 'true'
       - name: Upload SARIF to GitHub
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always()
         with:
           sarif_file: ${{ github.workspace }}
