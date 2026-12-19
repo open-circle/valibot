@@ -300,6 +300,33 @@ describe('convertAction', () => {
     });
   });
 
+  test('should throw error for format action with a different format', () => {
+    const jsonSchema = convertAction(
+      { type: 'string' },
+      v.email<string>(),
+      undefined
+    );
+    const error =
+      'The "uuid" action is not supported in combination with another format action.';
+    expect(() =>
+      convertAction(jsonSchema, v.uuid<string>(), undefined)
+    ).toThrowError(error);
+  });
+
+  test('should convert format action with the same format', () => {
+    const jsonSchema = convertAction(
+      { type: 'string' },
+      v.email<string>(),
+      undefined
+    );
+    expect(
+      convertAction(jsonSchema, v.rfcEmail<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      format: 'email',
+    });
+  });
+
   test('should convert ends with action', () => {
     expect(
       convertAction(

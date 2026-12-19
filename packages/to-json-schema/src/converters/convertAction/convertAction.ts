@@ -256,6 +256,39 @@ function intersectEnum(
 }
 
 /**
+ * Sets the format restriction, reporting an error if a different format is
+ * already set.
+ *
+ * Hint: JSON Schema only allows a single "format" keyword, so a second,
+ * different format cannot be represented. Reporting an error is preferable
+ * to silently dropping the earlier restriction, similar to how conflicting
+ * regex actions are handled.
+ *
+ * @param jsonSchema The JSON Schema object.
+ * @param format The format to set.
+ * @param actionType The action type, used in the error message.
+ * @param errors The current errors.
+ *
+ * @returns The updated errors.
+ */
+function setFormat(
+  jsonSchema: JsonSchema,
+  format: string,
+  actionType: string,
+  errors: [string, ...string[]] | undefined
+): [string, ...string[]] | undefined {
+  if (!jsonSchema.format) {
+    jsonSchema.format = format;
+  } else if (jsonSchema.format !== format) {
+    errors = addError(
+      errors,
+      `The "${actionType}" action is not supported in combination with another format action.`
+    );
+  }
+  return errors;
+}
+
+/**
  * Converts any supported Valibot action to the JSON Schema format.
  *
  * @param jsonSchema The JSON Schema object.
@@ -322,7 +355,7 @@ export function convertAction(
 
     case 'email':
     case 'rfc_email': {
-      jsonSchema.format = 'email';
+      errors = setFormat(jsonSchema, 'email', valibotAction.type, errors);
       break;
     }
 
@@ -436,28 +469,28 @@ export function convertAction(
     }
 
     case 'ipv4': {
-      jsonSchema.format = 'ipv4';
+      errors = setFormat(jsonSchema, 'ipv4', valibotAction.type, errors);
       break;
     }
 
     case 'ipv6': {
-      jsonSchema.format = 'ipv6';
+      errors = setFormat(jsonSchema, 'ipv6', valibotAction.type, errors);
       break;
     }
 
     case 'iso_date': {
-      jsonSchema.format = 'date';
+      errors = setFormat(jsonSchema, 'date', valibotAction.type, errors);
       break;
     }
 
     case 'iso_date_time':
     case 'iso_timestamp': {
-      jsonSchema.format = 'date-time';
+      errors = setFormat(jsonSchema, 'date-time', valibotAction.type, errors);
       break;
     }
 
     case 'iso_time': {
-      jsonSchema.format = 'time';
+      errors = setFormat(jsonSchema, 'time', valibotAction.type, errors);
       break;
     }
 
@@ -821,12 +854,12 @@ export function convertAction(
     }
 
     case 'url': {
-      jsonSchema.format = 'uri';
+      errors = setFormat(jsonSchema, 'uri', valibotAction.type, errors);
       break;
     }
 
     case 'uuid': {
-      jsonSchema.format = 'uuid';
+      errors = setFormat(jsonSchema, 'uuid', valibotAction.type, errors);
       break;
     }
 
