@@ -577,23 +577,35 @@ export function convertSchema(
     }
 
     case 'union': {
-      jsonSchema.anyOf = valibotSchema.options.map((option) =>
-        convertSchema({}, option as SchemaOrPipe, config, context)
-      );
+      if (valibotSchema.options.length) {
+        jsonSchema.anyOf = valibotSchema.options.map((option) =>
+          convertSchema({}, option as SchemaOrPipe, config, context)
+        );
+      } else {
+        jsonSchema.not = {};
+      }
       break;
     }
 
     case 'variant': {
-      jsonSchema.oneOf = valibotSchema.options.map((option) =>
-        convertSchema({}, option as SchemaOrPipe, config, context)
-      );
+      if (valibotSchema.options.length) {
+        jsonSchema.oneOf = valibotSchema.options.map((option) =>
+          convertSchema({}, option as SchemaOrPipe, config, context)
+        );
+      } else {
+        jsonSchema.not = {};
+      }
       break;
     }
 
     case 'intersect': {
-      jsonSchema.allOf = valibotSchema.options.map((option) =>
-        convertSchema({}, option as SchemaOrPipe, config, context)
-      );
+      if (valibotSchema.options.length) {
+        jsonSchema.allOf = valibotSchema.options.map((option) =>
+          convertSchema({}, option as SchemaOrPipe, config, context)
+        );
+      } else {
+        jsonSchema.not = {};
+      }
       break;
     }
 
