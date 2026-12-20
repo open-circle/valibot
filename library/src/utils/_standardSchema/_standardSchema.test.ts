@@ -54,6 +54,9 @@ describe('_standardSchema', () => {
         },
       ],
     } satisfies StandardFailureResult);
+    const failure = validate(null);
+    expect(failure).toHaveProperty('issues');
+    expect(failure).not.toHaveProperty('value');
     expect(validate(123)).toMatchObject({
       issues: [
         {

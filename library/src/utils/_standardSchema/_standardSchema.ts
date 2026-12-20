@@ -26,7 +26,15 @@ export function _standardSchema<
   schema['~standard'] = {
     version: 1,
     vendor: 'valibot',
-    validate: (value: unknown) => schema['~run']({ value }, getGlobalConfig()),
+    validate: (value: unknown) => {
+      const result = schema['~run']({ value }, getGlobalConfig());
+      const toStandardResult = <T extends { value: unknown; issues?: unknown }>(
+        result: T
+      ) => (result.issues ? { issues: result.issues } : { value: result.value });
+      return result instanceof Promise
+        ? result.then(toStandardResult)
+        : toStandardResult(result);
+    },
   };
   return schema as TSchema;
 }
