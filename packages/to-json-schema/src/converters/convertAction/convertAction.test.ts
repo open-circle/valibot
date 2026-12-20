@@ -300,6 +300,18 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert rfc time action', () => {
+    expect(convertAction({}, v.rfcTime<string>(), undefined)).toStrictEqual({
+      format: 'time',
+    });
+    expect(
+      convertAction({ type: 'string' }, v.rfcTime<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      format: 'time',
+    });
+  });
+
   test('should convert ends with action', () => {
     expect(
       convertAction(

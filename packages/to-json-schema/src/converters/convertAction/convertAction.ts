@@ -149,6 +149,7 @@ type Action =
       string,
       v.ErrorMessage<v.RfcEmailIssue<string>> | undefined
     >
+  | v.RfcTimeAction<string, v.ErrorMessage<v.RfcTimeIssue<string>> | undefined>
   | v.SafeIntegerAction<
       number,
       v.ErrorMessage<v.SafeIntegerIssue<number>> | undefined
@@ -770,6 +771,11 @@ export function convertAction(
           enum: [...new Set(valibotAction.requirement)],
         });
       }
+      break;
+    }
+
+    case 'rfc_time': {
+      jsonSchema.format = 'time';
       break;
     }
 
