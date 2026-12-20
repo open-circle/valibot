@@ -1199,6 +1199,22 @@ describe('convertAction', () => {
     });
   });
 
+  test('should preserve multiple of constraints from previous actions', () => {
+    const jsonSchema = convertAction(
+      { type: 'number' },
+      v.multipleOf<number, 2>(2),
+      undefined
+    );
+
+    expect(
+      convertAction(jsonSchema, v.multipleOf<number, 3>(3), undefined)
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 3,
+      allOf: [{ multipleOf: 2 }],
+    });
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)
