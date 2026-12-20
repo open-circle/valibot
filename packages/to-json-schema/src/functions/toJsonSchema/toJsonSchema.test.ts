@@ -500,6 +500,22 @@ describe('toJsonSchema', () => {
     });
   });
 
+  test('should respect errorMode for a non-string includes requirement', () => {
+    vi.mocked(console.warn).mockClear();
+    const schema = v.pipe(
+      v.array(v.union([v.string(), v.number()])),
+      v.includes('x'),
+      v.includes(1)
+    );
+    const error =
+      'The JSON Schema converter only supports string arguments for the "includes" action.';
+    expect(() => toJsonSchema(schema)).toThrow(error);
+    expect(() => toJsonSchema(schema, { errorMode: 'ignore' })).not.toThrow();
+    expect(console.warn).not.toHaveBeenCalled();
+    toJsonSchema(schema, { errorMode: 'warn' });
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith(error);
+  });
+
   test.each(['warn', 'ignore'] as const)(
     'should omit unsupported nested values in %s mode',
     (errorMode) => {
@@ -547,6 +563,45 @@ describe('toJsonSchema', () => {
           type: 'string',
         }
       );
+    });
+  });
+
+  describe('should combine multiple pattern constraints', () => {
+    test.each(['default', 'warn', 'ignore'] as const)(
+      'for prefix and suffix actions in either order in %s mode',
+      (errorMode) => {
+        vi.mocked(console.warn).mockClear();
+        const config = errorMode === 'default' ? undefined : { errorMode };
+        for (const schema of [
+          v.pipe(v.string(), v.startsWith('INV-'), v.endsWith('.pdf')),
+          v.pipe(v.string(), v.endsWith('.pdf'), v.startsWith('INV-')),
+        ]) {
+          const result = toJsonSchema(schema, config);
+          expect(result.type).toBe('string');
+          expect(result).not.toHaveProperty('pattern');
+          expect(result.allOf).toHaveLength(2);
+          expect(result.allOf).toContainEqual({ pattern: '^INV-' });
+          expect(result.allOf).toContainEqual({ pattern: '\\.pdf$' });
+        }
+        expect(console.warn).not.toHaveBeenCalled();
+      }
+    );
+
+    test('for regex, includes and isoTimeSecond actions', () => {
+      const schema = v.pipe(
+        v.string(),
+        v.regex(/^12/),
+        v.includes(':30'),
+        v.isoTimeSecond()
+      );
+      const result = toJsonSchema(schema);
+      expect(result).not.toHaveProperty('pattern');
+      expect(result.allOf).toHaveLength(3);
+      expect(result.allOf).toContainEqual({ pattern: '^12' });
+      expect(result.allOf).toContainEqual({ pattern: ':30' });
+      expect(result.allOf).toContainEqual({
+        pattern: v.ISO_TIME_SECOND_REGEX.source,
+      });
     });
   });
 
