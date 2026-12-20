@@ -332,6 +332,20 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert rfc date-time action', () => {
+    expect(convertAction({}, v.rfcDateTime<string>(), undefined)).toStrictEqual(
+      {
+        format: 'date-time',
+      }
+    );
+    expect(
+      convertAction({ type: 'string' }, v.rfcDateTime<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      format: 'date-time',
+    });
+  });
+
   test('should convert rfc email action', () => {
     expect(convertAction({}, v.rfcEmail<string>(), undefined)).toStrictEqual({
       format: 'email',
