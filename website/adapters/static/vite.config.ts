@@ -7,7 +7,7 @@ export default extendConfig(baseConfig, () => {
     build: {
       ssr: true,
       rollupOptions: {
-        input: ['src/entry.ssr.tsx', '@qwik-city-plan'],
+        input: ['src/entry.ssr.tsx', 'src/@qwik-city-plan.ts'],
       },
     },
     plugins: [
