@@ -4,6 +4,7 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Add translations for `rfcDateTime` action (pull request #1833)
 - Add translations for `rfcTime` action (pull request #1525)
 - Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count (pull request #1806)
 - Fix French (fr) `words`, `minWords`, `maxWords` and `notWords` messages to use the plural "Mots invalides" (pull request #1823)

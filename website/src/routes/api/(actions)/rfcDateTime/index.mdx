@@ -1,0 +1,76 @@
+---
+title: rfcDateTime
+description: Creates an RFC 3339 date-time validation action.
+source: /actions/rfcDateTime/rfcDateTime.ts
+contributors:
+  - WeiBneed
+---
+
+import { ApiList, Link, Property } from '~/components';
+import { properties } from './properties';
+
+# rfcDateTime
+
+Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) date-time validation action.
+
+Format: `yyyy-mm-dd(T|t)hh:mm:ss[.fraction](Z|z|±hh:mm)`
+
+```ts
+const Action = v.rfcDateTime<TInput, TMessage>(message);
+```
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Parameters
+
+- `message` <Property {...properties.message} />
+
+### Explanation
+
+With `rfcDateTime` you can validate the formatting of a string. If the input is not an RFC date-time, you can use `message` to customize the error message.
+
+> The fraction can have any number of digits, the `T` or `t` separator is case-insensitive, and the `Z`, `z`, or `±hh:mm` UTC offset is required. This follows the RFC 3339 date-time syntax used by JSON Schema and OpenAPI; see the regex limitations below for calendar days and leap seconds.
+>
+> The regex used cannot validate the maximum number of days based on year and month (for example, `2023-06-31T00:00:00Z` is valid although June has only 30 days), and leap seconds like `2023-06-30T23:59:60Z` are not supported.
+>
+> If you are interested in an action that validates an ISO date-time without a UTC offset or a looser ISO/PostgreSQL timestamp format, please use the <Link href="../isoDateTime/">`isoDateTime`</Link>, <Link href="../isoDateTimeSecond/">`isoDateTimeSecond`</Link>, or <Link href="../isoTimestamp/">`isoTimestamp`</Link> action instead.
+
+## Returns
+
+- `Action` <Property {...properties.Action} />
+
+## Examples
+
+The following examples show how `rfcDateTime` can be used.
+
+### RFC date-time schema
+
+Schema to validate an RFC date-time.
+
+```ts
+import * as v from 'valibot';
+
+const RfcDateTimeSchema = v.pipe(
+  v.string(),
+  v.rfcDateTime('The date-time is badly formatted.')
+);
+```
+
+## Related
+
+The following APIs can be combined with `rfcDateTime`.
+
+### Schemas
+
+<ApiList items={['any', 'custom', 'string']} />
+
+### Methods
+
+<ApiList items={['pipe']} />
+
+### Utils
+
+<ApiList items={['isOfKind', 'isOfType']} />

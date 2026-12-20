@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Ibyinjizwa bitemewe: hakiriwe ${issue.received}`,
     rawTransformAsync: (issue) => `Ibyinjizwa bitemewe: hakiriwe ${issue.received}`,
     regex:             (issue) => `Regex itemewe: hari hitezwe ${issue.expected} ariko hakiriwe ${issue.received}`,
+    rfcDateTime:       (issue) => `Itariki n'isaha bitemewe: hakiriwe ${issue.received}`,
     rfcEmail:          (issue) => `Imeri itemewe: hakiriwe ${issue.received}`,
     rfcTime:           (issue) => `Isaha itemewe: hakiriwe ${issue.received}`,
     safeInteger:       (issue) => `Safe integer itemewe: hakiriwe ${issue.received}`,
