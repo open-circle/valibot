@@ -22,7 +22,8 @@ import zod4PackageJson from './zod/v4/package.json?raw';
  * Code editor that converts Zod schemas to Valibot using our codemod.
  */
 export const CodemodEditor = component$(() => {
-  // Use model and copied signals
+  // Use code, model and copied signals
+  const code = useSignal(zodCode);
   const model = useSignal<NoSerialize<monaco.editor.ITextModel>>();
   const copied = useResetSignal(false);
 
@@ -83,7 +84,7 @@ export const CodemodEditor = component$(() => {
     <div class="relative flex aspect-square sm:aspect-video">
       <CodeEditor
         class="border-y-2 border-slate-200 lg:rounded-3xl lg:border-[3px] dark:border-slate-800"
-        value={{ value: zodCode }}
+        value={code}
         model={model}
       />
       <div class="absolute top-10 right-10 z-10 flex gap-6">
