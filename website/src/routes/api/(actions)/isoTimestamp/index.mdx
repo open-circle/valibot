@@ -6,14 +6,14 @@ contributors:
   - fabian-hiller
 ---
 
-import { ApiList, Property } from '~/components';
+import { ApiList, Link, Property } from '~/components';
 import { properties } from './properties';
 
 # isoTimestamp
 
 Creates an [ISO timestamp](https://en.wikipedia.org/wiki/ISO_8601) validation action.
 
-Formats: `yyyy-mm-ddThh:mm:ss.sssZ`, `yyyy-mm-ddThh:mm:ss.sss±hh:mm`, `yyyy-mm-ddThh:mm:ss.sss±hhmm`
+Formats: `yyyy-mm-ddThh:mm:ss.sssZ`, `yyyy-mm-ddThh:mm:ss.sss±hh:mm`, `yyyy-mm-ddThh:mm:ss.sss±hhmm`, `yyyy-mm-ddThh:mm:ss.sss±hh`
 
 > To support timestamps with lower or higher accuracy, the millisecond specification can be removed or contain up to 9 digits.
 
@@ -39,6 +39,8 @@ const Action = v.isoTimestamp<TInput, TMessage>(message);
 ### Explanation
 
 With `isoTimestamp` you can validate the formatting of a string. If the input is not an ISO timestamp, you can use `message` to customize the error message.
+
+> Use <Link href="../rfcDateTime/">`rfcDateTime`</Link> to check RFC 3339 date-time syntax. It requires a `T` or `t` separator and a colon in numeric offsets (e.g., `+02:00`). It also accepts lowercase `z` and any number of fractional digits.
 
 ## Returns
 

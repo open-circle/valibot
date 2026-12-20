@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Неправильні дані: отримано ${issue.received}`,
     rawTransformAsync: (issue) => `Неправильні дані: отримано ${issue.received}`,
     regex:             (issue) => `Неправильний формат: очікувалося ${issue.expected}, але отримано ${issue.received}`,
+    rfcDateTime:       (issue) => `Неправильна дата і час: отримано ${issue.received}`,
     rfcEmail:          (issue) => `Неправильний email: отримано ${issue.received}`,
     rfcTime:           (issue) => `Неправильний час: отримано ${issue.received}`,
     safeInteger:       (issue) => `Неправильне безпечне ціле число: отримано ${issue.received}`,

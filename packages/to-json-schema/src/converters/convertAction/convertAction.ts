@@ -149,6 +149,10 @@ type Action =
     >
   | v.OctalAction<string, v.ErrorMessage<v.OctalIssue<string>> | undefined>
   | v.RegexAction<string, v.ErrorMessage<v.RegexIssue<string>> | undefined>
+  | v.RfcDateTimeAction<
+      string,
+      v.ErrorMessage<v.RfcDateTimeIssue<string>> | undefined
+    >
   | v.RfcEmailAction<
       string,
       v.ErrorMessage<v.RfcEmailIssue<string>> | undefined
@@ -458,7 +462,8 @@ export function convertAction(
       break;
     }
 
-    case 'iso_timestamp': {
+    case 'iso_timestamp':
+    case 'rfc_date_time': {
       jsonSchema.format = 'date-time';
       break;
     }

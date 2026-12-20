@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `無効な入力: ${issue.received} を受け取りました`,
     rawTransformAsync: (issue) => `無効な入力: ${issue.received} を受け取りました`,
     regex:             (issue) => `無効なフォーマット: ${issue.expected} を期待しましたが、 ${issue.received} を受け取りました`,
+    rfcDateTime:       (issue) => `無効な日時: ${issue.received} を受け取りました`,
     rfcEmail:          (issue) => `無効なメールアドレス: ${issue.received} を受け取りました`,
     rfcTime:           (issue) => `無効な時刻: ${issue.received} を受け取りました`,
     safeInteger:       (issue) => `無効な安全な整数: ${issue.received} を受け取りました`,

@@ -94,6 +94,7 @@ const language: Language = {
     rawTransform:      (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
     rawTransformAsync: (issue) => `Ungültige Eingabe: ${issue.received} erhalten`,
     regex:             (issue) => `Ungültiges Format: ${issue.expected} erwartet aber ${issue.received} erhalten`,
+    rfcDateTime:       (issue) => `Ungültige Datums-Zeit: ${issue.received} erhalten`,
     rfcEmail:          (issue) => `Ungültige E-Mail: ${issue.received} erhalten`,
     rfcTime:           (issue) => `Ungültige Zeit: ${issue.received} erhalten`,
     safeInteger:       (issue) => `Ungültige sichere Ganzzahl: ${issue.received} erhalten`,

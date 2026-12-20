@@ -106,6 +106,7 @@ This package is particularly popular for:
 | `notValues`         | ⚠️     | Only JSON compatible values are supported              |
 | `octal`             | ✅     |                                                        |
 | `regex`             | ⚠️     | RegExp flags are not supported in JSON Schema          |
+| `rfcDateTime`       | ✅     |                                                        |
 | `rfcEmail`          | ✅     |                                                        |
 | `rfcTime`           | ✅     |                                                        |
 | `safeInteger`       | ✅     |                                                        |

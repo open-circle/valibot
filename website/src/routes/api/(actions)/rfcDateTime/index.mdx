@@ -1,0 +1,76 @@
+---
+title: rfcDateTime
+description: Creates an RFC 3339 date-time validation action.
+source: /actions/rfcDateTime/rfcDateTime.ts
+contributors:
+  - onlineopti
+---
+
+import { ApiList, Link, Property } from '~/components';
+import { properties } from './properties';
+
+# rfcDateTime
+
+Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6) date-time validation action.
+
+Format: `yyyy-mm-dd(T|t)hh:mm:ss[.fraction](Z|z|±hh:mm)`
+
+```ts
+const Action = v.rfcDateTime<TInput, TMessage>(message);
+```
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Parameters
+
+- `message` <Property {...properties.message} />
+
+### Explanation
+
+Use `rfcDateTime` to check the RFC 3339 date-time syntax used by JSON Schema and OpenAPI. You can use `message` to customize the error message.
+
+Separate the date and time with `T` or `t`. Seconds and a UTC offset (`Z`, `z`, or `±hh:mm`) are required. The optional fractional part consists of a decimal point followed by one or more digits.
+
+> This action checks the format only. It accepts `2026-02-29T00:00:00Z` even though 2026 is not a leap year. It rejects [leap seconds](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.8) such as `1990-12-31T23:59:60Z`.
+>
+> For date-times without a UTC offset, use <Link href="../isoDateTime/">`isoDateTime`</Link> for minute precision or <Link href="../isoDateTimeSecond/">`isoDateTimeSecond`</Link> for second precision. For timestamps with a space separator or offsets such as `+02` or `+0200`, use <Link href="../isoTimestamp/">`isoTimestamp`</Link>.
+
+## Returns
+
+- `Action` <Property {...properties.Action} />
+
+## Examples
+
+The following examples show how `rfcDateTime` can be used.
+
+### RFC date-time schema
+
+Numeric UTC offsets must include a colon between the hours and minutes.
+
+```ts
+import * as v from 'valibot';
+
+const RfcDateTimeSchema = v.pipe(
+  v.string(),
+  v.rfcDateTime('The date-time is badly formatted.')
+);
+```
+
+## Related
+
+The following APIs can be combined with `rfcDateTime`.
+
+### Schemas
+
+<ApiList items={['any', 'custom', 'string']} />
+
+### Methods
+
+<ApiList items={['pipe']} />
+
+### Utils
+
+<ApiList items={['isOfKind', 'isOfType']} />
