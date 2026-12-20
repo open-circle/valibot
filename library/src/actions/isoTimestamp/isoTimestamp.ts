@@ -70,6 +70,7 @@ export interface IsoTimestampAction<
  * - yyyy-mm-ddThh:mm:ss.sssZ
  * - yyyy-mm-ddThh:mm:ss.sss±hh:mm
  * - yyyy-mm-ddThh:mm:ss.sss±hhmm
+ * - yyyy-mm-ddThh:mm:ss.sss±hh
  *
  * Hint: To support timestamps with lower or higher accuracy, the millisecond
  * specification can be removed or contain up to 9 digits.
@@ -84,9 +85,9 @@ export interface IsoTimestampAction<
  * Hint: The regex also allows a space before the UTC offset (e.g., " +00:00")
  * to support PostgreSQL's `timestamptz` output format.
  *
- * Hint: If you are interested in an action that strictly validates RFC 3339
- * date-time strings (OpenAPI `format: date-time`), please use the `rfcDateTime`
- * action instead.
+ * Hint: Use `rfcDateTime` to check RFC 3339 date-time syntax. It requires
+ * a `T` or `t` separator and a colon in numeric offsets (e.g., `+02:00`).
+ * It also accepts lowercase `z` and any number of fractional digits.
  *
  * @returns An ISO timestamp action.
  */
@@ -118,9 +119,9 @@ export function isoTimestamp<TInput extends string>(): IsoTimestampAction<
  * Hint: The regex also allows a space before the UTC offset (e.g., " +00:00")
  * to support PostgreSQL's `timestamptz` output format.
  *
- * Hint: If you are interested in an action that strictly validates RFC 3339
- * date-time strings (OpenAPI `format: date-time`), please use the `rfcDateTime`
- * action instead.
+ * Hint: Use `rfcDateTime` to check RFC 3339 date-time syntax. It requires
+ * a `T` or `t` separator and a colon in numeric offsets (e.g., `+02:00`).
+ * It also accepts lowercase `z` and any number of fractional digits.
  *
  * @param message The error message.
  *

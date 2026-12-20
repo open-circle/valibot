@@ -66,18 +66,19 @@ export interface RfcDateTimeAction<
  * Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6)
  * date-time validation action.
  *
- * Format: yyyy-mm-ddThh:mm:ss[.fraction](Z|±hh:mm)
+ * Format: yyyy-mm-dd(T|t)hh:mm:ss[.fraction](Z|z|±hh:mm)
  *
- * Hint: The fraction can have any number of digits, the `T` or `t` separator
- * is case-insensitive, and the `Z`, `z`, or `±hh:mm` UTC offset is required.
+ * Hint: JSON Schema and OpenAPI use RFC 3339 for the `date-time` format.
+ * Seconds and a UTC offset are required. The optional fractional part
+ * consists of a decimal point followed by one or more digits.
  *
- * Hint: The regex used cannot validate the maximum number of days based on
- * year and month (e.g., "2023-06-31T00:00:00Z" is valid although June has only
- * 30 days). Leap seconds like "2023-06-30T23:59:60Z" are also not supported.
+ * Hint: This action checks the format only. It accepts `2026-02-29T00:00:00Z`
+ * even though 2026 is not a leap year. It rejects leap seconds such as
+ * `1990-12-31T23:59:60Z`.
  *
- * Hint: If you are interested in an action that validates ISO 8601 timestamps
- * with spaces or optional offset formatting (e.g. PostgreSQL's `timestamptz`),
- * please use the `isoTimestamp` action instead.
+ * Hint: For date-times without a UTC offset, use `isoDateTime` (minutes)
+ * or `isoDateTimeSecond` (seconds). For timestamps with a space separator
+ * or offsets such as `+02` or `+0200`, use `isoTimestamp`.
  *
  * @returns An RFC date-time action.
  */
@@ -90,18 +91,19 @@ export function rfcDateTime<TInput extends string>(): RfcDateTimeAction<
  * Creates an [RFC 3339](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6)
  * date-time validation action.
  *
- * Format: yyyy-mm-ddThh:mm:ss[.fraction](Z|±hh:mm)
+ * Format: yyyy-mm-dd(T|t)hh:mm:ss[.fraction](Z|z|±hh:mm)
  *
- * Hint: The fraction can have any number of digits, the `T` or `t` separator
- * is case-insensitive, and the `Z`, `z`, or `±hh:mm` UTC offset is required.
+ * Hint: JSON Schema and OpenAPI use RFC 3339 for the `date-time` format.
+ * Seconds and a UTC offset are required. The optional fractional part
+ * consists of a decimal point followed by one or more digits.
  *
- * Hint: The regex used cannot validate the maximum number of days based on
- * year and month (e.g., "2023-06-31T00:00:00Z" is valid although June has only
- * 30 days). Leap seconds like "2023-06-30T23:59:60Z" are also not supported.
+ * Hint: This action checks the format only. It accepts `2026-02-29T00:00:00Z`
+ * even though 2026 is not a leap year. It rejects leap seconds such as
+ * `1990-12-31T23:59:60Z`.
  *
- * Hint: If you are interested in an action that validates ISO 8601 timestamps
- * with spaces or optional offset formatting (e.g. PostgreSQL's `timestamptz`),
- * please use the `isoTimestamp` action instead.
+ * Hint: For date-times without a UTC offset, use `isoDateTime` (minutes)
+ * or `isoDateTimeSecond` (seconds). For timestamps with a space separator
+ * or offsets such as `+02` or `+0200`, use `isoTimestamp`.
  *
  * @param message The error message.
  *

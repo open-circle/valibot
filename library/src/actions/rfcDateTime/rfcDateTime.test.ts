@@ -143,20 +143,39 @@ describe('rfcDateTime', () => {
       ]);
     });
 
+    test('for missing or double separators', () => {
+      expectActionIssue(action, baseIssue, [
+        '202607-15T14:30:00Z',
+        '2026-0715T14:30:00Z',
+        '2026-07-1514:30:00Z',
+        '2026-07-15T1430:00Z',
+        '2026-07-15T14:3000Z',
+        '2026--07-15T14:30:00Z',
+        '2026-07-15TT14:30:00Z',
+        '2026-07-15T14::30:00Z',
+        '2026-07-15T14:30:00..123Z',
+        '2026-07-15T14:30:00ZZ',
+      ]);
+    });
+
     test('for wrong separators', () => {
       expectActionIssue(action, baseIssue, [
         '2026-07-15 14:30:00Z',
         '2026-07-15_14:30:00Z',
+        '2026-07-15A14:30:00Z',
         '2026/07/15T14:30:00Z',
         '2026.07.15T14:30:00Z',
         '20260715T143000Z',
         '2026-07-15T14.30.00Z',
+        '2026-07-15T14-30-00Z',
       ]);
     });
 
     test('for invalid year', () => {
       expectActionIssue(action, baseIssue, [
         '-07-15T14:30:00Z', // 0 digits
+        '2-07-15T14:30:00Z', // 1 digit
+        '26-07-15T14:30:00Z', // 2 digits
         '202-07-15T14:30:00Z', // 3 digits
         '20260-07-15T14:30:00Z', // 5 digits
       ]);
@@ -169,6 +188,7 @@ describe('rfcDateTime', () => {
         '2026-007-15T14:30:00Z', // 3 digits
         '2026-00-15T14:30:00Z', // 00
         '2026-13-15T14:30:00Z', // 13
+        '2026-99-15T14:30:00Z', // 99
       ]);
     });
 
@@ -179,6 +199,7 @@ describe('rfcDateTime', () => {
         '2026-07-015T14:30:00Z', // 3 digits
         '2026-07-00T14:30:00Z', // 00
         '2026-07-32T14:30:00Z', // 32
+        '2026-07-99T14:30:00Z', // 99
       ]);
     });
 
@@ -212,11 +233,12 @@ describe('rfcDateTime', () => {
       ]);
     });
 
-    test('for leap seconds', () => {
+    test('for the same leap second at different UTC offsets', () => {
+      // RFC 3339 §5.8 gives the UTC and -08:00 examples.
       expectActionIssue(action, baseIssue, [
-        '2026-06-30T23:59:60Z',
-        '2026-06-30T01:29:60+01:30',
-        '2026-06-30T15:59:60-08:00',
+        '1990-12-31T23:59:60Z',
+        '1991-01-01T01:29:60+01:30', // 90 minutes ahead of UTC, already January 1
+        '1990-12-31T15:59:60-08:00',
       ]);
     });
 
@@ -225,7 +247,6 @@ describe('rfcDateTime', () => {
         '2026-07-15T14:30:00.Z', // 0 digits
         '2026-07-15T14:30:00.1.2Z', // 2 fractions
         '2026-07-15T14:30:00,123Z', // comma
-        '2026-07-15T14:30:00.123', // missing offset
       ]);
     });
 
@@ -235,6 +256,7 @@ describe('rfcDateTime', () => {
         '2026-07-15T14:30:00+02', // missing minutes
         '2026-07-15T14:30:0002:00', // missing sign
         '2026-07-15T14:30:00+2:00', // 1 digit hour
+        '2026-07-15T14:30:00+02:0', // 1 digit minute
         '2026-07-15T14:30:00+24:00', // hour out of range
         '2026-07-15T14:30:00+00:60', // minute out of range
         '2026-07-15T14:30:00Z+00:00', // Z and offset

@@ -6,6 +6,7 @@ All notable changes to the library will be documented in this file.
 
 - Add Maestro support to `creditCard` validation action (pull request #1836)
 - Add `rfcTime` validation action to validate RFC 3339 times (pull request #1525)
+- Add `rfcDateTime` validation action to validate RFC 3339 date-time strings (pull request #1829)
 - Fix `multipleOf` action to return an issue instead of throwing a `RangeError` for a divisor of `0n` (pull request #1692)
 - Fix `arrayAsync` schema to validate empty slots in sparse arrays as `undefined` (pull request #1782)
 - Fix `checkItemsAsync` action to check empty slots in sparse arrays as `undefined` (pull request #1813)
