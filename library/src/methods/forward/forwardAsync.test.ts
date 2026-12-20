@@ -8,6 +8,22 @@ import type { PartialDataset, SuccessDataset } from '../../types/index.ts';
 import { forwardAsync } from './forwardAsync.ts';
 
 describe('forwardAsync', () => {
+  test('should stop at an inherited path segment', async () => {
+    const prototype = { nested: { name: 'inherited' } };
+    type Input = typeof prototype;
+    const action = forwardAsync<Input, CheckIssue<Input>, ['nested', 'name']>(
+      check(() => false),
+      ['nested', 'name']
+    );
+    const result = await action['~run'](
+      { typed: true, value: Object.create(prototype) },
+      {}
+    );
+    expect(result.issues?.[0].path).toMatchObject([
+      { key: 'nested', value: undefined },
+    ]);
+  });
+
   test('should forward issues to end of path list', async () => {
     const input = { nested: [{ key: 'value_1' }, { key: 'value_2' }] };
     type Input = typeof input;

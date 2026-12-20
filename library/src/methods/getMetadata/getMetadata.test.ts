@@ -5,6 +5,31 @@ import { pipe } from '../pipe/index.ts';
 import { getMetadata } from './getMetadata.ts';
 
 describe('getMetadata', () => {
+  test('should preserve a declared __proto__ key', () => {
+    const key = '__proto__';
+    const field = string();
+    const output = getMetadata(pipe(field, metadata({ [key]: 'value' })));
+    expect(Object.getOwnPropertyDescriptor(output, key)?.value).toEqual(
+      'value'
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
+  test('should merge own enumerable keys from later metadata blocks', () => {
+    const symbol = Symbol('metadata');
+    const later = { ['__proto__']: 'last', [symbol]: 2 };
+    Object.defineProperty(later, 'hidden', { value: true });
+    const output = getMetadata(
+      pipe(string(), metadata({ [symbol]: 1 }), metadata(later))
+    );
+    expect(Reflect.ownKeys(output)).toEqual(['__proto__', symbol]);
+    expect(output[symbol]).toBe(2);
+    expect(Object.getOwnPropertyDescriptor(output, '__proto__')?.value).toBe(
+      'last'
+    );
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype);
+  });
+
   describe('should return empty object', () => {
     test('for schema without pipe', () => {
       expect(getMetadata(string())).toStrictEqual({});

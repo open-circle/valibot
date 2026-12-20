@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { transform } from '../../actions/index.ts';
+import { pipe } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
 import { number, type NumberIssue } from '../number/index.ts';
@@ -9,6 +11,26 @@ import { record, type RecordSchema } from './record.ts';
 import type { RecordIssue } from './types.ts';
 
 describe('record', () => {
+  test('should filter raw __proto__ keys and preserve transformed ones', () => {
+    const key = '__proto__';
+    const schema = record(
+      pipe(
+        string(),
+        transform(() => key)
+      ),
+      string()
+    );
+    const result = schema['~run'](
+      { value: { source: 'kept', [key]: 'filtered' } },
+      {}
+    );
+    expect(result.issues).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result.value, key)?.value).toEqual(
+      'kept'
+    );
+    expect(Object.getPrototypeOf(result.value)).toBe(Object.prototype);
+  });
+
   describe('should return schema record', () => {
     const key = string();
     type Key = typeof key;

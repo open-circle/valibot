@@ -6,10 +6,24 @@ import type {
   MinValueIssue,
 } from '../../actions';
 import type { NumberIssue, StringIssue } from '../../schemas';
+import { object, string } from '../../schemas/index.ts';
 import type { ArrayPathItem, ObjectPathItem, SetPathItem } from '../../types';
 import { flatten } from './flatten.ts';
 
 describe('flatten', () => {
+  test('should group messages under an own __proto__ path', () => {
+    const key = '__proto__';
+    const schema = object({ [key]: string('Expected text') });
+    const result = schema['~run']({ value: { [key]: 1 } }, {});
+    const [issue] = result.issues!;
+    const nested = flatten([issue, issue]).nested!;
+    expect(Object.getOwnPropertyDescriptor(nested, key)?.value).toEqual([
+      'Expected text',
+      'Expected text',
+    ]);
+    expect(Object.getPrototypeOf(nested)).toBe(Object.prototype);
+  });
+
   const commonIssueInfo = {
     abortEarly: undefined,
     abortPipeEarly: undefined,

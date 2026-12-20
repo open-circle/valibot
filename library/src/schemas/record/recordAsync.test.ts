@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { transform } from '../../actions/index.ts';
+import { pipe } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import {
   expectNoSchemaIssueAsync,
@@ -12,6 +14,26 @@ import { recordAsync, type RecordSchemaAsync } from './recordAsync.ts';
 import type { RecordIssue } from './types.ts';
 
 describe('recordAsync', () => {
+  test('should filter raw __proto__ keys and preserve transformed ones', async () => {
+    const key = '__proto__';
+    const schema = recordAsync(
+      pipe(
+        string(),
+        transform(() => key)
+      ),
+      string()
+    );
+    const result = await schema['~run'](
+      { value: { source: 'kept', [key]: 'filtered' } },
+      {}
+    );
+    expect(result.issues).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(result.value, key)?.value).toEqual(
+      'kept'
+    );
+    expect(Object.getPrototypeOf(result.value)).toBe(Object.prototype);
+  });
+
   describe('should return schema record', () => {
     const key = string();
     type Key = typeof key;

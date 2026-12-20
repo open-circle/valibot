@@ -10,6 +10,7 @@ import type {
 import {
   _addIssue,
   _isValidObjectKey,
+  _setObjectKey,
   _standardSchema,
 } from '../../utils/index.ts';
 import type { record } from './record.ts';
@@ -232,7 +233,7 @@ export function recordAsync(
           // If key is typed, add entry to dataset
           if (keyDataset.typed) {
             // @ts-expect-error
-            dataset.value[keyDataset.value] = valueDataset.value;
+            _setObjectKey(dataset.value, keyDataset.value, valueDataset.value);
           }
         }
 
