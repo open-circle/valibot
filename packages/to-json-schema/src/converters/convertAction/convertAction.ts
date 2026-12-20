@@ -56,6 +56,7 @@ type Action =
       v.ErrorMessage<v.IncludesIssue<string, string>> | undefined
     >
   | v.IntegerAction<number, v.ErrorMessage<v.IntegerIssue<number>> | undefined>
+  | v.IpAction<string, v.ErrorMessage<v.IpIssue<string>> | undefined>
   | v.Ipv4Action<string, v.ErrorMessage<v.Ipv4Issue<string>> | undefined>
   | v.Ipv6Action<string, v.ErrorMessage<v.Ipv6Issue<string>> | undefined>
   | v.IsoDateAction<string, v.ErrorMessage<v.IsoDateIssue<string>> | undefined>
@@ -293,6 +294,7 @@ export function convertAction(
     case 'hash':
     case 'hexadecimal':
     case 'hex_color':
+    case 'ip':
     case 'isrc':
     case 'iso_time_second':
     case 'iso_week':
