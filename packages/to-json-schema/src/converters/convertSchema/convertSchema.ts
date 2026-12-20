@@ -426,16 +426,22 @@ export function convertSchema(
     }
 
     case 'record': {
-      if (config?.target === 'openapi-3.0' && 'pipe' in valibotSchema.key) {
+      const keySchema = valibotSchema.key as Schema;
+      if (config?.target === 'openapi-3.0' && 'pipe' in keySchema) {
         errors = addError(
           errors,
           'The "record" schema with a schema for the key that contains a "pipe" cannot be converted to JSON Schema.'
         );
       }
-      if (valibotSchema.key.type !== 'string') {
+      if (
+        keySchema.type !== 'string' &&
+        (keySchema.type !== 'picklist' ||
+          config?.target === 'openapi-3.0' ||
+          !keySchema.options.every((option) => typeof option === 'string'))
+      ) {
         errors = addError(
           errors,
-          `The "record" schema with the "${valibotSchema.key.type}" schema for the key cannot be converted to JSON Schema.`
+          `The "record" schema with the "${keySchema.type}" schema for the key cannot be converted to JSON Schema.`
         );
       }
 
@@ -443,12 +449,15 @@ export function convertSchema(
 
       // propertyNames is not supported in OpenAPI 3.0
       if (config?.target !== 'openapi-3.0') {
-        jsonSchema.propertyNames = convertSchema(
-          {},
-          valibotSchema.key as SchemaOrPipe,
-          config,
-          context
-        );
+        const propertyNames = convertSchema({}, keySchema, config, context);
+        if (propertyNames.enum?.length) {
+          propertyNames.enum = [...new Set(propertyNames.enum)];
+        } else if (propertyNames.enum) {
+          // An empty enum is invalid, so reject every key with "not".
+          delete propertyNames.enum;
+          propertyNames.not = {};
+        }
+        jsonSchema.propertyNames = propertyNames;
       }
 
       jsonSchema.additionalProperties = convertSchema(
