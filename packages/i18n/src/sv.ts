@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Ogiltig indata: Fick ${issue.received}`,
     regex:             (issue) => `Ogiltigt format: Förväntade ${issue.expected}, men fick ${issue.received}`,
     rfcEmail:          (issue) => `Ogiltig e-post: Fick ${issue.received}`,
+    rfcTime:           (issue) => `Ogiltig tid: Fick ${issue.received}`,
     safeInteger:       (issue) => `Ogiltigt säkert heltal: Fick ${issue.received}`, 
     size:              (issue) => `Ogiltig storlek: Förväntade ${issue.expected}, men fick ${issue.received}`,
     slug:              (issue) => `Ogiltig slug: Fick ${issue.received}`,

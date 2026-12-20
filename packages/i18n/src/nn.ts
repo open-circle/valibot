@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Ugyldig inndata: Mottok ${issue.received}`,
     regex:             (issue) => `Ugyldig format: Forventa ${issue.expected}, men mottok ${issue.received}`,
     rfcEmail:          (issue) => `Ugyldig e-post: Mottok ${issue.received}`,
+    rfcTime:           (issue) => `Ugyldig tid: Mottok ${issue.received}`,
     safeInteger:       (issue) => `Ugyldig sikkert heiltal: Mottok ${issue.received}`,
     size:              (issue) => `Ugyldig storleik: Forventa ${issue.expected}, men mottok ${issue.received}`,
     slug:              (issue) => `Ugyldig slug: Mottok ${issue.received}`,

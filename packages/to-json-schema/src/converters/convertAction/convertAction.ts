@@ -153,6 +153,7 @@ type Action =
       string,
       v.ErrorMessage<v.RfcEmailIssue<string>> | undefined
     >
+  | v.RfcTimeAction<string, v.ErrorMessage<v.RfcTimeIssue<string>> | undefined>
   | v.SafeIntegerAction<
       number,
       v.ErrorMessage<v.SafeIntegerIssue<number>> | undefined
@@ -788,6 +789,11 @@ export function convertAction(
       } else {
         jsonSchema.pattern = valibotAction.requirement.source;
       }
+      break;
+    }
+
+    case 'rfc_time': {
+      jsonSchema.format = 'time';
       break;
     }
 

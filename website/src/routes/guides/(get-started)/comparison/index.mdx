@@ -25,7 +25,7 @@ This can make a big difference, especially for client-side validation, as it red
 
 {/* prettier-ignore */}
 ```ts
-import * as v from 'valibot'; // 1.37 kB
+import * as v from 'valibot'; // 1.4 kB
 
 const LoginSchema = v.object({
   email: v.pipe(
@@ -43,11 +43,11 @@ const LoginSchema = v.object({
 
 ### Comparison with Zod
 
-For example, to validate a simple login form, [Zod](https://zod.dev/) requires [17.7 kB with esbuild](https://bundlejs.com/?q=zod&treeshake=%5B%7B+object%2Cstring+%7D%5D) and 15.18 kB with Rolldown, whereas Valibot requires only [1.37 kB](https://bundlejs.com/?q=valibot&treeshake=%5B%7B+email%2CminLength%2CnonEmpty%2Cobject%2Cstring%2Cpipe+%7D%5D). That's a 90 % reduction in bundle size. This is due to the fact that Zod's functions have several methods with additional functionalities, that cannot be easily removed by current bundlers when they are not executed in your source code.
+For example, to validate a simple login form, [Zod](https://zod.dev/) requires [25 kB with esbuild](https://bundlejs.com/?q=zod&treeshake=%5B%7B+object%2Cstring+%7D%5D) and 22.7 kB with Rolldown, whereas Valibot requires only [1.4 kB](https://bundlejs.com/?q=valibot&treeshake=%5B%7B+email%2CminLength%2CnonEmpty%2Cobject%2Cstring%2Cpipe+%7D%5D). That's a 94 % reduction in bundle size. This is due to the fact that Zod's functions have several methods with additional functionalities, that cannot be easily removed by current bundlers when they are not executed in your source code.
 
 {/* prettier-ignore */}
 ```ts
-// 17.7 kB with esbuild and 15.18 kB with Rolldown
+// 25 kB with esbuild and 22.7 kB with Rolldown
 import * as z from 'zod'; 
 
 const LoginSchema = z.object({
@@ -60,11 +60,11 @@ const LoginSchema = z.object({
 });
 ```
 
-Zod v4 also introduces Zod Mini, a tree-shakable, functional variant aimed at reducing bundle size. For the same login form, Zod Mini requires approximately [6.88 kB with esbuild](https://bundlejs.com/?q=zod%2Fmini&treeshake=%5B%7B+check%2Cemail%2CminLength%2Cobject%2Cstring+%7D%5D) and 3.94 kB with Rolldown, still about 3 to 5x larger than Valibot's [1.37 kB](https://bundlejs.com/?q=valibot&treeshake=%5B%7B+email%2CminLength%2CnonEmpty%2Cobject%2Cstring%2Cpipe+%7D%5D), representing a ~73 % reduction when using Valibot over Zod Mini.
+Zod v4 also introduces Zod Mini, a tree-shakable, functional variant aimed at reducing bundle size. For the same login form, Zod Mini requires approximately [5.05 kB with esbuild](https://bundlejs.com/?q=zod%2Fmini&treeshake=%5B%7B+check%2Cemail%2CminLength%2Cobject%2Cstring+%7D%5D) and 4.96 kB with Rolldown, still about 3.5x larger than Valibot's [1.4 kB](https://bundlejs.com/?q=valibot&treeshake=%5B%7B+email%2CminLength%2CnonEmpty%2Cobject%2Cstring%2Cpipe+%7D%5D), representing a ~72 % reduction when using Valibot over Zod Mini.
 
 {/* prettier-ignore */}
 ```ts
-// 6.88 kB with esbuild and 3.94 kB with Rolldown
+// 5.05 kB with esbuild and 4.96 kB with Rolldown
 import * as z from 'zod/mini'; 
 
 const LoginSchema = z.object({
