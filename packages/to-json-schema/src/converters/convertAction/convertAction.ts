@@ -290,27 +290,64 @@ export function convertAction(
     case 'digits':
     case 'domain':
     case 'emoji':
+    case 'ends_with':
     case 'hash':
     case 'hexadecimal':
     case 'hex_color':
+    case 'includes':
     case 'isrc':
     case 'iso_time_second':
     case 'iso_week':
+    case 'jws_compact':
     case 'ksuid':
     case 'mac':
     case 'mac48':
     case 'mac64':
     case 'nanoid':
     case 'octal':
+    case 'regex':
     case 'slug':
+    case 'starts_with':
     case 'ulid': {
-      if (jsonSchema.pattern) {
+      if (valibotAction.type === 'regex' && valibotAction.requirement.flags) {
         errors = addError(
           errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
+          'RegExp flags are not supported by JSON Schema.'
         );
+      }
+      let pattern: string;
+      if (valibotAction.type === 'ends_with') {
+        pattern = `${escapeRegExp(valibotAction.requirement)}$`;
+      } else if (valibotAction.type === 'includes') {
+        if (typeof valibotAction.requirement !== 'string') {
+          errors = addError(
+            errors,
+            'The JSON Schema converter only supports string arguments for the "includes" action.'
+          );
+          break;
+        }
+        pattern = escapeRegExp(valibotAction.requirement);
+      } else if (valibotAction.type === 'starts_with') {
+        pattern = `^${escapeRegExp(valibotAction.requirement)}`;
       } else {
-        jsonSchema.pattern = valibotAction.requirement.source;
+        pattern = valibotAction.requirement.source;
+      }
+      const { pattern: previousPattern, allOf } = jsonSchema;
+      if (previousPattern !== undefined) {
+        jsonSchema.allOf = [
+          ...(allOf ?? []),
+          { pattern: previousPattern },
+          { pattern },
+        ];
+        delete jsonSchema.pattern;
+      } else if (
+        allOf?.some(
+          (schema) => typeof schema === 'object' && schema.pattern !== undefined
+        )
+      ) {
+        jsonSchema.allOf = [...allOf, { pattern }];
+      } else {
+        jsonSchema.pattern = pattern;
       }
       break;
     }
@@ -323,18 +360,6 @@ export function convertAction(
     case 'email':
     case 'rfc_email': {
       jsonSchema.format = 'email';
-      break;
-    }
-
-    case 'ends_with': {
-      if (jsonSchema.pattern) {
-        errors = addError(
-          errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
-        );
-      } else {
-        jsonSchema.pattern = `${escapeRegExp(valibotAction.requirement)}$`;
-      }
       break;
     }
 
@@ -418,18 +443,6 @@ export function convertAction(
       break;
     }
 
-    case 'includes': {
-      if (jsonSchema.pattern) {
-        errors = addError(
-          errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
-        );
-      } else {
-        jsonSchema.pattern = escapeRegExp(valibotAction.requirement);
-      }
-      break;
-    }
-
     case 'integer': {
       jsonSchema.type = 'integer';
       break;
@@ -458,18 +471,6 @@ export function convertAction(
 
     case 'iso_time': {
       jsonSchema.format = 'time';
-      break;
-    }
-
-    case 'jws_compact': {
-      if (jsonSchema.pattern) {
-        errors = addError(
-          errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
-        );
-      } else {
-        jsonSchema.pattern = valibotAction.requirement.source;
-      }
       break;
     }
 
@@ -772,24 +773,6 @@ export function convertAction(
       break;
     }
 
-    case 'regex': {
-      if (valibotAction.requirement.flags) {
-        errors = addError(
-          errors,
-          'RegExp flags are not supported by JSON Schema.'
-        );
-      }
-      if (jsonSchema.pattern) {
-        errors = addError(
-          errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
-        );
-      } else {
-        jsonSchema.pattern = valibotAction.requirement.source;
-      }
-      break;
-    }
-
     case 'safe_integer': {
       jsonSchema.type = 'integer';
       jsonSchema.minimum = getLowerBound(
@@ -800,18 +783,6 @@ export function convertAction(
         jsonSchema.maximum,
         Number.MAX_SAFE_INTEGER
       );
-      break;
-    }
-
-    case 'starts_with': {
-      if (jsonSchema.pattern) {
-        errors = addError(
-          errors,
-          `The "${valibotAction.type}" action is not supported in combination with another regex action.`
-        );
-      } else {
-        jsonSchema.pattern = `^${escapeRegExp(valibotAction.requirement)}`;
-      }
       break;
     }
 

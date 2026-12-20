@@ -326,19 +326,6 @@ describe('convertAction', () => {
     });
   });
 
-  test('should throw error for pattern action with existing pattern', () => {
-    const jsonSchema = convertAction(
-      { type: 'string' },
-      v.startsWith<string, 'pre'>('pre'),
-      undefined
-    );
-    const error =
-      'The "ends_with" action is not supported in combination with another regex action.';
-    expect(() =>
-      convertAction(jsonSchema, v.endsWith<string, 'suf'>('suf'), undefined)
-    ).toThrowError(error);
-  });
-
   test('should convert empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.empty(), undefined)
@@ -541,20 +528,47 @@ describe('convertAction', () => {
     });
   });
 
-  test('should warn error for pattern action with existing pattern', () => {
-    expect(
-      convertAction(
-        { type: 'string', pattern: '^pre' },
-        v.includes<string, 'foo'>('foo'),
-        { errorMode: 'warn' }
-      )
-    ).toStrictEqual({
-      type: 'string',
-      pattern: '^pre',
-    });
-    expect(console.warn).toHaveBeenLastCalledWith(
-      'The "includes" action is not supported in combination with another regex action.'
+  test('should append patterns to existing allOf entries without warnings', () => {
+    vi.mocked(console.warn).mockClear();
+    const config = { errorMode: 'warn' } as const;
+    const single = convertAction(
+      { type: 'string', allOf: [{ minLength: 8 }] },
+      v.regex<string>(/^12/),
+      config
     );
+    expect(single).toStrictEqual({
+      type: 'string',
+      pattern: '^12',
+      allOf: [{ minLength: 8 }],
+    });
+    const pair = convertAction(
+      single,
+      v.includes<string, ':30'>(':30'),
+      config
+    );
+    const result = convertAction(pair, v.isoTimeSecond<string>(), config);
+    expect(result.type).toBe('string');
+    expect(result).not.toHaveProperty('pattern');
+    expect(result.allOf).toHaveLength(4);
+    expect(result.allOf).toContainEqual({ minLength: 8 });
+    expect(result.allOf).toContainEqual({ pattern: '^12' });
+    expect(result.allOf).toContainEqual({ pattern: ':30' });
+    expect(result.allOf).toContainEqual({
+      pattern: v.ISO_TIME_SECOND_REGEX.source,
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  test('should keep an existing empty pattern when adding a regex', () => {
+    for (const schema of [{ pattern: '' }, { allOf: [{ pattern: '' }] }]) {
+      const result = convertAction(schema, v.regex<string>(/foo/), {
+        errorMode: 'ignore',
+      });
+      expect(result).not.toHaveProperty('pattern');
+      expect(result.allOf).toHaveLength(2);
+      expect(result.allOf).toContainEqual({ pattern: '' });
+      expect(result.allOf).toContainEqual({ pattern: 'foo' });
+    }
   });
 
   test('should convert integer action', () => {
@@ -1423,10 +1437,10 @@ describe('convertAction', () => {
   test('should throw error for unsupported regex action', () => {
     const action = v.regex<string>(/[a-z]/im);
     const error = 'RegExp flags are not supported by JSON Schema.';
-    expect(() => convertAction({}, action, undefined)).toThrowError(error);
+    expect(() => convertAction({}, action, undefined)).toThrow(error);
     expect(() =>
-      convertAction({}, action, { errorMode: 'throw' })
-    ).toThrowError(error);
+      convertAction({ pattern: '^a' }, action, { errorMode: 'throw' })
+    ).toThrow(error);
   });
 
   test('should warn error for unsupported regex action', () => {
