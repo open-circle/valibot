@@ -22,12 +22,7 @@ minimumReleaseAgeExclude:
   - valibot@1.5.0
   - cross-spawn@7.1.2
 overrides:
-  # Security: pin vulnerable transitive deps to patched versions (CVE Lite findings).
-  # Keyed by major so only the affected major line is moved to its fixed version.
-  'shell-quote@1': '1.11.0'
   # simple-git@3 has no patched 3.x release (fixes landed in 4.0.1). Its only
   # consumer (@codemod.com/workflow) is used for types only by the v0.31.0
   # codemod, so the v3 line is moved to the patched v4 version.
   'simple-git@3': '4.0.2'
-patchedDependencies:
-  '@builder.io/qwik-city@1.19.2': patches/@builder.io__qwik-city@1.19.2.patch
