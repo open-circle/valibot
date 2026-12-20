@@ -386,6 +386,25 @@ describe('toJsonSchema', () => {
         },
       });
     });
+
+    test('for empty picklist in definitions', () => {
+      const Mode = v.picklist([]);
+      expect(
+        toJsonSchema(v.object({ mode: v.optional(Mode) }), {
+          definitions: { Mode },
+        })
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'object',
+        properties: {
+          mode: { $ref: '#/$defs/Mode' },
+        },
+        required: [],
+        $defs: {
+          Mode: { not: {} },
+        },
+      });
+    });
   });
 
   describe('should throw error', () => {

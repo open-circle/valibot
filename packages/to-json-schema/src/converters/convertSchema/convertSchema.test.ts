@@ -1402,6 +1402,21 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty picklist and enum schemas to unsatisfiable schema', () => {
+      for (const schema of [v.picklist([]), v.enum({})]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+        expect(
+          convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    });
+
     test('should throw error for unsupported picklist schema', () => {
       const schema = v.picklist([123n, 456n]);
       const error =
