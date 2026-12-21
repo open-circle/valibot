@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { describe, expect, test, vi } from 'vitest';
+import type { JsonSchema } from '../../types/index.ts';
 import { ReferenceMap } from '../../utils/index.ts';
 import { createContext } from '../../vitest/index.ts';
 import { convertSchema } from './convertSchema.ts';
@@ -1248,34 +1249,36 @@ describe('convertSchema', () => {
     });
 
     test('should keep null valid for nullable empty enum and picklist in openapi-3.0', () => {
-      for (const schema of [
-        v.nullable(v.picklist([])),
-        v.nullish(v.enum({})),
-        v.nullable(v.never()),
-        v.nullable(v.pipe(v.string(), v.values([]))),
-      ]) {
+      for (const [schema, inner] of [
+        [v.nullable(v.picklist([])), { not: {} }],
+        [v.nullish(v.enum({})), { not: {} }],
+        [v.nullable(v.never()), { not: {} }],
+        [
+          v.nullable(v.pipe(v.string(), v.values([]))),
+          { not: {}, type: 'string' },
+        ],
+      ] as [Parameters<typeof convertSchema>[1], JsonSchema][]) {
         expect(
           convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
         ).toStrictEqual({
           enum: [null],
           nullable: true,
         });
-        const defaultTarget = convertSchema(
-          {},
-          schema,
-          undefined,
-          createContext()
-        );
-        expect(defaultTarget.anyOf).toHaveLength(2);
-        expect(defaultTarget.anyOf?.[1]).toStrictEqual({ type: 'null' });
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          anyOf: [inner, { type: 'null' }],
+        });
       }
     });
 
     test('should keep null valid for nullable empty options with exclusions or annotations in openapi-3.0', () => {
       for (const schema of [
-        v.nullable(v.pipe(v.picklist([]), v.notValue('a'))),
-        v.nullable(v.pipe(v.picklist([]), v.notValues(['a', 'b']))),
-        v.nullable(v.pipe(v.picklist([]), v.notValue('a'), v.notValue('b'))),
+        v.nullable(v.pipe(v.picklist<string[]>([]), v.notValue('a'))),
+        v.nullable(v.pipe(v.picklist<string[]>([]), v.notValues(['a', 'b']))),
+        v.nullable(
+          v.pipe(v.picklist<string[]>([]), v.notValue('a'), v.notValue('b'))
+        ),
       ]) {
         expect(
           convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
