@@ -2,6 +2,13 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Add translations for `rfcTime` action (pull request #1525)
+- Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count (pull request #1806)
+- Fix French (fr) `words`, `minWords`, `maxWords` and `notWords` messages to use the plural "Mots invalides" (pull request #1823)
+- Improve Korean (ko) error messages and align the expected and received values with the English messages (pull request #1802)
+
 ## v1.4.0 (December 04, 2026)
 
 - Add translations for `partialCheckAsync`, `rawCheckAsync` and `rawTransformAsync` actions (pull request #1645)

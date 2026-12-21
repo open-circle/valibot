@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Virheellinen syöte: saatiin ${issue.received}`,
     regex:             (issue) => `Virheellinen muoto: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
     rfcEmail:          (issue) => `Virheellinen sähköposti: saatiin ${issue.received}`,
+    rfcTime:           (issue) => `Virheellinen aika: saatiin ${issue.received}`,
     safeInteger:       (issue) => `Virheellinen turvallinen kokonaisluku: saatiin ${issue.received}`,
     size:              (issue) => `Virheellinen koko: odotettiin ${issue.expected}, mutta saatiin ${issue.received}`,
     slug:              (issue) => `Virheellinen slug: saatiin ${issue.received}`,
