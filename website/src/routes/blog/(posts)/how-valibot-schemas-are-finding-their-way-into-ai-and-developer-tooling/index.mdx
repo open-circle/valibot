@@ -103,6 +103,8 @@ Reusing schemas across different parts of the stack also makes Valibot's modular
 
 In our [comparison guide](/guides/comparison/), a simple login form schema comes to 1.4 kB with Valibot compared with 22.7 kB with Zod using Rolldown, a 94% reduction. This comparison shows the difference Valibot's modular approach can make to the size of a validation schema in a client-side application. Developers can include the validation logic they need without shipping the rest of the library to their users.
 
+This is also why we keep JSON Schema conversion in its own package, `@valibot/to-json-schema`. To work properly, the converter needs code for most of the schemas and actions Valibot offers, so including it in the core would add weight to every app that uses Valibot, even those that never touch an AI model or generate API docs. Keeping it separate means apps that only need data validation stay lightweight, while those needing structured outputs, tool calling, or MCP can add it with one import and one function call.
+
 ## Schemas Are Becoming Infrastructure
 
 As more developer tools find ways to consume structured information from application code, validation schemas can serve a wider role than they originally did. They can provide the structure that forms, AI tools, and MCP servers need without requiring developers to define the same rules separately for each integration.
