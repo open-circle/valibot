@@ -1516,7 +1516,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        oneOf: [
+        anyOf: [
           {
             type: 'object',
             properties: {
@@ -1532,6 +1532,39 @@ describe('convertSchema', () => {
               bar: { type: 'number' },
             },
             required: ['type', 'bar'],
+          },
+        ],
+      });
+    });
+
+    test('should allow overlapping variant options', () => {
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.literal('dog'), name: v.string() }),
+            v.object({ type: v.literal('dog'), breed: v.string() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
           },
         ],
       });
