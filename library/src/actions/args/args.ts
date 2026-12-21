@@ -40,7 +40,10 @@ export interface ArgsAction<
   TSchema extends Schema,
 > extends BaseTransformation<
     TInput,
-    (...args: InferInput<TSchema>) => ReturnType<TInput>,
+    (
+      this: ThisParameterType<TInput>,
+      ...args: InferInput<TSchema>
+    ) => ReturnType<TInput>,
     never
   > {
   /**
@@ -82,12 +85,13 @@ export function args(
     schema,
     '~run'(dataset, config) {
       const func = dataset.value;
-      dataset.value = (...args_) => {
-        const argsDataset = this.schema['~run']({ value: args_ }, config);
+      const { schema } = this;
+      dataset.value = function (this: unknown, ...args_) {
+        const argsDataset = schema['~run']({ value: args_ }, config);
         if (argsDataset.issues) {
           throw new ValiError(argsDataset.issues);
         }
-        return func(...argsDataset.value);
+        return Reflect.apply(func, this, argsDataset.value);
       };
       return dataset;
     },
