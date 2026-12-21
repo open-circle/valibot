@@ -696,6 +696,21 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert record schema with a picklist key', () => {
+      expect(
+        convertSchema(
+          {},
+          v.record(v.picklist(['foo', 'bar']), v.string()),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        propertyNames: { enum: ['foo', 'bar'], type: 'string' },
+        additionalProperties: { type: 'string' },
+      });
+    });
+
     test('should convert record schema for openapi-3.0', () => {
       expect(
         convertSchema(
