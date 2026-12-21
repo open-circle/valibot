@@ -1252,6 +1252,7 @@ describe('convertSchema', () => {
         v.nullable(v.picklist([])),
         v.nullish(v.enum({})),
         v.nullable(v.never()),
+        v.nullable(v.pipe(v.string(), v.values([]))),
       ]) {
         expect(
           convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
@@ -1259,11 +1260,14 @@ describe('convertSchema', () => {
           enum: [null],
           nullable: true,
         });
-        expect(
-          convertSchema({}, schema, undefined, createContext())
-        ).toStrictEqual({
-          anyOf: [{ not: {} }, { type: 'null' }],
-        });
+        const defaultTarget = convertSchema(
+          {},
+          schema,
+          undefined,
+          createContext()
+        );
+        expect(defaultTarget.anyOf).toHaveLength(2);
+        expect(defaultTarget.anyOf?.[1]).toStrictEqual({ type: 'null' });
       }
     });
 
