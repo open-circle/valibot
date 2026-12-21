@@ -30,28 +30,34 @@ export interface VariantIssue extends BaseIssue<unknown> {
 }
 
 /**
- * Variant option schema interface.
+ * Variant option schema type.
+ *
+ * Hint: This is a type alias instead of an interface, because TypeScript can
+ * inline a type alias that is not exported from the package when it writes a
+ * declaration file of a consumer, but not such an interface (error TS4023).
  */
-export interface VariantOptionSchema<TKey extends string>
-  extends BaseSchema<unknown, unknown, VariantIssue | BaseIssue<unknown>> {
+export type VariantOptionSchema<TKey extends string> = {
   readonly type: 'variant';
   readonly reference: typeof variant;
   readonly key: string;
   readonly options: VariantOptions<TKey>;
   readonly message: ErrorMessage<VariantIssue> | undefined;
-}
+} & BaseSchema<unknown, unknown, VariantIssue | BaseIssue<unknown>>;
 
 /**
- * Variant option schema async interface.
+ * Variant option schema async type.
+ *
+ * Hint: This is a type alias instead of an interface, because TypeScript can
+ * inline a type alias that is not exported from the package when it writes a
+ * declaration file of a consumer, but not such an interface (error TS4023).
  */
-export interface VariantOptionSchemaAsync<TKey extends string>
-  extends BaseSchemaAsync<unknown, unknown, VariantIssue | BaseIssue<unknown>> {
+export type VariantOptionSchemaAsync<TKey extends string> = {
   readonly type: 'variant';
   readonly reference: typeof variant | typeof variantAsync;
   readonly key: string;
   readonly options: VariantOptionsAsync<TKey>;
   readonly message: ErrorMessage<VariantIssue> | undefined;
-}
+} & BaseSchemaAsync<unknown, unknown, VariantIssue | BaseIssue<unknown>>;
 
 /**
  * Variant object entries type.
@@ -81,15 +87,16 @@ type VariantObjectEntriesAsync<TKey extends string> = Record<
   ObjectEntriesAsync;
 
 /**
- * Variant object option interface.
+ * Variant object option type.
  *
- * Hint: We use a structural interface instead of the object schema interfaces,
+ * Hint: We use a structural type instead of the object schema interfaces,
  * because relating an object schema to another instantiation of the same
  * interface forces TypeScript to measure its variance, which is expensive
- * (see issue #1663).
+ * (see issue #1663). It is a type alias instead of an interface, because
+ * TypeScript can inline an unexported type alias when it writes a declaration
+ * file of a consumer, but not an unexported interface (error TS4023).
  */
-interface VariantObjectOption<TKey extends string>
-  extends BaseSchema<unknown, unknown, BaseIssue<unknown>> {
+type VariantObjectOption<TKey extends string> = {
   /**
    * The schema type.
    */
@@ -102,18 +109,19 @@ interface VariantObjectOption<TKey extends string>
    * The entries schema.
    */
   readonly entries: VariantObjectEntries<TKey>;
-}
+} & BaseSchema<unknown, unknown, BaseIssue<unknown>>;
 
 /**
- * Variant object option async interface.
+ * Variant object option async type.
  *
- * Hint: We use a structural interface instead of the object schema interfaces,
+ * Hint: We use a structural type instead of the object schema interfaces,
  * because relating an object schema to another instantiation of the same
  * interface forces TypeScript to measure its variance, which is expensive
- * (see issue #1663).
+ * (see issue #1663). It is a type alias instead of an interface, because
+ * TypeScript can inline an unexported type alias when it writes a declaration
+ * file of a consumer, but not an unexported interface (error TS4023).
  */
-interface VariantObjectOptionAsync<TKey extends string>
-  extends BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>> {
+type VariantObjectOptionAsync<TKey extends string> = {
   /**
    * The schema type.
    */
@@ -126,7 +134,7 @@ interface VariantObjectOptionAsync<TKey extends string>
    * The entries schema.
    */
   readonly entries: VariantObjectEntriesAsync<TKey>;
-}
+} & BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>;
 
 /**
  * Variant option type.
