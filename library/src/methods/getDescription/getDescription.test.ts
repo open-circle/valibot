@@ -26,5 +26,13 @@ describe('getDescription', () => {
         pipe(string(), description('foo'), pipe(string(), description('bar')))
       )
     ).toBe('foo');
+    expect(
+      getDescription(
+        pipe(
+          pipe(string(), description('foo')),
+          pipe(pipe(string(), description('bar')))
+        )
+      )
+    ).toBe('foo');
   });
 });
