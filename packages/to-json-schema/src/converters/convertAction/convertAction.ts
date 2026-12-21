@@ -722,7 +722,32 @@ export function convertAction(
     }
 
     case 'multiple_of': {
-      jsonSchema.multipleOf = valibotAction.requirement;
+      const hasMultipleOf = jsonSchema.allOf?.some(
+        (option) =>
+          typeof option !== 'boolean' &&
+          option.multipleOf === valibotAction.requirement &&
+          // An embedded resource can declare a dialect that ignores $ref siblings.
+          (option.$ref === undefined ||
+            (config?.target === 'draft-2020-12' &&
+              (option.$schema === undefined ||
+                option.$schema ===
+                  'https://json-schema.org/draft/2020-12/schema')))
+      );
+      if (jsonSchema.multipleOf === undefined) {
+        if (!hasMultipleOf) {
+          jsonSchema.multipleOf = valibotAction.requirement;
+        }
+      } else if (
+        jsonSchema.multipleOf !== valibotAction.requirement &&
+        !hasMultipleOf
+      ) {
+        // A schema can only hold one "multipleOf" keyword, so every additional
+        // constraint is preserved as a separate schema inside "allOf".
+        jsonSchema.allOf = [
+          ...(jsonSchema.allOf ?? []),
+          { multipleOf: valibotAction.requirement },
+        ];
+      }
       break;
     }
 
