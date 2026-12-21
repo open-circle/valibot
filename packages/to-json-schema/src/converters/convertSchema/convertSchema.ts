@@ -135,6 +135,45 @@ function getDefinitionRef(referenceId: string): string {
 }
 
 /**
+ * Returns whether a schema matches every value, such as `{}` or an `anyOf` that contains one.
+ *
+ * @param schema The schema to check.
+ *
+ * @returns Whether the schema matches every value.
+ */
+function matchesEveryValue(schema: unknown): boolean {
+  if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
+    return false;
+  }
+  const entries = Object.entries(schema);
+  if (entries.length === 0) {
+    return true;
+  }
+  return (
+    entries.length === 1 &&
+    entries[0][0] === 'anyOf' &&
+    Array.isArray(entries[0][1]) &&
+    entries[0][1].some(matchesEveryValue)
+  );
+}
+
+/**
+ * Returns whether a schema rejects every value, such as `{ not: {} }` or an empty
+ * picklist piped into `notValue`, which becomes `{ not: { anyOf: [{}, ...] } }`.
+ *
+ * @param schema The schema to check.
+ *
+ * @returns Whether the schema rejects every value.
+ */
+function isImpossibleSchema(schema: JsonSchema): boolean {
+  return (
+    (schema.enum === undefined ||
+      (Array.isArray(schema.enum) && schema.enum.length === 0)) &&
+    matchesEveryValue(schema.not)
+  );
+}
+
+/**
  * Converts any supported Valibot schema to the JSON Schema format.
  *
  * @param jsonSchema The JSON Schema object.
@@ -484,11 +523,18 @@ export function convertSchema(
         );
         // `{ not: {} }` rejects every value, including null, and `nullable` has no
         // effect without a type, so allow only null explicitly.
-        if (
-          typeof innerSchema.not === 'object' &&
-          innerSchema.not !== null &&
-          Object.keys(innerSchema.not).length === 0
-        ) {
+        if (isImpossibleSchema(innerSchema)) {
+          // Keep annotations, but drop `not` and other constraints that reject null.
+          for (const key of [
+            'description',
+            'title',
+            'examples',
+            'default',
+          ] as const) {
+            if (key in innerSchema) {
+              jsonSchema[key] = innerSchema[key] as never;
+            }
+          }
           jsonSchema.enum = [null];
           jsonSchema.nullable = true;
         } else {

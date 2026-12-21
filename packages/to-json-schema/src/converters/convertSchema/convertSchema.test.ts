@@ -1271,6 +1271,46 @@ describe('convertSchema', () => {
       }
     });
 
+    test('should keep null valid for nullable empty options with exclusions or annotations in openapi-3.0', () => {
+      for (const schema of [
+        v.nullable(v.pipe(v.picklist([]), v.notValue('a'))),
+        v.nullable(v.pipe(v.picklist([]), v.notValues(['a', 'b']))),
+        v.nullable(v.pipe(v.picklist([]), v.notValue('a'), v.notValue('b'))),
+      ]) {
+        expect(
+          convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
+        ).toStrictEqual({
+          enum: [null],
+          nullable: true,
+        });
+      }
+      for (const schema of [
+        v.nullable(v.pipe(v.picklist([]), v.description('Mode'))),
+        v.nullish(v.pipe(v.enum({}), v.description('Mode'))),
+      ]) {
+        expect(
+          convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
+        ).toStrictEqual({
+          description: 'Mode',
+          enum: [null],
+          nullable: true,
+        });
+      }
+      // A non-empty schema with an exclusion still keeps its own constraint.
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.pipe(v.string(), v.notValue('a'))),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        not: { enum: ['a'] },
+        nullable: true,
+      });
+    });
+
     test('should preserve finite numeric enum and picklist options', () => {
       for (const schema of [
         v.enum<v.Enum>({ ZERO: 0, NEGATIVE: -1.5, LARGE: Number.MAX_VALUE }),
