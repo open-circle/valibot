@@ -1230,6 +1230,43 @@ describe('convertSchema', () => {
       }
     });
 
+    test('should convert empty enum and picklist pipelines with length actions', () => {
+      const options: string[] = [];
+      for (const schema of [
+        v.pipe(v.picklist(options), v.nonEmpty()),
+        v.pipe(v.picklist(options), v.empty()),
+        v.pipe(v.enum({}), v.length(2)),
+        v.pipe(v.enum({}), v.minLength(2)),
+        v.pipe(v.enum({}), v.maxLength(2)),
+      ] as unknown as Parameters<typeof convertSchema>[1][]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    });
+
+    test('should keep null valid for nullable empty enum and picklist in openapi-3.0', () => {
+      for (const schema of [
+        v.nullable(v.picklist([])),
+        v.nullish(v.enum({})),
+        v.nullable(v.never()),
+      ]) {
+        expect(
+          convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
+        ).toStrictEqual({
+          enum: [null],
+          nullable: true,
+        });
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          anyOf: [{ not: {} }, { type: 'null' }],
+        });
+      }
+    });
+
     test('should preserve finite numeric enum and picklist options', () => {
       for (const schema of [
         v.enum<v.Enum>({ ZERO: 0, NEGATIVE: -1.5, LARGE: Number.MAX_VALUE }),

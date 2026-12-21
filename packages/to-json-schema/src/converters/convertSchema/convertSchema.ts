@@ -482,8 +482,20 @@ export function convertSchema(
           config,
           context
         );
-        Object.assign(jsonSchema, innerSchema);
-        jsonSchema.nullable = true;
+        // `{ not: {} }` rejects every value, including null, and `nullable` has no
+        // effect without a type, so allow only null explicitly.
+        if (
+          innerSchema.type === undefined &&
+          typeof innerSchema.not === 'object' &&
+          innerSchema.not !== null &&
+          Object.keys(innerSchema.not).length === 0
+        ) {
+          jsonSchema.enum = [null];
+          jsonSchema.nullable = true;
+        } else {
+          Object.assign(jsonSchema, innerSchema);
+          jsonSchema.nullable = true;
+        }
 
         // Otherwise, use union of wrapped schema and null
       } else {
