@@ -1,12 +1,5 @@
 import type { Language } from './types.ts';
 
-const formatRequirement = (requirement: unknown): string =>
-  requirement instanceof Date
-    ? requirement.toJSON()
-    : typeof requirement === 'string'
-      ? `"${requirement}"`
-      : String(requirement);
-
 // prettier-ignore
 const language: Language = {
   code:                'ko',
@@ -34,7 +27,7 @@ const language: Language = {
     excludes:          (issue) => `유효하지 않은 내용: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     finite:            (issue) => `유효하지 않은 유한한 값: 받은 값 ${issue.received}`,
     graphemes:         (issue) => `유효하지 않은 문자소 수: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
-    gtValue:           (issue) => `값이 너무 작습니다: ${formatRequirement(issue.requirement)}보다 커야 하지만 ${issue.received}입니다`,
+    gtValue:           (issue) => `값이 너무 작습니다: ${(issue.requirement instanceof Date ? issue.requirement.toJSON() : typeof issue.requirement === 'string' ? `"${issue.requirement}"` : String(issue.requirement))}보다 커야 하지만 ${issue.received}입니다`,
     guard:             (issue) => `유효하지 않은 입력: 받은 값 ${issue.received}`,
     hash:              (issue) => `유효하지 않은 해시: 받은 값 ${issue.received}`,
     hexadecimal:       (issue) => `유효하지 않은 16진수: 받은 값 ${issue.received}`,
@@ -57,7 +50,7 @@ const language: Language = {
     jwsCompact:        (issue) => `유효하지 않은 JWS 압축 직렬화: 받은 값 ${issue.received}`,
     ksuid:             (issue) => `유효하지 않은 KSUID: 받은 값 ${issue.received}`,
     length:            (issue) => `유효하지 않은 길이: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
-    ltValue:           (issue) => `값이 너무 큽니다: ${formatRequirement(issue.requirement)}보다 작아야 하지만 ${issue.received}입니다`,
+    ltValue:           (issue) => `값이 너무 큽니다: ${(issue.requirement instanceof Date ? issue.requirement.toJSON() : typeof issue.requirement === 'string' ? `"${issue.requirement}"` : String(issue.requirement))}보다 작아야 하지만 ${issue.received}입니다`,
     mac:               (issue) => `유효하지 않은 MAC: 받은 값 ${issue.received}`,
     mac48:             (issue) => `유효하지 않은 MAC-48: 받은 값 ${issue.received}`,
     mac64:             (issue) => `유효하지 않은 MAC-64: 받은 값 ${issue.received}`,
@@ -67,7 +60,7 @@ const language: Language = {
     maxGraphemes:      (issue) => `문자소 수가 너무 많습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     maxLength:         (issue) => `길이가 너무 깁니다: ${String(issue.requirement)} 이하여야 하지만 ${issue.received}입니다`,
     maxSize:           (issue) => `크기가 너무 큽니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
-    maxValue:          (issue) => `값이 너무 큽니다: ${formatRequirement(issue.requirement)} 이하여야 하지만 ${issue.received}입니다`,
+    maxValue:          (issue) => `값이 너무 큽니다: ${(issue.requirement instanceof Date ? issue.requirement.toJSON() : typeof issue.requirement === 'string' ? `"${issue.requirement}"` : String(issue.requirement))} 이하여야 하지만 ${issue.received}입니다`,
     maxWords:          (issue) => `단어가 너무 많습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     mimeType:          (issue) => `유효하지 않은 MIME 타입: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     minBytes:          (issue) => `바이트 수가 너무 적습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
@@ -76,7 +69,7 @@ const language: Language = {
     minGraphemes:      (issue) => `문자소 수가 너무 적습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     minLength:         (issue) => `길이가 너무 짧습니다: ${String(issue.requirement)} 이상이어야 하지만 ${issue.received}입니다`,
     minSize:           (issue) => `크기가 너무 작습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
-    minValue:          (issue) => `값이 너무 작습니다: ${formatRequirement(issue.requirement)} 이상이어야 하지만 ${issue.received}입니다`,
+    minValue:          (issue) => `값이 너무 작습니다: ${(issue.requirement instanceof Date ? issue.requirement.toJSON() : typeof issue.requirement === 'string' ? `"${issue.requirement}"` : String(issue.requirement))} 이상이어야 하지만 ${issue.received}입니다`,
     minWords:          (issue) => `단어가 너무 적습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     multipleOf:        (issue) => `유효하지 않은 배수: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     nanoid:            (issue) => `유효하지 않은 Nano ID: 받은 값 ${issue.received}`,
@@ -89,7 +82,7 @@ const language: Language = {
     notLength:         (issue) => `허용되지 않는 길이: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     notSize:           (issue) => `허용되지 않는 크기: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     notValue:          (issue) => `허용되지 않는 값입니다: ${issue.received}`,
-    notValues:         (issue) => `허용되지 않는 값입니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
+    notValues:         (issue) => `허용되지 않는 값입니다: ${(issue.requirement as unknown[]).map((value) => typeof value === 'string' ? `"${value}"` : String(value)).join(', ')}, 받은 값 ${issue.received}`,
     notWords:          (issue) => `허용되지 않는 단어 수: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     octal:             (issue) => `유효하지 않은 8진수: 받은 값 ${issue.received}`,
     parseBoolean:      (issue) => `유효하지 않은 불리언 값: 받은 값 ${issue.received}`,
