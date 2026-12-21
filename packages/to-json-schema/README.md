@@ -75,7 +75,6 @@ This package is particularly popular for:
 | `hexColor`      | ✅     |                                                        |
 | `includes`      | ✅     |                                                        |
 | `integer`       | ✅     |                                                        |
-| `ip`            | ✅     |                                                        |
 | `ipv4`          | ✅     |                                                        |
 | `ipv6`          | ✅     |                                                        |
 | `isoDate`       | ✅     |                                                        |
