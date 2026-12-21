@@ -1215,6 +1215,21 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty enum and picklist schemas to impossible schema', () => {
+      for (const schema of [v.enum({}), v.picklist([])]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+        expect(
+          convertSchema({}, schema, { target: 'openapi-3.0' }, createContext())
+        ).toStrictEqual({
+          not: {},
+        });
+      }
+    });
+
     test('should preserve finite numeric enum and picklist options', () => {
       for (const schema of [
         v.enum<v.Enum>({ ZERO: 0, NEGATIVE: -1.5, LARGE: Number.MAX_VALUE }),
