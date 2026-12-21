@@ -218,6 +218,18 @@ describe('convertAction', () => {
     });
   });
 
+  test('should convert ip action', () => {
+    expect(convertAction({}, v.ip<string>(), undefined)).toStrictEqual({
+      pattern: v.IP_REGEX.source,
+    });
+    expect(
+      convertAction({ type: 'string' }, v.ip<string>(), undefined)
+    ).toStrictEqual({
+      type: 'string',
+      pattern: v.IP_REGEX.source,
+    });
+  });
+
   test('should convert ksuid action', () => {
     expect(convertAction({}, v.ksuid<string>(), undefined)).toStrictEqual({
       pattern: v.KSUID_REGEX.source,
