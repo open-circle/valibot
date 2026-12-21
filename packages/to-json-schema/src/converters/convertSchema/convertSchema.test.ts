@@ -560,6 +560,130 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty tuple schemas', () => {
+      expect(
+        convertSchema({}, v.tuple([]), undefined, createContext())
+      ).toStrictEqual({
+        type: 'array',
+      });
+      expect(
+        convertSchema({}, v.looseTuple([]), undefined, createContext())
+      ).toStrictEqual({
+        type: 'array',
+      });
+      expect(
+        convertSchema({}, v.strictTuple([]), undefined, createContext())
+      ).toStrictEqual({
+        type: 'array',
+        maxItems: 0,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.tupleWithRest([], v.string()),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: { type: 'string' },
+      });
+    });
+
+    test('should convert empty tuple schemas for draft-2020-12', () => {
+      expect(
+        convertSchema(
+          {},
+          v.tuple([]),
+          { target: 'draft-2020-12' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.looseTuple([]),
+          { target: 'draft-2020-12' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.strictTuple([]),
+          { target: 'draft-2020-12' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: false,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.tupleWithRest([], v.string()),
+          { target: 'draft-2020-12' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: { type: 'string' },
+      });
+    });
+
+    test('should convert empty tuple schemas for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.tuple([]),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: {},
+        maxItems: 0,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.looseTuple([]),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: {},
+      });
+      expect(
+        convertSchema(
+          {},
+          v.strictTuple([]),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: {},
+        maxItems: 0,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.tupleWithRest([], v.string()),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: { type: 'string' },
+      });
+    });
+
     test('should convert object schema', () => {
       expect(
         convertSchema(
