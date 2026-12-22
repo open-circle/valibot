@@ -754,6 +754,21 @@ describe('convertSchema', () => {
       }
     );
 
+    test('should omit empty required array of nested object schema for openapi-3.0', () => {
+      const jsonSchema = convertSchema(
+        {},
+        v.object({ child: v.object({}) }),
+        { target: 'openapi-3.0' },
+        createContext()
+      );
+      expect(jsonSchema.required).toStrictEqual(['child']);
+      expect(jsonSchema.properties?.child).toStrictEqual({
+        type: 'object',
+        properties: {},
+      });
+      expect(jsonSchema.properties?.child).not.toHaveProperty('required');
+    });
+
     test('should convert record schema', () => {
       expect(
         convertSchema(
