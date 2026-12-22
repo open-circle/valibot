@@ -1,3 +1,5 @@
+import type { UnknownDataset } from '../../types/index.ts';
+
 /**
  * Set of `'~run'` methods that belong to schemas created by `variant` and
  * `variantAsync`.
@@ -39,4 +41,47 @@ export function _isWrappedVariant(schema: {
   readonly '~run': object;
 }): boolean {
   return !VARIANT_RUNS.has(schema['~run']);
+}
+
+/**
+ * Discriminator keys of the outer variant schemas by the dataset that is passed
+ * to a wrapped variant schema.
+ *
+ * Hint: Wrappers pass the dataset on to the variant schema they wrap. This lets
+ * it only select options that also match the outer discriminators.
+ */
+const OUTER_KEYS = /* @__PURE__ */ new WeakMap<object, Set<string>>();
+
+/**
+ * Creates the dataset that is passed to a wrapped variant schema.
+ *
+ * @param value The input value.
+ * @param keys The outer discriminator keys.
+ *
+ * @returns The input dataset.
+ *
+ * @internal
+ */
+export function _createWrapperDataset(
+  value: unknown,
+  keys: Set<string>
+): UnknownDataset {
+  const dataset: UnknownDataset = { value };
+  OUTER_KEYS.set(dataset, keys);
+  return dataset;
+}
+
+/**
+ * Returns the discriminator keys of the outer variant schemas.
+ *
+ * @param dataset The input dataset.
+ *
+ * @returns The outer discriminator keys, if any.
+ *
+ * @internal
+ */
+export function _getOuterKeys(
+  dataset: UnknownDataset
+): Set<string> | undefined {
+  return OUTER_KEYS.get(dataset);
 }

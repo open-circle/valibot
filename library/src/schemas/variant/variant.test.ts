@@ -1042,18 +1042,74 @@ describe('variant', () => {
 
     test('and run each wrapper only once', () => {
       let count = 0;
+      const wrapper = pipe(
+        inner,
+        check(() => {
+          count++;
+          return false;
+        }, 'failure')
+      );
+      expect(
+        variant('type', [wrapper, other])['~run']({ value: allowed }, {})
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+
+      // Even if another matching option is located in between
+      count = 0;
+      expect(
+        variant('type', [
+          wrapper,
+          object({ type: literal('x'), flag: boolean() }),
+          wrapper,
+        ])['~run']({ value: allowed }, {})
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+    });
+
+    test('and only select options that match the outer discriminator', () => {
+      // Hint: Both options match the inner discriminator and only the second
+      // one matches the outer discriminator without issues
       const schema = variant('type', [
         pipe(
-          inner,
-          transform((input) => {
-            count++;
-            return input;
-          })
+          variant('kind', [
+            object({
+              type: pipe(
+                string(),
+                check((input) => input === 'y')
+              ),
+              kind: literal('a'),
+            }),
+            object({ type: literal('x'), kind: literal('a') }),
+          ]),
+          transform((input) => ({ ...input, normalized: true }))
         ),
-        other,
       ]);
-      schema['~run']({ value: allowed }, {});
-      expect(count).toBe(1);
+      expect(
+        schema['~run']({ value: { type: 'x', kind: 'a' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'x', kind: 'a', normalized: true },
+      });
+    });
+
+    test('and only return issues of options that match the outer discriminator', () => {
+      const schema = variant('type', [
+        pipe(
+          variant('kind', [
+            object({ type: literal('x'), kind: literal('a'), foo: string() }),
+            object({ type: literal('y'), kind: literal('a'), bar: number() }),
+          ]),
+          transform((input) => input)
+        ),
+      ]);
+      const { issues } = schema['~run'](
+        { value: { type: 'y', kind: 'a', bar: 'invalid' } },
+        {}
+      );
+      expect(issues).toHaveLength(1);
+      expect(issues).toMatchObject([
+        { type: 'number', path: [{ key: 'bar' }] },
+      ]);
     });
 
     test('and keep checking the outer discriminator', () => {

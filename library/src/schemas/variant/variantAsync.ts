@@ -8,7 +8,12 @@ import type {
   OutputDataset,
 } from '../../types/index.ts';
 import { _addIssue, _joinExpects, _standardSchema } from '../../utils/index.ts';
-import { _isWrappedVariant, _trackVariantRun } from './_variantRuns.ts';
+import {
+  _createWrapperDataset,
+  _getOuterKeys,
+  _isWrappedVariant,
+  _trackVariantRun,
+} from './_variantRuns.ts';
 import type {
   InferVariantIssue,
   VariantIssue,
@@ -127,17 +132,17 @@ export function variantAsync(
         let invalidDiscriminatorKey = this.key;
         let expectedDiscriminators: string[] = [];
 
-        // Create variable to store the last wrapped variant schema that was run
-        let lastWrapper:
-          | VariantOptionSchema<string>
-          | VariantOptionSchemaAsync<string>
+        // Create variable to store wrapped variant schemas that were already run
+        let wrappers:
+          | Set<VariantOptionSchema<string> | VariantOptionSchemaAsync<string>>
           | undefined;
 
         // Create recursive function to parse nested variant options
         // Hint: If a nested variant schema is wrapped, for example by
         // `pipeAsync`, `wrapper` is that schema. Its options are only used to
         // check the outer discriminators and the whole wrapper is run once to
-        // not skip it. The wrapper checks its own discriminators.
+        // not skip it. The wrapper checks its own discriminators and only
+        // selects options that match the outer ones.
         const parseOptions = async (
           variant:
             | VariantOptionSchema<string>
@@ -219,12 +224,20 @@ export function variantAsync(
               // If all discriminators are valid, parse input with schema of option
               // Hint: A wrapped variant schema is only run once, because it
               // selects the matching option on its own.
-              if (keysAreValid && (!wrapper || wrapper !== lastWrapper)) {
-                lastWrapper = wrapper;
-                const optionDataset = await (wrapper || schema)['~run'](
-                  { value: input },
-                  config
-                );
+              if (keysAreValid && !(wrapper && wrappers?.has(wrapper))) {
+                let optionDataset: OutputDataset<unknown, BaseIssue<unknown>>;
+                if (wrapper) {
+                  (wrappers ??= new Set()).add(wrapper);
+                  optionDataset = await wrapper['~run'](
+                    _createWrapperDataset(input, allKeys),
+                    config
+                  );
+                } else {
+                  optionDataset = await schema['~run'](
+                    { value: input },
+                    config
+                  );
+                }
 
                 // Store output dataset if necessary
                 // Hint: Only the first untyped or typed dataset is returned, and
@@ -248,7 +261,9 @@ export function variantAsync(
         };
 
         // Parse input with nested variant options recursively
-        await parseOptions(this, new Set([this.key]));
+        // Hint: If this schema is wrapped and nested in another variant schema,
+        // the outer discriminators are checked first.
+        await parseOptions(this, new Set(_getOuterKeys(dataset)).add(this.key));
 
         // If any output dataset is available, return it
         if (outputDataset) {

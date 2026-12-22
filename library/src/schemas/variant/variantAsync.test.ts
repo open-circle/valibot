@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  check,
   checkAsync,
   decimal,
   email,
@@ -1053,18 +1054,77 @@ describe('variantAsync', () => {
 
     test('and run each wrapper only once', async () => {
       let count = 0;
+      const wrapper = pipeAsync(
+        inner,
+        checkAsync(async () => {
+          count++;
+          return false;
+        }, 'failure')
+      );
+      expect(
+        await variantAsync('type', [wrapper, other])['~run'](
+          { value: allowed },
+          {}
+        )
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+
+      // Even if another matching option is located in between
+      count = 0;
+      expect(
+        await variantAsync('type', [
+          wrapper,
+          object({ type: literal('x'), flag: boolean() }),
+          wrapper,
+        ])['~run']({ value: allowed }, {})
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+    });
+
+    test('and only select options that match the outer discriminator', async () => {
+      // Hint: Both options match the inner discriminator and only the second
+      // one matches the outer discriminator without issues
       const schema = variantAsync('type', [
         pipeAsync(
-          inner,
-          transformAsync(async (input) => {
-            count++;
-            return input;
-          })
+          variantAsync('kind', [
+            object({
+              type: pipe(
+                string(),
+                check((input) => input === 'y')
+              ),
+              kind: literal('a'),
+            }),
+            object({ type: literal('x'), kind: literal('a') }),
+          ]),
+          transformAsync(async (input) => ({ ...input, normalized: true }))
         ),
-        other,
       ]);
-      await schema['~run']({ value: allowed }, {});
-      expect(count).toBe(1);
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'a' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'x', kind: 'a', normalized: true },
+      });
+    });
+
+    test('and only return issues of options that match the outer discriminator', async () => {
+      const schema = variantAsync('type', [
+        pipeAsync(
+          variantAsync('kind', [
+            object({ type: literal('x'), kind: literal('a'), foo: string() }),
+            object({ type: literal('y'), kind: literal('a'), bar: number() }),
+          ]),
+          transformAsync(async (input) => input)
+        ),
+      ]);
+      const { issues } = await schema['~run'](
+        { value: { type: 'y', kind: 'a', bar: 'invalid' } },
+        {}
+      );
+      expect(issues).toHaveLength(1);
+      expect(issues).toMatchObject([
+        { type: 'number', path: [{ key: 'bar' }] },
+      ]);
     });
 
     test('and keep checking the outer discriminator', async () => {
