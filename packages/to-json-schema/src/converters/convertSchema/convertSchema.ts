@@ -331,11 +331,8 @@ export function convertSchema(
             )
           );
 
-          // Set maxItems for tuples with fixed length
-        } else if (
-          valibotSchema.type === 'strict_tuple' ||
-          valibotSchema.type === 'tuple'
-        ) {
+          // Set maxItems for strict tuples
+        } else if (valibotSchema.type === 'strict_tuple') {
           jsonSchema.maxItems = valibotSchema.items.length;
         }
 
