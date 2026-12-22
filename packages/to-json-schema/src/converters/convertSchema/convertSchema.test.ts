@@ -297,6 +297,69 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should stop input conversion before value transformation actions', () => {
+      const stringCases = [
+        v.pipe(v.string(), v.nonEmpty(), v.trim(), v.maxLength(3)),
+        v.pipe(v.string(), v.nonEmpty(), v.trimStart(), v.minLength(2)),
+        v.pipe(v.string(), v.nonEmpty(), v.trimEnd(), v.minLength(2)),
+        v.pipe(v.string(), v.nonEmpty(), v.toLowerCase(), v.regex(/^[a-z]+$/)),
+        v.pipe(v.string(), v.nonEmpty(), v.toUpperCase(), v.regex(/^[A-Z]+$/)),
+        v.pipe(v.string(), v.nonEmpty(), v.toCamelCase(), v.slug()),
+        v.pipe(v.string(), v.nonEmpty(), v.toKebabCase(), v.slug()),
+        v.pipe(v.string(), v.nonEmpty(), v.toPascalCase(), v.slug()),
+        v.pipe(v.string(), v.nonEmpty(), v.toSnakeCase(), v.slug()),
+        v.pipe(v.string(), v.nonEmpty(), v.normalize('NFC'), v.length(1)),
+      ];
+      for (const schema of stringCases) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'input' }, createContext())
+        ).toStrictEqual({
+          type: 'string',
+          minLength: 1,
+        });
+      }
+
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.array(v.number()),
+            v.minLength(1),
+            v.filterItems((value) => value > 0),
+            v.maxLength(1)
+          ),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: { type: 'number' },
+        minItems: 1,
+      });
+
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.number(), v.toMinValue(0), v.minValue(0)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'number',
+      });
+
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.number(), v.toMaxValue(10), v.maxValue(10)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'number',
+      });
+    });
+
     test('should convert only output type of pipeline', () => {
       expect(
         convertSchema(

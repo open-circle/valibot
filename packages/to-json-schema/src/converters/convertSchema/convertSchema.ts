@@ -189,8 +189,10 @@ export function convertSchema(
           (item) =>
             item.kind === 'schema' ||
             (item.kind === 'transformation' &&
-              (item.type === 'find_item' ||
+              (item.type === 'filter_items' ||
+                item.type === 'find_item' ||
                 item.type === 'map_items' ||
+                item.type === 'normalize' ||
                 item.type === 'parse_boolean' ||
                 item.type === 'parse_json' ||
                 item.type === 'raw_transform' ||
@@ -198,10 +200,21 @@ export function convertSchema(
                 item.type === 'stringify_json' ||
                 item.type === 'to_bigint' ||
                 item.type === 'to_boolean' ||
+                item.type === 'to_camel_case' ||
                 item.type === 'to_date' ||
+                item.type === 'to_kebab_case' ||
+                item.type === 'to_lower_case' ||
+                item.type === 'to_max_value' ||
+                item.type === 'to_min_value' ||
                 item.type === 'to_number' ||
+                item.type === 'to_pascal_case' ||
+                item.type === 'to_snake_case' ||
                 item.type === 'to_string' ||
-                item.type === 'transform'))
+                item.type === 'to_upper_case' ||
+                item.type === 'transform' ||
+                item.type === 'trim' ||
+                item.type === 'trim_end' ||
+                item.type === 'trim_start'))
         );
       if (inputStopIndex !== -1) {
         stopIndex = inputStopIndex;
