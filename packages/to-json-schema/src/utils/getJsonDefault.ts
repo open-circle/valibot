@@ -1,5 +1,6 @@
 import type * as v from 'valibot';
 import type { ConversionConfig, JsonSchema } from '../types/index.ts';
+import { isJsonValue } from './isJsonValue.ts';
 
 /**
  * Schema with wrapped schema type.
@@ -41,11 +42,16 @@ export function getJsonDefault(
     return input;
   }
 
-  // Otherwise, return output of wrapped schema or `undefined` if it fails
+  // Otherwise, return output of wrapped schema or `undefined` if it fails or
+  // is not JSON compatible
   try {
     const dataset = valibotSchema.wrapped['~run']({ value: input }, {});
-    if (!(dataset instanceof Promise) && !dataset.issues && dataset.typed) {
-      return dataset.value as JsonSchema['default'];
+    if (dataset instanceof Promise) {
+      // Hint: Async schemas are not supported, but untyped callers may still
+      // pass them, so we prevent an unhandled promise rejection
+      dataset.catch(() => undefined);
+    } else if (dataset.typed && !dataset.issues && isJsonValue(dataset.value)) {
+      return dataset.value;
     }
   } catch {
     // Hint: The default value is omitted if the wrapped schema throws

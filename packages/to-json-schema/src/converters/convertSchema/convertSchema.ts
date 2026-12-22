@@ -504,9 +504,15 @@ export function convertSchema(
       }
 
       // Add default value to JSON Schema, if available
-      const defaultValue = getJsonDefault(valibotSchema, config);
-      if (defaultValue !== undefined) {
-        jsonSchema.default = defaultValue;
+      if (valibotSchema.default !== undefined) {
+        const defaultValue = getJsonDefault(valibotSchema, config);
+        if (defaultValue !== undefined) {
+          jsonSchema.default = defaultValue;
+        } else {
+          // Hint: The default value of the wrapped schema does not apply if it
+          // is overridden, even if the new default value cannot be converted
+          delete jsonSchema.default;
+        }
       }
 
       break;
@@ -524,9 +530,15 @@ export function convertSchema(
       );
 
       // Add default value to JSON Schema, if available
-      const defaultValue = getJsonDefault(valibotSchema, config);
-      if (defaultValue !== undefined) {
-        jsonSchema.default = defaultValue;
+      if (valibotSchema.default !== undefined) {
+        const defaultValue = getJsonDefault(valibotSchema, config);
+        if (defaultValue !== undefined) {
+          jsonSchema.default = defaultValue;
+        } else {
+          // Hint: The default value of the wrapped schema does not apply if it
+          // is overridden, even if the new default value cannot be converted
+          delete jsonSchema.default;
+        }
       }
 
       break;
