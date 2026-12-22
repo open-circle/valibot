@@ -11,7 +11,8 @@ export function transformStrip(
     schemaExp.callee.object.type === 'Identifier' &&
     schemaExp.callee.object.name === valibotIdentifier &&
     schemaExp.callee.property.type === 'Identifier' &&
-    (schemaExp.callee.property.name === 'looseObject' ||
+    (schemaExp.callee.property.name === 'object' ||
+      schemaExp.callee.property.name === 'looseObject' ||
       schemaExp.callee.property.name === 'strictObject')
   ) {
     return j.callExpression(
