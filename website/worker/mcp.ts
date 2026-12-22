@@ -4,7 +4,12 @@
  * transport with plain JSON responses and validates all tool inputs with
  * Valibot itself.
  *
- * https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
+ * It serves modern clients, which send the protocol version and their
+ * capabilities with every request, as well as legacy clients, which
+ * negotiate the protocol version with an `initialize` handshake.
+ *
+ * https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
+ * https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
  */
 import { toJsonSchema } from '@valibot/to-json-schema';
 import * as v from 'valibot';
@@ -19,7 +24,9 @@ import type { Env } from './index';
 import {
   CAPABILITIES,
   INSTRUCTIONS,
-  LATEST_VERSION,
+  LATEST_LEGACY_VERSION,
+  LEGACY_VERSIONS,
+  MODERN_VERSIONS,
   SERVER_INFO,
   SUPPORTED_VERSIONS,
 } from './mcp-info';
@@ -435,17 +442,77 @@ interface JsonRpcMessage {
   params?: Record<string, unknown>;
 }
 
+// Keys of the metadata that modern protocol versions add to requests and
+// results instead of exchanging it once with an `initialize` handshake
+const PROTOCOL_VERSION_KEY = 'io.modelcontextprotocol/protocolVersion';
+const CLIENT_CAPABILITIES_KEY = 'io.modelcontextprotocol/clientCapabilities';
+const SERVER_INFO_KEY = 'io.modelcontextprotocol/serverInfo';
+
+// Caching hints that modern protocol versions require on discovery and
+// tool list results. Both only change with a deployment and contain no
+// user-specific data, so clients may cache them for an hour.
+const CACHE_HINTS = { ttlMs: 3_600_000, cacheScope: 'public' } as const;
+
+/**
+ * Checks whether a value is a plain object.
+ *
+ * @param value The value to check.
+ *
+ * @returns Whether the value is a plain object.
+ */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /**
  * Creates a JSON-RPC error object.
  *
  * @param id The ID of the request.
  * @param code The error code.
  * @param message The error message.
+ * @param data The additional data of the error.
  *
  * @returns A JSON-RPC error object.
  */
-function createError(id: JsonRpcMessage['id'], code: number, message: string) {
-  return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
+function createError(
+  id: JsonRpcMessage['id'],
+  code: number,
+  message: string,
+  data?: Record<string, unknown>
+) {
+  return {
+    jsonrpc: '2.0',
+    id: id ?? null,
+    error: data ? { code, message, data } : { code, message },
+  };
+}
+
+/**
+ * Creates a JSON-RPC result object. Modern protocol versions require the
+ * type of the result and recommend to identify the server on every result.
+ *
+ * @param id The ID of the request.
+ * @param result The result of the request.
+ * @param isModern Whether the request uses a modern protocol version.
+ *
+ * @returns A JSON-RPC result object.
+ */
+function createResult(
+  id: JsonRpcMessage['id'],
+  result: Record<string, unknown>,
+  isModern: boolean
+) {
+  return {
+    jsonrpc: '2.0',
+    id,
+    result: isModern
+      ? {
+          resultType: 'complete',
+          ...result,
+          _meta: { [SERVER_INFO_KEY]: SERVER_INFO },
+        }
+      : result,
+  };
 }
 
 /**
@@ -455,13 +522,15 @@ function createError(id: JsonRpcMessage['id'], code: number, message: string) {
  * @param env The environment of the Worker.
  * @param requestUrl The URL of the incoming request.
  * @param message The JSON-RPC message to process.
+ * @param isModern Whether the request uses a modern protocol version.
  *
  * @returns The JSON-RPC response.
  */
 async function processMessage(
   env: Env,
   requestUrl: string,
-  message: JsonRpcMessage
+  message: JsonRpcMessage,
+  isModern: boolean
 ): Promise<Record<string, unknown> | undefined> {
   // Ignore notifications (messages without an ID field) as this server is
   // stateless and does not need to react to them
@@ -469,73 +538,88 @@ async function processMessage(
     return undefined;
   }
 
-  // Process initialization handshake
-  if (message.method === 'initialize') {
+  // Process discovery requests of modern clients
+  if (isModern && message.method === 'server/discover') {
+    return createResult(
+      message.id,
+      {
+        supportedVersions: SUPPORTED_VERSIONS,
+        capabilities: CAPABILITIES,
+        instructions: INSTRUCTIONS,
+        ...CACHE_HINTS,
+      },
+      isModern
+    );
+  }
+
+  // Process initialization handshake of legacy clients
+  if (!isModern && message.method === 'initialize') {
     const requestedVersion = message.params?.protocolVersion;
-    return {
-      jsonrpc: '2.0',
-      id: message.id,
-      result: {
+    return createResult(
+      message.id,
+      {
         protocolVersion:
           typeof requestedVersion === 'string' &&
-          (SUPPORTED_VERSIONS as readonly string[]).includes(requestedVersion)
+          (LEGACY_VERSIONS as readonly string[]).includes(requestedVersion)
             ? requestedVersion
-            : LATEST_VERSION,
+            : LATEST_LEGACY_VERSION,
         capabilities: CAPABILITIES,
         serverInfo: SERVER_INFO,
         instructions: INSTRUCTIONS,
       },
-    };
+      isModern
+    );
   }
 
-  // Process ping requests
-  if (message.method === 'ping') {
-    return { jsonrpc: '2.0', id: message.id, result: {} };
+  // Process ping requests of legacy clients
+  if (!isModern && message.method === 'ping') {
+    return createResult(message.id, {}, isModern);
   }
 
   // Process tool listing requests
   if (message.method === 'tools/list') {
-    return {
-      jsonrpc: '2.0',
-      id: message.id,
-      result: { tools: TOOL_DEFINITIONS },
-    };
+    return createResult(
+      message.id,
+      isModern
+        ? { tools: TOOL_DEFINITIONS, ...CACHE_HINTS }
+        : { tools: TOOL_DEFINITIONS },
+      isModern
+    );
   }
 
   // Process tool call requests
   if (message.method === 'tools/call') {
     const toolName = message.params?.name;
-    const toolArgs = message.params?.arguments ?? {};
+
+    // Default the arguments only if they are omitted, as `null` is invalid
+    const toolArgs =
+      message.params?.arguments === undefined ? {} : message.params.arguments;
+
+    // Reject requests that do not match the structure of a tool call
+    if (typeof toolName !== 'string' || !isRecord(toolArgs)) {
+      return createError(
+        message.id,
+        -32602,
+        `Invalid params for tools/call: ${typeof toolName !== 'string' ? "'name' must be a string" : "'arguments' must be an object"}`
+      );
+    }
 
     /**
      * Validates the tool arguments with the given Valibot schema and
-     * executes the tool. Execution errors are returned as tool results so
-     * that the model can see and react to them.
+     * executes the tool. Validation and execution errors are returned as
+     * tool results so that the model can see and react to them.
      */
     const runTool = async <TSchema extends v.GenericSchema>(
       schema: TSchema,
       execute: (input: v.InferOutput<TSchema>) => Promise<ToolResult>
     ): Promise<Record<string, unknown>> => {
+      let toolResult: ToolResult;
       const result = v.safeParse(schema, toolArgs);
-      if (!result.success) {
-        const issues = v.flatten(result.issues);
-        return createError(
-          message.id,
-          -32602,
-          `Invalid arguments for ${toolName}: ${JSON.stringify(issues.nested ?? issues)}`
-        );
-      }
-      try {
-        return {
-          jsonrpc: '2.0',
-          id: message.id,
-          result: await execute(result.output),
-        };
-      } catch (error) {
-        return {
-          jsonrpc: '2.0',
-          id: message.id,
-          result: {
+      if (result.success) {
+        try {
+          toolResult = await execute(result.output);
+        } catch (error) {
+          toolResult = {
             content: [
               {
                 type: 'text',
@@ -543,9 +627,21 @@ async function processMessage(
               },
             ],
             isError: true,
-          },
+          };
+        }
+      } else {
+        const issues = v.flatten(result.issues);
+        toolResult = {
+          content: [
+            {
+              type: 'text',
+              text: `Invalid arguments for ${toolName}: ${JSON.stringify(issues.nested ?? issues)}`,
+            },
+          ],
+          isError: true,
         };
       }
+      return createResult(message.id, { ...toolResult }, isModern);
     };
 
     if (toolName === 'search_docs') {
@@ -575,7 +671,7 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID',
+    'Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id, Last-Event-ID',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -592,6 +688,206 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
+}
+
+/**
+ * Checks whether a value is a valid JSON-RPC message including the type of
+ * its ID. A valid ID is preserved so that the client can correlate an error
+ * with its request, but an ID of an invalid type is never echoed back.
+ *
+ * @param message The value to check.
+ *
+ * @returns Whether the value is a valid message and the ID to respond with.
+ */
+function validateMessage(message: unknown): {
+  isValid: boolean;
+  id: JsonRpcMessage['id'];
+} {
+  const id = isRecord(message) ? message.id : undefined;
+  const isValidId =
+    id === undefined ||
+    id === null ||
+    typeof id === 'string' ||
+    typeof id === 'number';
+  return {
+    isValid:
+      isRecord(message) &&
+      isValidId &&
+      message.jsonrpc === '2.0' &&
+      typeof message.method === 'string',
+    id: isValidId ? id : null,
+  };
+}
+
+/**
+ * Checks whether a message selects a modern protocol version, which is
+ * indicated by the discovery method or the protocol version in its metadata.
+ *
+ * @param message The message to check.
+ *
+ * @returns Whether the message selects a modern protocol version.
+ */
+function isModernMessage(message: unknown): boolean {
+  return (
+    isRecord(message) &&
+    (message.method === 'server/discover' ||
+      (isRecord(message.params) &&
+        isRecord(message.params._meta) &&
+        PROTOCOL_VERSION_KEY in message.params._meta))
+  );
+}
+
+/**
+ * Decodes the value of a header that mirrors a field of the request body.
+ * Values that are not safe as a plain header value are Base64 encoded.
+ *
+ * @param value The value of the header.
+ *
+ * @returns The decoded value, or `undefined` if it is malformed.
+ */
+function decodeHeaderValue(value: string): string | undefined {
+  if (!value.startsWith('=?base64?') || !value.endsWith('?=')) {
+    return value;
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(
+      Uint8Array.from(atob(value.slice(9, -2)), (char) => char.charCodeAt(0))
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Handles a request of a modern protocol version. These are stateless and
+ * carry the protocol version and the client capabilities as metadata, which
+ * is mirrored into headers that must match the body.
+ *
+ * @param request The incoming request.
+ * @param env The environment of the Worker.
+ * @param body The parsed JSON body of the request.
+ *
+ * @returns The response of the MCP server.
+ */
+async function handleModernRequest(
+  request: Request,
+  env: Env,
+  body: unknown
+): Promise<Response> {
+  // Reject invalid messages and batches, which modern versions do not allow
+  const { isValid, id } = validateMessage(body);
+  if (!isValid) {
+    return jsonResponse(createError(id, -32600, 'Invalid request'), 400);
+  }
+  const message = body as JsonRpcMessage;
+
+  // Accept notifications without validating them, as modern versions define
+  // no notifications and no header requirements for them over HTTP
+  if (!('id' in message)) {
+    return new Response(null, { status: 202, headers: CORS_HEADERS });
+  }
+
+  // Reject requests without the required protocol version header
+  const headerVersion = request.headers.get('MCP-Protocol-Version');
+  if (!headerVersion) {
+    return jsonResponse(
+      createError(
+        id,
+        -32020,
+        'Header mismatch: MCP-Protocol-Version header is missing'
+      ),
+      400
+    );
+  }
+
+  // Reject requests without the required protocol version in their metadata
+  const meta = isRecord(message.params?._meta) ? message.params._meta : {};
+  const metaVersion = meta[PROTOCOL_VERSION_KEY];
+  if (typeof metaVersion !== 'string') {
+    return jsonResponse(
+      createError(
+        id,
+        -32602,
+        `Invalid params: _meta["${PROTOCOL_VERSION_KEY}"] is required`
+      ),
+      400
+    );
+  }
+
+  // Reject requests whose protocol version header does not match the body
+  if (headerVersion !== metaVersion) {
+    return jsonResponse(
+      createError(
+        id,
+        -32020,
+        `Header mismatch: MCP-Protocol-Version header value '${headerVersion}' does not match body value '${metaVersion}'`
+      ),
+      400
+    );
+  }
+
+  // Reject protocol versions that are not served statelessly, so that the
+  // client can retry with a supported version
+  if (!(MODERN_VERSIONS as readonly string[]).includes(metaVersion)) {
+    return jsonResponse(
+      createError(id, -32022, 'Unsupported protocol version', {
+        supported: MODERN_VERSIONS,
+        requested: metaVersion,
+      }),
+      400
+    );
+  }
+
+  // Reject requests without the required client capabilities
+  if (!isRecord(meta[CLIENT_CAPABILITIES_KEY])) {
+    return jsonResponse(
+      createError(
+        id,
+        -32602,
+        `Invalid params: _meta["${CLIENT_CAPABILITIES_KEY}"] is required`
+      ),
+      400
+    );
+  }
+
+  // Reject requests whose method header is missing or does not match the body
+  const headerMethod = request.headers.get('Mcp-Method');
+  if (headerMethod !== message.method) {
+    return jsonResponse(
+      createError(
+        id,
+        -32020,
+        headerMethod === null
+          ? 'Header mismatch: Mcp-Method header is missing'
+          : `Header mismatch: Mcp-Method header value '${headerMethod}' does not match body value '${message.method}'`
+      ),
+      400
+    );
+  }
+
+  // Reject tool calls whose name header is missing, malformed or does not
+  // match the body, which includes a body without a valid tool name
+  if (message.method === 'tools/call') {
+    const toolName = message.params?.name;
+    const headerName = request.headers.get('Mcp-Name');
+    if (headerName === null || decodeHeaderValue(headerName) !== toolName) {
+      return jsonResponse(
+        createError(
+          id,
+          -32020,
+          headerName === null
+            ? 'Header mismatch: Mcp-Name header is missing'
+            : `Header mismatch: Mcp-Name header value '${headerName}' does not match body value ${typeof toolName === 'string' ? `'${toolName}'` : 'of invalid type'}`
+        ),
+        400
+      );
+    }
+  }
+
+  // Answer with status 404 if the method is not implemented
+  const response = await processMessage(env, request.url, message, true);
+  const error = response?.error as { code: number } | undefined;
+  return jsonResponse(response, error?.code === -32601 ? 404 : 200);
 }
 
 /**
@@ -622,23 +918,6 @@ export async function handleMcpRequest(
     return response;
   }
 
-  // Reject unsupported protocol versions as required by the specification.
-  // A missing header is allowed and treated as the oldest supported version.
-  const protocolVersion = request.headers.get('MCP-Protocol-Version');
-  if (
-    protocolVersion &&
-    !(SUPPORTED_VERSIONS as readonly string[]).includes(protocolVersion)
-  ) {
-    return jsonResponse(
-      createError(
-        null,
-        -32600,
-        `Unsupported protocol version: ${protocolVersion}`
-      ),
-      400
-    );
-  }
-
   // Parse JSON body of request
   let body: unknown;
   try {
@@ -647,41 +926,57 @@ export async function handleMcpRequest(
     return jsonResponse(createError(null, -32700, 'Parse error'), 400);
   }
 
+  // Reject unsupported protocol versions with the versions we support, so
+  // that the client can retry with one of them. A missing header is allowed
+  // and treated as the oldest supported version.
+  const protocolVersion = request.headers.get('MCP-Protocol-Version');
+  if (
+    protocolVersion &&
+    !(SUPPORTED_VERSIONS as readonly string[]).includes(protocolVersion)
+  ) {
+    return jsonResponse(
+      createError(
+        validateMessage(body).id,
+        -32022,
+        'Unsupported protocol version',
+        { supported: SUPPORTED_VERSIONS, requested: protocolVersion }
+      ),
+      400
+    );
+  }
+
+  // Serve requests statelessly if they use a modern protocol version, which
+  // is indicated by the header or the message itself
+  if (
+    (protocolVersion &&
+      (MODERN_VERSIONS as readonly string[]).includes(protocolVersion)) ||
+    isModernMessage(body)
+  ) {
+    return handleModernRequest(request, env, body);
+  }
+
   // Reject empty batches as required by the JSON-RPC specification
   if (Array.isArray(body) && !body.length) {
     return jsonResponse(createError(null, -32600, 'Invalid request'), 400);
   }
 
-  // Process single message or batch of messages
+  // Process single message or batch of messages of legacy clients
   const messages = Array.isArray(body) ? body : [body];
   const responses: Record<string, unknown>[] = [];
   for (const message of messages) {
-    // Validate structure of message including the type of its ID
-    const isObject = typeof message === 'object' && message !== null;
-    const id =
-      isObject && 'id' in message ? (message as JsonRpcMessage).id : undefined;
-    const isValidId =
-      id === undefined ||
-      id === null ||
-      typeof id === 'string' ||
-      typeof id === 'number';
-    if (
-      !isObject ||
-      !isValidId ||
-      (message as JsonRpcMessage).jsonrpc !== '2.0' ||
-      typeof (message as JsonRpcMessage).method !== 'string'
-    ) {
-      // Preserve valid IDs so that the client can correlate the error with
-      // its request, but never echo IDs of an invalid type
-      responses.push(
-        createError(isValidId ? id : null, -32600, 'Invalid request')
-      );
+    // Reject invalid messages and modern messages, which must not be sent
+    // in batches. Valid IDs are preserved so that the client can correlate
+    // the error with its request.
+    const { isValid, id } = validateMessage(message);
+    if (!isValid || isModernMessage(message)) {
+      responses.push(createError(id, -32600, 'Invalid request'));
       continue;
     }
     const response = await processMessage(
       env,
       request.url,
-      message as JsonRpcMessage
+      message as JsonRpcMessage,
+      false
     );
     if (response) {
       responses.push(response);
