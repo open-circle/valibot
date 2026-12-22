@@ -908,6 +908,154 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert nullable schema with reference for openapi-3.0', () => {
+      const User = v.object({ id: v.string() });
+      const context = createContext({
+        definitions: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+        referenceMap: new ReferenceMap().set(User, 'User'),
+      });
+      expect(
+        convertSchema({}, v.nullable(User), { target: 'openapi-3.0' }, context)
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+      });
+      expect(
+        convertSchema({}, v.nullish(User), { target: 'openapi-3.0' }, context)
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+      });
+    });
+
+    test('should convert nullable lazy schema for openapi-3.0', () => {
+      const lazyGetter = () => nodeSchema;
+      const nodeSchema: v.GenericSchema = v.object({
+        value: v.string(),
+        next: v.nullable(v.lazy(lazyGetter)),
+      });
+      const context = createContext();
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.lazy(lazyGetter)),
+          { target: 'openapi-3.0' },
+          context
+        )
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/0' }, { enum: [null] }],
+      });
+      expect(context.definitions).toStrictEqual({
+        '0': {
+          type: 'object',
+          properties: {
+            value: { type: 'string' },
+            next: { anyOf: [{ $ref: '#/$defs/0' }, { enum: [null] }] },
+          },
+          required: ['value', 'next'],
+        },
+      });
+    });
+
+    test('should convert nullable schema with enum for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist(['active', 'paused'])),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: ['active', 'paused', null],
+        type: 'string',
+        nullable: true,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.enum({ A: 'a', B: 'b' })),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: ['a', 'b', null],
+        type: 'string',
+        nullable: true,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullish(v.literal('auto')),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: ['auto', null],
+        nullable: true,
+      });
+    });
+
+    test('should convert nullable schema with enum and default for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist(['a', 'b']), 'a'),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: ['a', 'b', null],
+        type: 'string',
+        nullable: true,
+        default: 'a',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.nullable(v.picklist(['a', 'b']))),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: ['a', 'b', null],
+        type: 'string',
+        nullable: true,
+      });
+    });
+
+    test('should keep nullable reference and enum unchanged for draft-07', () => {
+      const User = v.object({ id: v.string() });
+      const context = createContext({
+        definitions: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+        referenceMap: new ReferenceMap().set(User, 'User'),
+      });
+      expect(
+        convertSchema({}, v.nullable(User), undefined, context)
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { type: 'null' }],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist(['a', 'b'])),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [{ enum: ['a', 'b'], type: 'string' }, { type: 'null' }],
+      });
+    });
+
     test('should convert never schema', () => {
       expect(
         convertSchema({}, v.never(), undefined, createContext())

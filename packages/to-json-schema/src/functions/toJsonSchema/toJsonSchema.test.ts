@@ -548,6 +548,34 @@ describe('toJsonSchema', () => {
         }
       );
     });
+
+    test('for nullable reference and enum with openapi-3.0', () => {
+      const User = v.object({ id: v.string() });
+      expect(
+        toJsonSchema(v.nullable(User), {
+          target: 'openapi-3.0',
+          definitions: { User },
+        })
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+        $defs: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+      });
+      expect(
+        toJsonSchema(v.nullable(v.picklist(['active', 'paused'])), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        enum: ['active', 'paused', null],
+        type: 'string',
+        nullable: true,
+      });
+    });
   });
 
   describe('should keep stricter bound when actions overlap', () => {
