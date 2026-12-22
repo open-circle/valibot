@@ -297,28 +297,127 @@ describe('convertSchema', () => {
       });
     });
 
-    test('should stop input conversion before value transformation actions', () => {
-      const stringCases = [
-        v.pipe(v.string(), v.nonEmpty(), v.trim(), v.maxLength(3)),
-        v.pipe(v.string(), v.nonEmpty(), v.trimStart(), v.minLength(2)),
-        v.pipe(v.string(), v.nonEmpty(), v.trimEnd(), v.minLength(2)),
-        v.pipe(v.string(), v.nonEmpty(), v.toLowerCase(), v.regex(/^[a-z]+$/)),
-        v.pipe(v.string(), v.nonEmpty(), v.toUpperCase(), v.regex(/^[A-Z]+$/)),
-        v.pipe(v.string(), v.nonEmpty(), v.toCamelCase(), v.slug()),
-        v.pipe(v.string(), v.nonEmpty(), v.toKebabCase(), v.slug()),
-        v.pipe(v.string(), v.nonEmpty(), v.toPascalCase(), v.slug()),
-        v.pipe(v.string(), v.nonEmpty(), v.toSnakeCase(), v.slug()),
-        v.pipe(v.string(), v.nonEmpty(), v.normalize('NFC'), v.length(1)),
-      ];
-      for (const schema of stringCases) {
-        expect(
-          convertSchema({}, schema, { typeMode: 'input' }, createContext())
-        ).toStrictEqual({
-          type: 'string',
-          minLength: 1,
-        });
-      }
+    test('should stop input conversion before trim action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.trim(), v.maxLength(3)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
 
+    test('should stop input conversion before trim start action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.trimStart(), v.minLength(2)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before trim end action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.trimEnd(), v.minLength(2)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to lower case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.string(),
+            v.nonEmpty(),
+            v.toLowerCase(),
+            v.regex(/^[a-z]+$/)
+          ),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to upper case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.string(),
+            v.nonEmpty(),
+            v.toUpperCase(),
+            v.regex(/^[A-Z]+$/)
+          ),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to camel case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.toCamelCase(), v.slug()),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to kebab case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.toKebabCase(), v.slug()),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to pascal case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.toPascalCase(), v.slug()),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before to snake case action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.toSnakeCase(), v.slug()),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before normalize action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.normalize('NFC'), v.length(1)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'string', minLength: 1 });
+    });
+
+    test('should stop input conversion before filter items action', () => {
       expect(
         convertSchema(
           {},
@@ -336,7 +435,9 @@ describe('convertSchema', () => {
         items: { type: 'number' },
         minItems: 1,
       });
+    });
 
+    test('should stop input conversion before to min value action', () => {
       expect(
         convertSchema(
           {},
@@ -344,10 +445,10 @@ describe('convertSchema', () => {
           { typeMode: 'input' },
           createContext()
         )
-      ).toStrictEqual({
-        type: 'number',
-      });
+      ).toStrictEqual({ type: 'number' });
+    });
 
+    test('should stop input conversion before to max value action', () => {
       expect(
         convertSchema(
           {},
@@ -355,9 +456,7 @@ describe('convertSchema', () => {
           { typeMode: 'input' },
           createContext()
         )
-      ).toStrictEqual({
-        type: 'number',
-      });
+      ).toStrictEqual({ type: 'number' });
     });
 
     test('should convert only output type of pipeline', () => {
