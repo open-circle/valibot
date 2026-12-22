@@ -65,6 +65,11 @@ describe('multipleOf', () => {
       expectNoActionIssue(multipleOf(5), [-15, -10, -5, 0, 5, 10, 15]);
     });
 
+    test('for valid numbers with a float divisor', () => {
+      expectNoActionIssue(multipleOf(0.1), [0.1, 0.2, 0.3, -0.3]);
+      expectNoActionIssue(multipleOf(0.07), [2.03]);
+    });
+
     test('for valid bigints', () => {
       expectNoActionIssue(multipleOf(5n), [-15n, -10n, -5n, 0n, 5n, 10n, 15n]);
     });
@@ -107,6 +112,14 @@ describe('multipleOf', () => {
         multipleOf(5, 'message'),
         { ...baseIssue, requirement: 5 },
         [NaN]
+      );
+    });
+
+    test('for invalid numbers with a float divisor', () => {
+      expectActionIssue(
+        multipleOf(0.1, 'message'),
+        { ...baseIssue, expected: '%0.1', requirement: 0.1 },
+        [0.15, 0.35]
       );
     });
 
