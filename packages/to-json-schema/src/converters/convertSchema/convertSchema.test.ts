@@ -1027,6 +1027,73 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should keep inner default at root for openapi-3.0 wrappers', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.optional(v.union([v.string(), v.number()]), 'a')),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+        default: 'a',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullish(v.optional(v.union([v.string(), v.number()]), 'a')),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+        default: 'a',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.optional(v.union([v.string(), v.number()]), 'a'), 'b'),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+        default: 'b',
+      });
+      const User = v.object({ id: v.string() });
+      const context = createContext({
+        definitions: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+        referenceMap: new ReferenceMap().set(User, 'User'),
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.optional(User, { id: 'x' })),
+          { target: 'openapi-3.0' },
+          context
+        )
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+        default: { id: 'x' },
+      });
+    });
+
     test('should convert nullable schema with composition for openapi-3.0', () => {
       expect(
         convertSchema(

@@ -494,6 +494,11 @@ export function convertSchema(
               innerSchema.allOf ||
               innerSchema.not))
         ) {
+          // Hint: Keep a wrapped default at the root of the schema.
+          if (innerSchema.default !== undefined) {
+            jsonSchema.default = innerSchema.default;
+            delete innerSchema.default;
+          }
           jsonSchema.anyOf = [innerSchema, { enum: [null] }];
         } else {
           Object.assign(jsonSchema, innerSchema);
