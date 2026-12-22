@@ -82,7 +82,7 @@ const language: Language = {
     notLength:         (issue) => `허용되지 않는 길이: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     notSize:           (issue) => `허용되지 않는 크기: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     notValue:          (issue) => `허용되지 않는 값입니다: ${issue.received}`,
-    notValues:         (issue) => `허용되지 않는 값입니다: ${(issue.requirement as unknown[]).map((value) => typeof value === 'string' ? `"${value}"` : String(value)).join(', ')}, 받은 값 ${issue.received}`,
+    notValues:         (issue) => `허용되지 않는 값입니다: ${(issue.requirement as unknown[]).map((value) => value instanceof Date ? value.toJSON() : typeof value === 'string' ? `"${value}"` : String(value)).join(', ')}, 받은 값 ${issue.received}`,
     notWords:          (issue) => `허용되지 않는 단어 수: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     octal:             (issue) => `유효하지 않은 8진수: 받은 값 ${issue.received}`,
     parseBoolean:      (issue) => `유효하지 않은 불리언 값: 받은 값 ${issue.received}`,
