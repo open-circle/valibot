@@ -156,15 +156,42 @@ export function multipleOf(
     message,
     '~run'(dataset, config) {
       // Hint: BigInt remainder throws a RangeError for a zero divisor
-      if (
-        dataset.typed &&
-        (this.requirement == 0 ||
-          // @ts-expect-error
-          dataset.value % this.requirement != 0)
-      ) {
+      if (dataset.typed && !isMultiple(dataset.value, this.requirement)) {
         _addIssue(this, 'multiple', dataset, config);
       }
       return dataset;
     },
   };
+}
+
+/**
+ * Checks whether a value is a multiple of a divisor, tolerating the
+ * floating-point error that makes e.g. `0.3 % 0.1` non-zero.
+ *
+ * @param value The value to check.
+ * @param requirement The divisor.
+ *
+ * @returns Whether the value is a multiple of the divisor.
+ */
+function isMultiple(value: Input, requirement: Input): boolean {
+  if (requirement == 0) {
+    return false;
+  }
+  if (
+    typeof value === 'number' &&
+    typeof requirement === 'number' &&
+    Number.isFinite(value) &&
+    Number.isFinite(requirement)
+  ) {
+    const ratio = value / requirement;
+    if (Number.isFinite(ratio)) {
+      // The value and divisor each round to a double before the division
+      // rounds again, so a true decimal multiple can sit a few scaled
+      // epsilons away from the nearest integer.
+      const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(ratio), 1);
+      return Math.abs(ratio - Math.round(ratio)) < tolerance;
+    }
+  }
+  // @ts-expect-error
+  return value % requirement == 0;
 }
