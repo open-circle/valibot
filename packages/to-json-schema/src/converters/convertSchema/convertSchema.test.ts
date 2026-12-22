@@ -987,6 +987,56 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert default of wrapped pipeline in output mode', () => {
+      const pipe = v.pipe(v.string(), v.transform(Number), v.number());
+      for (const schema of [
+        v.optional(pipe, '8080'),
+        v.optional(pipe, () => '8080'),
+        v.exactOptional(pipe, '8080'),
+        v.undefinedable(pipe, '8080'),
+      ]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({ type: 'number', default: 8080 });
+        expect(
+          convertSchema({}, schema, { typeMode: 'input' }, createContext())
+        ).toStrictEqual({ type: 'string', default: '8080' });
+      }
+      for (const schema of [
+        v.nullable(pipe, '8080'),
+        v.nullish(pipe, () => '8080'),
+      ]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({
+          anyOf: [{ type: 'number' }, { type: 'null' }],
+          default: 8080,
+        });
+      }
+      for (const schema of [v.nullable(pipe, null), v.nullish(pipe, null)]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({
+          anyOf: [{ type: 'number' }, { type: 'null' }],
+          default: null,
+        });
+      }
+    });
+
+    test('should omit default that fails wrapped schema in output mode', () => {
+      expect(
+        convertSchema(
+          {},
+          v.optional(
+            v.pipe(v.string(), v.transform(Number), v.number()),
+            'foo'
+          ),
+          { typeMode: 'output' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'number' });
+    });
+
     test('should convert undefinedable schema without default', () => {
       expect(
         convertSchema(

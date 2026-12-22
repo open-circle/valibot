@@ -4,7 +4,12 @@ import type {
   ConversionContext,
   JsonSchema,
 } from '../../types/index.ts';
-import { addError, handleError, isJsonConstValue } from '../../utils/index.ts';
+import {
+  addError,
+  getJsonDefault,
+  handleError,
+  isJsonConstValue,
+} from '../../utils/index.ts';
 import { convertAction } from '../convertAction/index.ts';
 
 /**
@@ -499,11 +504,9 @@ export function convertSchema(
       }
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
-        jsonSchema.default =
-          typeof valibotSchema.default === 'function'
-            ? valibotSchema.default()
-            : valibotSchema.default;
+      const defaultValue = getJsonDefault(valibotSchema, config);
+      if (defaultValue !== undefined) {
+        jsonSchema.default = defaultValue;
       }
 
       break;
@@ -521,11 +524,9 @@ export function convertSchema(
       );
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
-        jsonSchema.default =
-          typeof valibotSchema.default === 'function'
-            ? valibotSchema.default()
-            : valibotSchema.default;
+      const defaultValue = getJsonDefault(valibotSchema, config);
+      if (defaultValue !== undefined) {
+        jsonSchema.default = defaultValue;
       }
 
       break;
