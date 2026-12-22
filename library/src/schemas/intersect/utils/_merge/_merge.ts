@@ -92,6 +92,52 @@ export function _merge(value1: unknown, value2: unknown): MergeDataset {
         return { value: nextValue };
       }
     }
+
+    // Return first set if both contain the same items
+    if (value1 instanceof Set && value2 instanceof Set) {
+      // Continue if sets have same size
+      if (value1.size === value2.size) {
+        // Hint: Items are compared by SameValueZero. There is no way to pair
+        // different object references, so they can't be merged.
+        for (const item of value2) {
+          if (!value1.has(item)) {
+            return { issue: true };
+          }
+        }
+
+        // Return first set
+        return { value: value1 };
+      }
+    }
+
+    // Return deeply merged map
+    if (value1 instanceof Map && value2 instanceof Map) {
+      // Continue if maps have same size
+      if (value1.size === value2.size) {
+        const nextValue = new Map(value1);
+
+        // Merge values of `value2` into `nextValue`
+        for (const [key, item] of value2) {
+          // If key is missing, return that maps can't be merged
+          if (!value1.has(key)) {
+            return { issue: true };
+          }
+
+          const dataset = _merge(value1.get(key), item);
+
+          // If dataset has issue, return it
+          if (dataset.issue) {
+            return dataset;
+          }
+
+          // Otherwise, replace merged value
+          nextValue.set(key, dataset.value);
+        }
+
+        // Return deeply merged map
+        return { value: nextValue };
+      }
+    }
   }
 
   // Otherwise, return that values can't be merged
