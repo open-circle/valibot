@@ -144,30 +144,30 @@ const isZodTypeName = getIsTypeFn(ZOD_TYPES);
 function checkForObjectModifierInChain(
   cur: j.ASTPath<j.CallExpression>
 ): ObjectModifier {
-  let parent = cur.parentPath;
   let latestModifier: ObjectModifier = null;
-  
-  while (parent) {
-    if (
-      parent.value.type === 'CallExpression' &&
-      parent.value.callee.type === 'MemberExpression' &&
-      parent.value.callee.property.type === 'Identifier'
-    ) {
-      const methodName = parent.value.callee.property.name;
-      if (methodName === 'strict' || methodName === 'passthrough' || methodName === 'strip') {
-        latestModifier = methodName;
+  let child: UnknownPath = cur;
+  let parent: UnknownPath | null = cur.parentPath;
+
+  // Only follow links of the same chain and stop as soon as the chain is just
+  // an argument or entry of another schema, as modifiers are not deep in Zod
+  while (
+    parent &&
+    ((isMemberExp(parent) && parent.value.object === child.value) ||
+      (isCallExp(parent) && parent.value.callee === child.value))
+  ) {
+    if (isCallExp(parent) && isMemberExp(child)) {
+      const property = child.value.property;
+      if (
+        property.type === 'Identifier' &&
+        (property.name === 'strict' ||
+          property.name === 'passthrough' ||
+          property.name === 'strip')
+      ) {
+        // `strip` is the default behavior of an object schema
+        latestModifier = property.name === 'strip' ? null : property.name;
       }
     }
-    if (
-      parent.value.type === 'MemberExpression' &&
-      parent.value.property.type === 'Identifier' &&
-      parent.parentPath?.value.type === 'CallExpression'
-    ) {
-      const methodName = parent.value.property.name;
-      if (methodName === 'strict' || methodName === 'passthrough' || methodName === 'strip') {
-        latestModifier = methodName;
-      }
-    }
+    child = parent;
     parent = parent.parentPath;
   }
   return latestModifier;

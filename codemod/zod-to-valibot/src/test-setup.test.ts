@@ -45,6 +45,7 @@ defineTests(transform, [
   'object-extend-static',
   'object-keyof',
   'object-merge',
+  'object-nested-modifiers',
   'object-omit',
   'object-partial',
   'object-partial-static',
