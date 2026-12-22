@@ -162,7 +162,7 @@ toJsonSchema(schema, { target: 'openapi-3.0' });
 
 The `typeMode` configuration controls whether to convert the input or output type of the Valibot schema to JSON Schema.
 
-- When set to `'input'`, conversion stops before the first potential type transformation action or second schema in any pipeline.
+- When set to `'input'`, conversion stops before the first value or type transformation action or second schema in any pipeline.
 - When set to `'output'`, conversion of any pipelines starts from the last schema in the pipeline. Therefore, the output type must be specified explicitly with a schema after the last type transformation action.
 - When set to `'ignore'` (default), the entire pipeline is converted.
 
