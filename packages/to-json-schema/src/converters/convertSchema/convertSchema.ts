@@ -492,15 +492,18 @@ export function convertSchema(
 
         // Otherwise, use union of wrapped schema and null
       } else {
-        jsonSchema.anyOf = [
-          convertSchema(
-            {},
-            valibotSchema.wrapped as SchemaOrPipe,
-            config,
-            context
-          ),
-          { type: 'null' },
-        ];
+        const innerSchema = convertSchema(
+          {},
+          valibotSchema.wrapped as SchemaOrPipe,
+          config,
+          context
+        );
+        // Hint: The default value of the wrapped schema does not apply if it
+        // is overridden, so we remove it to not emit two default values
+        if (valibotSchema.default !== undefined) {
+          delete innerSchema.default;
+        }
+        jsonSchema.anyOf = [innerSchema, { type: 'null' }];
       }
 
       // Add default value to JSON Schema, if available

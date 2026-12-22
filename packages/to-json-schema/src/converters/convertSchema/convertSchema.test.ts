@@ -1242,6 +1242,78 @@ describe('convertSchema', () => {
       }
     });
 
+    test('should clear nested default of wrapped schema if it is overridden', () => {
+      const wrapped = v.optional(v.pipe(v.string(), v.minLength(4)), 'inner');
+      const anyOf = [{ type: 'string', minLength: 4 }, { type: 'null' }];
+      for (const config of [
+        {},
+        { target: 'draft-07' },
+        { target: 'draft-2020-12' },
+      ] as const) {
+        for (const typeMode of ['input', 'output', 'ignore'] as const) {
+          // Explicit default that resolves to `undefined`
+          for (const schema of [
+            v.nullable(wrapped, () => undefined),
+            v.nullish(wrapped, () => undefined),
+          ]) {
+            expect(
+              convertSchema(
+                {},
+                schema,
+                { ...config, typeMode },
+                createContext()
+              )
+            ).toStrictEqual({ anyOf });
+          }
+
+          // Explicit default that is valid
+          for (const value of ['outer', null]) {
+            for (const schema of [
+              v.nullable(wrapped, value),
+              v.nullish(wrapped, value),
+            ]) {
+              expect(
+                convertSchema(
+                  {},
+                  schema,
+                  { ...config, typeMode },
+                  createContext()
+                )
+              ).toStrictEqual({ anyOf, default: value });
+            }
+          }
+        }
+
+        // Explicit default that fails in output mode
+        for (const schema of [
+          v.nullable(wrapped, 'bad'),
+          v.nullish(wrapped, 'bad'),
+        ]) {
+          expect(
+            convertSchema(
+              {},
+              schema,
+              { ...config, typeMode: 'output' },
+              createContext()
+            )
+          ).toStrictEqual({ anyOf });
+        }
+      }
+    });
+
+    test('should keep nested default of wrapped schema without explicit default', () => {
+      const wrapped = v.optional(v.string(), 'inner');
+      for (const typeMode of ['input', 'output', 'ignore'] as const) {
+        for (const schema of [v.nullable(wrapped), v.nullish(wrapped)]) {
+          expect(
+            convertSchema({}, schema, { typeMode }, createContext())
+          ).toStrictEqual({
+            anyOf: [{ type: 'string', default: 'inner' }, { type: 'null' }],
+          });
+        }
+      }
+    });
+
     test('should convert undefinedable schema without default', () => {
       expect(
         convertSchema(
