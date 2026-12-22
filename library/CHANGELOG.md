@@ -15,6 +15,7 @@ All notable changes to the library will be documented in this file.
 - Fix `creditCard` action to accept JCB numbers with 17 to 19 digits and to accept the JCB prefixes 3088 to 3094, 3096 to 3102, 3112 to 3120, 3158 to 3159 and 3337 to 3349 with 16 to 19 digits (pull request #1817)
 - Fix `assert` method to respect the globally configured language (pull request #1798)
 - Fix `cache` and `cacheAsync` methods to distinguish `0` and `-0` in cache keys (pull request #1779)
+- Fix `variant` and `variantAsync` schemas to run nested variant schemas that are wrapped by `pipe`, `fallback`, `message`, `config` or `cache` (pull request #PR_NUMBER)
 
 ## v1.6.0 (December 04, 2026)
 

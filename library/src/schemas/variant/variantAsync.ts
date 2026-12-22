@@ -8,6 +8,7 @@ import type {
   OutputDataset,
 } from '../../types/index.ts';
 import { _addIssue, _joinExpects, _standardSchema } from '../../utils/index.ts';
+import { _isWrappedVariant, _trackVariantRun } from './_variantRuns.ts';
 import type {
   InferVariantIssue,
   VariantIssue,
@@ -97,7 +98,11 @@ export function variantAsync(
   VariantOptionsAsync<string>,
   ErrorMessage<VariantIssue> | undefined
 > {
-  return _standardSchema({
+  const schema: VariantSchemaAsync<
+    string,
+    VariantOptionsAsync<string>,
+    ErrorMessage<VariantIssue> | undefined
+  > = _standardSchema({
     kind: 'schema',
     type: 'variant',
     reference: variantAsync,
@@ -122,17 +127,36 @@ export function variantAsync(
         let invalidDiscriminatorKey = this.key;
         let expectedDiscriminators: string[] = [];
 
+        // Create variable to store the last wrapped variant schema that was run
+        let lastWrapper:
+          | VariantOptionSchema<string>
+          | VariantOptionSchemaAsync<string>
+          | undefined;
+
         // Create recursive function to parse nested variant options
+        // Hint: If a nested variant schema is wrapped, for example by
+        // `pipeAsync`, `wrapper` is that schema. Its options are only used to
+        // check the outer discriminators and the whole wrapper is run once to
+        // not skip it. The wrapper checks its own discriminators.
         const parseOptions = async (
           variant:
             | VariantOptionSchema<string>
             | VariantOptionSchemaAsync<string>,
-          allKeys: Set<string>
+          allKeys: Set<string>,
+          wrapper?:
+            | VariantOptionSchema<string>
+            | VariantOptionSchemaAsync<string>
         ) => {
           for (const schema of variant.options) {
             // If it is a variant schema, parse its options recursively
             if (schema.type === 'variant') {
-              await parseOptions(schema, new Set(allKeys).add(schema.key));
+              const nextWrapper =
+                wrapper ?? (_isWrappedVariant(schema) ? schema : undefined);
+              await parseOptions(
+                schema,
+                nextWrapper ? allKeys : new Set(allKeys).add(schema.key),
+                nextWrapper
+              );
 
               // Otherwise, check discriminators and parse object schema
             } else {
@@ -193,8 +217,11 @@ export function variantAsync(
               }
 
               // If all discriminators are valid, parse input with schema of option
-              if (keysAreValid) {
-                const optionDataset = await schema['~run'](
+              // Hint: A wrapped variant schema is only run once, because it
+              // selects the matching option on its own.
+              if (keysAreValid && (!wrapper || wrapper !== lastWrapper)) {
+                lastWrapper = wrapper;
+                const optionDataset = await (wrapper || schema)['~run'](
                   { value: input },
                   config
                 );
@@ -258,4 +285,5 @@ export function variantAsync(
       >;
     },
   });
+  return _trackVariantRun(schema);
 }
