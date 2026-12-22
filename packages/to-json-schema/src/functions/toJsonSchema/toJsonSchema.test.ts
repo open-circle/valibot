@@ -549,7 +549,7 @@ describe('toJsonSchema', () => {
       );
     });
 
-    test('for nullable reference and enum with openapi-3.0', () => {
+    test('for nullable reference, enum and composition with openapi-3.0', () => {
       const User = v.object({ id: v.string() });
       expect(
         toJsonSchema(v.nullable(User), {
@@ -574,6 +574,16 @@ describe('toJsonSchema', () => {
         enum: ['active', 'paused', null],
         type: 'string',
         nullable: true,
+      });
+      expect(
+        toJsonSchema(v.nullable(v.union([v.string(), v.number()])), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
       });
     });
   });

@@ -484,8 +484,16 @@ export function convertSchema(
         );
         // Hint: OpenAPI 3.0 ignores siblings of `$ref` and only allows `null`
         // through `nullable` if `type` is defined in the same schema object.
-        // That's why references use `anyOf` and enums list `null` explicitly.
-        if (innerSchema.$ref) {
+        // That's why references and untyped compositions use `anyOf` and enums
+        // list `null` explicitly.
+        if (
+          innerSchema.$ref ||
+          (!innerSchema.type &&
+            (innerSchema.anyOf ||
+              innerSchema.oneOf ||
+              innerSchema.allOf ||
+              innerSchema.not))
+        ) {
           jsonSchema.anyOf = [innerSchema, { enum: [null] }];
         } else {
           Object.assign(jsonSchema, innerSchema);

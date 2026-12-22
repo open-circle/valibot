@@ -1027,6 +1027,108 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert nullable schema with composition for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.union([v.string(), v.number()])),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullish(
+            v.variant('kind', [
+              v.object({ kind: v.literal('a'), value: v.string() }),
+              v.object({ kind: v.literal('b'), value: v.number() }),
+            ])
+          ),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          {
+            oneOf: [
+              {
+                type: 'object',
+                properties: {
+                  kind: { enum: ['a'] },
+                  value: { type: 'string' },
+                },
+                required: ['kind', 'value'],
+              },
+              {
+                type: 'object',
+                properties: {
+                  kind: { enum: ['b'] },
+                  value: { type: 'number' },
+                },
+                required: ['kind', 'value'],
+              },
+            ],
+          },
+          { enum: [null] },
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(
+            v.intersect([
+              v.object({ a: v.string() }),
+              v.object({ b: v.number() }),
+            ])
+          ),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          {
+            allOf: [
+              {
+                type: 'object',
+                properties: { a: { type: 'string' } },
+                required: ['a'],
+              },
+              {
+                type: 'object',
+                properties: { b: { type: 'number' } },
+                required: ['b'],
+              },
+            ],
+          },
+          { enum: [null] },
+        ],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.never()),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [{ not: {} }, { enum: [null] }],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullish(v.any()),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({ nullable: true });
+    });
+
     test('should keep nullable reference and enum unchanged for draft-07', () => {
       const User = v.object({ id: v.string() });
       const context = createContext({
