@@ -24,7 +24,12 @@ export function config<
   return _standardSchema({
     ...schema,
     '~run'(dataset, config_) {
-      return schema['~run'](dataset, { ...config_, ...config });
+      // Hint: Bind `this` so derived schemas (e.g. via pick) run with their
+      // own entries instead of the wrapped schema's entries.
+      return Reflect.apply(schema['~run'], this, [
+        dataset,
+        { ...config_, ...config },
+      ]) as ReturnType<(typeof schema)['~run']>;
     },
   });
 }

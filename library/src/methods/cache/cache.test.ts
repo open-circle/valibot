@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { minLength, transform } from '../../actions/index.ts';
 import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { pipe } from '../index.ts';
+import { partial, pick, pipe } from '../index.ts';
 import { cache, type SchemaWithCache } from './cache.ts';
 
 describe('cache', () => {
@@ -201,6 +201,28 @@ describe('cache', () => {
         issues: undefined,
       });
       expect(runSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  test('should respect entries of derived schema with warm cache', () => {
+    const schema = cache(object({ name: string(), age: number() }));
+    const input = { name: 'foo', age: 42 };
+    expect(schema['~run']({ value: input }, {})).toStrictEqual({
+      typed: true,
+      value: input,
+      issues: undefined,
+    });
+    expect(pick(schema, ['name'])['~run']({ value: input }, {})).toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    expect(
+      partial(schema)['~run']({ value: { name: 'foo' } }, {})
+    ).toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
     });
   });
 });

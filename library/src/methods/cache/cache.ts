@@ -88,12 +88,16 @@ export function cache(
     cacheConfig: config,
     cache: new _LruCache(config),
     '~run'(dataset, runConfig) {
-      const key = this.cache.key(dataset.value, runConfig);
+      // Hint: Include entries in key so derived schemas (e.g. via pick) that
+      // share this cache do not return each other's cached output.
+      const key = `${this.cache.key(dataset.value, runConfig)}|${this.cache.key(
+        (this as { entries?: unknown }).entries
+      )}`;
       let outputDataset = this.cache.get(key);
       if (!outputDataset) {
         this.cache.set(
           key,
-          (outputDataset = schema['~run'](dataset, runConfig))
+          (outputDataset = schema['~run'].call(this, dataset, runConfig))
         );
       }
       // Hint: We clone the dataset before returning it so downstream pipe items

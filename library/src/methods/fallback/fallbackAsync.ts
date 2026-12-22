@@ -105,7 +105,11 @@ export function fallbackAsync(
     fallback,
     async: true,
     async '~run'(dataset, config) {
-      const outputDataset = await schema['~run'](dataset, config);
+      const outputDataset = await (
+        schema['~run'] as (
+          ...args: Parameters<(typeof schema)['~run']>
+        ) => ReturnType<(typeof schema)['~run']>
+      ).call(this, dataset, config);
       return outputDataset.issues
         ? {
             typed: true,

@@ -139,7 +139,11 @@ export function cacheAsync(
     cache: new _LruCache(config),
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
-      const key = this.cache.key(dataset.value, runConfig);
+      // Hint: Include entries in key so derived schemas (e.g. via pick) that
+      // share this cache do not return each other's cached output.
+      const key = `${this.cache.key(dataset.value, runConfig)}|${this.cache.key(
+        (this as { entries?: unknown }).entries
+      )}`;
 
       // Check and return cached output if exists
       const cached = this.cache.get(key);
@@ -153,7 +157,13 @@ export function cacheAsync(
       let promise = activeRuns?.get(key);
       if (!promise) {
         activeRuns ??= new Map();
-        promise = Promise.resolve(schema['~run'](dataset, runConfig));
+        promise = Promise.resolve(
+          (
+            schema['~run'] as (
+              ...args: Parameters<(typeof schema)['~run']>
+            ) => ReturnType<(typeof schema)['~run']>
+          ).call(this, dataset, runConfig)
+        );
         activeRuns.set(key, promise);
       }
 

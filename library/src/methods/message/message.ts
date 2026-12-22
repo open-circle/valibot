@@ -24,7 +24,12 @@ export function message<
   return _standardSchema({
     ...schema,
     '~run'(dataset, config) {
-      return schema['~run'](dataset, { ...config, message: message_ });
+      // Hint: Bind `this` so derived schemas (e.g. via pick) run with their
+      // own entries instead of the wrapped schema's entries.
+      return Reflect.apply(schema['~run'], this, [
+        dataset,
+        { ...config, message: message_ },
+      ]) as ReturnType<(typeof schema)['~run']>;
     },
   });
 }

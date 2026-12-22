@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import { minLength, transformAsync } from '../../actions/index.ts';
-import { number, objectAsync, string } from '../../schemas/index.ts';
+import { number, object, objectAsync, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { pipe, pipeAsync } from '../index.ts';
+import { pick, pipe, pipeAsync } from '../index.ts';
 import { cacheAsync, type SchemaWithCacheAsync } from './cacheAsync.ts';
 
 describe('cacheAsync', () => {
@@ -276,6 +276,23 @@ describe('cacheAsync', () => {
       await expect(promise1).rejects.toThrow('test error');
       await expect(promise2).rejects.toThrow('test error');
       expect(runSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  test('should respect entries of derived schema with warm cache', async () => {
+    const schema = cacheAsync(object({ name: string(), age: number() }));
+    const input = { name: 'foo', age: 42 };
+    await expect(schema['~run']({ value: input }, {})).resolves.toStrictEqual({
+      typed: true,
+      value: input,
+      issues: undefined,
+    });
+    await expect(
+      pick(schema, ['name'])['~run']({ value: input }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
     });
   });
 });

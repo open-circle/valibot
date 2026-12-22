@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { transformAsync } from '../../actions/index.ts';
-import { boolean, number, union } from '../../schemas/index.ts';
+import { boolean, number, object, string, union } from '../../schemas/index.ts';
+import { pick } from '../pick/index.ts';
 import { pipeAsync } from '../pipe/index.ts';
 import {
   fallbackAsync,
@@ -85,6 +86,22 @@ describe('fallbackAsync', () => {
         typed: true,
         value: '123',
       });
+    });
+  });
+
+  test('should respect entries of derived schema', async () => {
+    const derivedSchema = pick(
+      fallbackAsync(object({ name: string(), age: number() }), {
+        name: 'anon',
+        age: 0,
+      }),
+      ['name']
+    );
+    await expect(
+      derivedSchema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
     });
   });
 });

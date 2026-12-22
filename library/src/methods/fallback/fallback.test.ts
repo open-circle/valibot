@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { transform } from '../../actions/index.ts';
-import { boolean, number, union } from '../../schemas/index.ts';
+import { boolean, number, object, string, union } from '../../schemas/index.ts';
+import { pick } from '../pick/index.ts';
 import { pipe } from '../pipe/index.ts';
 import { fallback, type SchemaWithFallback } from './fallback.ts';
 
@@ -60,5 +61,21 @@ describe('fallback', () => {
         value: '123',
       });
     });
+  });
+
+  test('should respect entries of derived schema', () => {
+    const derivedSchema = pick(
+      fallback(object({ name: string(), age: number() }), {
+        name: 'anon',
+        age: 0,
+      }),
+      ['name']
+    );
+    expect(derivedSchema['~run']({ value: { name: 'foo' } }, {})).toStrictEqual(
+      {
+        typed: true,
+        value: { name: 'foo' },
+      }
+    );
   });
 });
