@@ -1,3 +1,4 @@
+import { _getOuterCacheKey } from '../../schemas/variant/_variantRuns.ts';
 import type {
   BaseIssue,
   BaseSchema,
@@ -88,7 +89,9 @@ export function cache(
     cacheConfig: config,
     cache: new _LruCache(config),
     '~run'(dataset, runConfig) {
-      const key = this.cache.key(dataset.value, runConfig);
+      // Create cache key based on input, config and outer discriminators
+      const key =
+        this.cache.key(dataset.value, runConfig) + _getOuterCacheKey(dataset);
       let outputDataset = this.cache.get(key);
       if (!outputDataset) {
         this.cache.set(

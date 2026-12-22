@@ -131,7 +131,8 @@ export function variant(
         let expectedDiscriminators: string[] = [];
 
         // Create variable to store wrapped variant schemas that were already run
-        let wrappers: Set<VariantOptionSchema<string>> | undefined;
+        // together with the outer discriminators they were run with
+        let wrappers: Map<VariantOptionSchema<string>, Set<string>> | undefined;
 
         // Create recursive function to parse nested variant options
         // Hint: If a nested variant schema is wrapped, for example by `pipe`,
@@ -212,12 +213,17 @@ export function variant(
               }
 
               // If all discriminators are valid, parse input with schema of option
-              // Hint: A wrapped variant schema is only run once, because it
-              // selects the matching option on its own.
-              if (keysAreValid && !(wrapper && wrappers?.has(wrapper))) {
+              // Hint: A wrapped variant schema is only run once for the same outer
+              // discriminators, because it selects the matching option on its own.
+              if (keysAreValid) {
                 let optionDataset: OutputDataset<unknown, BaseIssue<unknown>>;
                 if (wrapper) {
-                  (wrappers ??= new Set()).add(wrapper);
+                  const keysId = JSON.stringify([...allKeys].sort());
+                  const keysIds = (wrappers ??= new Map()).get(wrapper);
+                  if (keysIds?.has(keysId)) {
+                    continue;
+                  }
+                  wrappers.set(wrapper, new Set<string>(keysIds).add(keysId));
                   optionDataset = wrapper['~run'](
                     _createWrapperDataset(input, allKeys),
                     config

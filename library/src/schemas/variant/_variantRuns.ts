@@ -85,3 +85,22 @@ export function _getOuterKeys(
 ): Set<string> | undefined {
   return OUTER_KEYS.get(dataset);
 }
+
+/**
+ * Returns a cache key component for the discriminator keys of the outer variant
+ * schemas.
+ *
+ * Hint: The output of a wrapped variant schema depends on the outer
+ * discriminators, so it must not be cached by input and config only. Without
+ * outer discriminators the component is empty.
+ *
+ * @param dataset The input dataset.
+ *
+ * @returns The cache key component.
+ *
+ * @internal
+ */
+export function _getOuterCacheKey(dataset: UnknownDataset): string {
+  const keys = _getOuterKeys(dataset);
+  return keys ? `|${JSON.stringify([...keys])}` : '';
+}
