@@ -1246,6 +1246,7 @@ describe('convertAction', () => {
     const error =
       'The requirement of the "multiple_of" action must be a finite positive number.';
     for (const requirement of [0, -2, NaN, Infinity]) {
+      vi.mocked(console.warn).mockClear();
       expect(
         convertAction(
           { type: 'number' },
@@ -1253,7 +1254,7 @@ describe('convertAction', () => {
           { errorMode: 'warn' }
         )
       ).toStrictEqual({ type: 'number' });
-      expect(console.warn).toHaveBeenLastCalledWith(error);
+      expect(console.warn).toHaveBeenCalledWith(error);
     }
   });
 
