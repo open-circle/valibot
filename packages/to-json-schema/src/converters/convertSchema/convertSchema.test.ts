@@ -681,6 +681,94 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert object schema without required keys', () => {
+      expect(
+        convertSchema(
+          {},
+          v.object({
+            key1: v.optional(v.string()),
+            key2: v.exactOptional(v.boolean()),
+            key3: v.nullish(v.number()),
+          }),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'boolean' },
+          key3: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+        },
+        required: [],
+      });
+    });
+
+    test('should convert object schema for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.object({
+            key1: v.string(),
+            key2: v.optional(v.string()),
+            key3: v.boolean(),
+          }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'string' },
+          key3: { type: 'boolean' },
+        },
+        required: ['key1', 'key3'],
+      });
+    });
+
+    test.each([
+      ['object', v.object({})],
+      ['loose object', v.looseObject({})],
+      ['strict object', v.strictObject({})],
+      ['object with rest', v.objectWithRest({}, v.number())],
+      [
+        'object with only optional keys',
+        v.object({
+          key1: v.optional(v.string()),
+          key2: v.exactOptional(v.boolean()),
+          key3: v.nullish(v.number()),
+        }),
+      ],
+    ])(
+      'should omit empty required array of %s schema for openapi-3.0',
+      (_, schema) => {
+        const jsonSchema = convertSchema(
+          {},
+          schema,
+          { target: 'openapi-3.0' },
+          createContext()
+        );
+        expect(jsonSchema.type).toBe('object');
+        expect(jsonSchema).not.toHaveProperty('required');
+      }
+    );
+
+    test('should omit empty required array of nested object schema for openapi-3.0', () => {
+      const jsonSchema = convertSchema(
+        {},
+        v.object({ child: v.object({}) }),
+        { target: 'openapi-3.0' },
+        createContext()
+      );
+      expect(jsonSchema.required).toStrictEqual(['child']);
+      expect(jsonSchema.properties?.child).toStrictEqual({
+        type: 'object',
+        properties: {},
+      });
+      expect(jsonSchema.properties?.child).not.toHaveProperty('required');
+    });
+
     test('should convert record schema', () => {
       expect(
         convertSchema(
