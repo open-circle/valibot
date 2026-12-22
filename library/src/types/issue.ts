@@ -19,6 +19,8 @@ import type {
   MapIssue,
   MapSchema,
   MapSchemaAsync,
+  MutualRecursiveSchema,
+  MutualRecursiveSchemaAsync,
   NonNullableIssue,
   NonNullableSchema,
   NonNullableSchemaAsync,
@@ -43,6 +45,8 @@ import type {
   RecordIssue,
   RecordSchema,
   RecordSchemaAsync,
+  RecursiveSchema,
+  RecursiveSchemaAsync,
   SetIssue,
   SetSchema,
   SetSchemaAsync,
@@ -67,6 +71,7 @@ import type {
   VariantSchema,
   VariantSchemaAsync,
 } from '../schemas/index.ts';
+import type { Ref, RefAsync } from '../schemas/recursive/_recursive.ts';
 import type { Config } from './config.ts';
 import type { InferInput } from './infer.ts';
 import type { ObjectEntries, ObjectEntriesAsync } from './object.ts';
@@ -514,6 +519,10 @@ export type IssueDotPath<
                                                 >
                                               >
                                             | LazySchema<infer TWrapped>
+                                            | RecursiveSchema<infer TWrapped>
+                                            | MutualRecursiveSchema<
+                                                infer TWrapped
+                                              >
                                             | NonNullableSchema<
                                                 infer TWrapped,
                                                 | ErrorMessage<NonNullableIssue>
@@ -593,6 +602,12 @@ export type IssueDotPath<
                                                   >
                                                 >
                                               | LazySchemaAsync<infer TWrapped>
+                                              | MutualRecursiveSchemaAsync<
+                                                  infer TWrapped
+                                                >
+                                              | RecursiveSchemaAsync<
+                                                  infer TWrapped
+                                                >
                                               | NonNullableSchemaAsync<
                                                   infer TWrapped,
                                                   | ErrorMessage<NonNullableIssue>
@@ -673,5 +688,10 @@ export type IssueDotPath<
                                                   >
                                                 >
                                           ? IssueDotPath<TWrapped>
-                                          : // Otherwise
-                                            never;
+                                          : // Recursive self
+                                            TSchema extends
+                                                | Ref<string | undefined>
+                                                | RefAsync<string | undefined>
+                                            ? string
+                                            : // Otherwise
+                                              never;
