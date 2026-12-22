@@ -8,6 +8,12 @@ import type {
   OutputDataset,
 } from '../../types/index.ts';
 import { _addIssue, _joinExpects, _standardSchema } from '../../utils/index.ts';
+import {
+  _createWrapperDataset,
+  _getOuterKeys,
+  _isWrappedVariant,
+  _trackVariantRun,
+} from './_variantRuns.ts';
 import type {
   InferVariantIssue,
   VariantIssue,
@@ -95,7 +101,11 @@ export function variant(
   VariantOptions<string>,
   ErrorMessage<VariantIssue> | undefined
 > {
-  return _standardSchema({
+  const schema: VariantSchema<
+    string,
+    VariantOptions<string>,
+    ErrorMessage<VariantIssue> | undefined
+  > = _standardSchema({
     kind: 'schema',
     type: 'variant',
     reference: variant,
@@ -120,15 +130,31 @@ export function variant(
         let invalidDiscriminatorKey = this.key;
         let expectedDiscriminators: string[] = [];
 
+        // Create variable to store wrapped variant schemas that were already run
+        // together with the outer discriminators they were run with
+        let wrappers: Map<VariantOptionSchema<string>, Set<string>> | undefined;
+
         // Create recursive function to parse nested variant options
+        // Hint: If a nested variant schema is wrapped, for example by `pipe`,
+        // `wrapper` is that schema. Its options are only used to check the outer
+        // discriminators and the whole wrapper is run once to not skip it. The
+        // wrapper checks its own discriminators and only selects options that
+        // match the outer ones.
         const parseOptions = (
           variant: VariantOptionSchema<string>,
-          allKeys: Set<string>
+          allKeys: Set<string>,
+          wrapper?: VariantOptionSchema<string>
         ) => {
           for (const schema of variant.options) {
             // If it is a variant schema, parse its options recursively
             if (schema.type === 'variant') {
-              parseOptions(schema, new Set(allKeys).add(schema.key));
+              const nextWrapper =
+                wrapper ?? (_isWrappedVariant(schema) ? schema : undefined);
+              parseOptions(
+                schema,
+                nextWrapper ? allKeys : new Set(allKeys).add(schema.key),
+                nextWrapper
+              );
 
               // Otherwise, check discriminators and parse object schema
             } else {
@@ -187,8 +213,24 @@ export function variant(
               }
 
               // If all discriminators are valid, parse input with schema of option
+              // Hint: A wrapped variant schema is only run once for the same outer
+              // discriminators, because it selects the matching option on its own.
               if (keysAreValid) {
-                const optionDataset = schema['~run']({ value: input }, config);
+                let optionDataset: OutputDataset<unknown, BaseIssue<unknown>>;
+                if (wrapper) {
+                  const keysId = JSON.stringify([...allKeys].sort());
+                  const keysIds = (wrappers ??= new Map()).get(wrapper);
+                  if (keysIds?.has(keysId)) {
+                    continue;
+                  }
+                  wrappers.set(wrapper, new Set<string>(keysIds).add(keysId));
+                  optionDataset = wrapper['~run'](
+                    _createWrapperDataset(input, allKeys),
+                    config
+                  );
+                } else {
+                  optionDataset = schema['~run']({ value: input }, config);
+                }
 
                 // Store output dataset if necessary
                 // Hint: Only the first untyped or typed dataset is returned, and
@@ -212,7 +254,9 @@ export function variant(
         };
 
         // Parse input with nested variant options recursively
-        parseOptions(this, new Set([this.key]));
+        // Hint: If this schema is wrapped and nested in another variant schema,
+        // the outer discriminators are checked first.
+        parseOptions(this, new Set(_getOuterKeys(dataset)).add(this.key));
 
         // If any output dataset is available, return it
         if (outputDataset) {
@@ -249,4 +293,5 @@ export function variant(
       >;
     },
   });
+  return _trackVariantRun(schema);
 }

@@ -1,6 +1,22 @@
 import { describe, expect, test } from 'vitest';
-import { decimal, email, url } from '../../actions/index.ts';
-import { pipe } from '../../methods/index.ts';
+import {
+  check,
+  checkAsync,
+  decimal,
+  email,
+  rawCheck,
+  transform,
+  transformAsync,
+  url,
+} from '../../actions/index.ts';
+import {
+  cacheAsync,
+  fallback,
+  fallbackAsync,
+  message,
+  pipe,
+  pipeAsync,
+} from '../../methods/index.ts';
 import { EMAIL_REGEX } from '../../regex.ts';
 import type {
   FailureDataset,
@@ -20,6 +36,7 @@ import { object, objectAsync } from '../object/index.ts';
 import { optional, optionalAsync } from '../optional/index.ts';
 import { strictObjectAsync } from '../strictObject/index.ts';
 import { string } from '../string/index.ts';
+import { variant } from './variant.ts';
 import { variantAsync, type VariantSchemaAsync } from './variantAsync.ts';
 
 describe('variantAsync', () => {
@@ -962,6 +979,344 @@ describe('variantAsync', () => {
           },
         ],
       } satisfies PartialDataset<InferOutput<Schema>, InferIssue<Schema>>);
+    });
+  });
+
+  describe('should run wrapped nested variants', () => {
+    const inner = variantAsync('kind', [
+      object({ type: literal('x'), kind: literal('a'), value: string() }),
+      object({ type: literal('x'), kind: literal('b'), value: number() }),
+    ]);
+    const other = object({ type: literal('y'), flag: boolean() });
+    const forbidden = { type: 'x', kind: 'a', value: 'forbidden' };
+    const allowed = { type: 'x', kind: 'a', value: 'ok' } as const;
+
+    test('for pipeAsync with checkAsync and transformAsync', async () => {
+      const schema = variantAsync('type', [
+        pipeAsync(
+          inner,
+          checkAsync(async (input) => input.value !== 'forbidden', 'forbidden'),
+          transformAsync(async (input) => ({ ...input, normalized: true }))
+        ),
+        other,
+      ]);
+      expect(await schema['~run']({ value: forbidden }, {})).toMatchObject({
+        typed: false,
+        issues: [{ type: 'check', message: 'forbidden' }],
+      });
+      expect(await schema['~run']({ value: allowed }, {})).toMatchObject({
+        typed: true,
+        value: { ...allowed, normalized: true },
+      });
+      expect(
+        await schema['~run']({ value: { type: 'y', flag: true } }, {})
+      ).toMatchObject({ typed: true, value: { type: 'y', flag: true } });
+    });
+
+    test('for pipe on a nested sync variant', async () => {
+      const schema = variantAsync('type', [
+        pipe(
+          variant('kind', [
+            object({ type: literal('x'), kind: literal('a') }),
+            object({ type: literal('x'), kind: literal('b') }),
+          ]),
+          transform((input) => ({ ...input, normalized: true }))
+        ),
+        other,
+      ]);
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'b' } }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { type: 'x', kind: 'b', normalized: true },
+      });
+    });
+
+    test('for fallback', async () => {
+      const schema = variantAsync('type', [
+        fallbackAsync(inner, { ...allowed }),
+        other,
+      ]);
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'a', value: 1 } }, {})
+      ).toMatchObject({ typed: true, value: allowed });
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'c' } }, {})
+      ).toMatchObject({ typed: true, value: allowed });
+    });
+
+    test('for message', async () => {
+      const schema = variantAsync('type', [message(inner, 'custom'), other]);
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'a', value: 1 } }, {})
+      ).toMatchObject({ issues: [{ message: 'custom' }] });
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'c' } }, {})
+      ).toMatchObject({ issues: [{ message: 'custom' }] });
+    });
+
+    test('for cacheAsync with and without outer discriminators', async () => {
+      // Hint: Both options match the inner discriminator and only the second
+      // one matches the outer discriminator without issues
+      const cached = cacheAsync(
+        variantAsync('kind', [
+          object({
+            type: pipe(
+              string(),
+              check((input) => input === 'y')
+            ),
+            kind: literal('a'),
+          }),
+          object({ type: literal('x'), kind: literal('a') }),
+        ])
+      );
+      const schema = variantAsync('type', [cached]);
+      const input = { type: 'x', kind: 'a' };
+      const failure = { issues: [{ type: 'check' }] };
+      const success = { typed: true, value: input, issues: undefined };
+      expect(await cached['~run']({ value: input }, {})).toMatchObject(failure);
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual(success);
+
+      // Even if the output with outer discriminators is cached first
+      cached.cache.clear();
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual(success);
+      expect(await cached['~run']({ value: input }, {})).toMatchObject(failure);
+    });
+
+    test('for cacheAsync shared by different outer discriminators', async () => {
+      let count = 0;
+      const cached = cacheAsync(
+        pipeAsync(
+          variantAsync('kind', [
+            object({
+              type: pipe(
+                string(),
+                check((input) => input === 'y')
+              ),
+              mode: literal('m'),
+              kind: literal('a'),
+            }),
+            object({
+              type: literal('x'),
+              mode: literal('m'),
+              kind: literal('a'),
+            }),
+          ]),
+          rawCheck(() => {
+            count++;
+          })
+        )
+      );
+      const schema1 = variantAsync('mode', [cached]);
+      const schema2 = variantAsync('type', [cached]);
+      const input = { type: 'x', mode: 'm', kind: 'a' };
+      const failure = { issues: [{ type: 'check' }] };
+      const success = { typed: true, value: input, issues: undefined };
+      expect(await schema1['~run']({ value: input }, {})).toMatchObject(
+        failure
+      );
+      expect(await schema2['~run']({ value: input }, {})).toStrictEqual(
+        success
+      );
+      expect(count).toBe(2);
+
+      // Each output is still cached
+      expect(await schema1['~run']({ value: input }, {})).toMatchObject(
+        failure
+      );
+      expect(await schema2['~run']({ value: input }, {})).toStrictEqual(
+        success
+      );
+      expect(count).toBe(2);
+    });
+
+    test('for cacheAsync with active runs of different outer discriminators', async () => {
+      let count = 0;
+      const cached = cacheAsync(
+        pipeAsync(
+          variantAsync('kind', [
+            object({
+              type: pipe(
+                string(),
+                check((input) => input === 'y')
+              ),
+              mode: literal('m'),
+              kind: literal('a'),
+            }),
+            object({
+              type: literal('x'),
+              mode: literal('m'),
+              kind: literal('a'),
+            }),
+          ]),
+          rawCheck(() => {
+            count++;
+          })
+        )
+      );
+      const schema1 = variantAsync('mode', [cached]);
+      const schema2 = variantAsync('type', [cached]);
+      const input = { type: 'x', mode: 'm', kind: 'a' };
+      const failure = { issues: [{ type: 'check' }] };
+      const success = { typed: true, value: input, issues: undefined };
+      const datasets = await Promise.all([
+        cached['~run']({ value: input }, {}),
+        schema1['~run']({ value: input }, {}),
+        schema2['~run']({ value: input }, {}),
+        schema2['~run']({ value: input }, {}),
+      ]);
+      expect(datasets[0]).toMatchObject(failure);
+      expect(datasets[1]).toMatchObject(failure);
+      expect(datasets[2]).toStrictEqual(success);
+      expect(datasets[3]).toStrictEqual(success);
+      expect(count).toBe(3);
+    });
+
+    test('and run each wrapper only once', async () => {
+      let count = 0;
+      const wrapper = pipeAsync(
+        inner,
+        checkAsync(async () => {
+          count++;
+          return false;
+        }, 'failure')
+      );
+      expect(
+        await variantAsync('type', [wrapper, other])['~run'](
+          { value: allowed },
+          {}
+        )
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+
+      // Even if another matching option is located in between
+      count = 0;
+      expect(
+        await variantAsync('type', [
+          wrapper,
+          object({ type: literal('x'), flag: boolean() }),
+          wrapper,
+        ])['~run']({ value: allowed }, {})
+      ).toMatchObject({ issues: [{ type: 'check', message: 'failure' }] });
+      expect(count).toBe(1);
+    });
+
+    test('and run each wrapper once per set of outer discriminators', async () => {
+      let count = 0;
+      const wrapper = pipeAsync(
+        variantAsync('kind', [
+          // Hint: Only matches the outer discriminators `type` and `left`
+          object({
+            type: literal('x'),
+            left: optional(string()),
+            right: literal('other'),
+            kind: literal('a'),
+          }),
+          // Hint: Only matches the outer discriminators `type` and `right`
+          object({
+            type: literal('x'),
+            left: fallback(string(), 'default'),
+            right: literal('foo'),
+            kind: literal('a'),
+          }),
+        ]),
+        rawCheck(() => {
+          count++;
+        })
+      );
+      const input = { type: 'x', right: 'foo', kind: 'a' };
+      expect(
+        await variantAsync('type', [
+          variantAsync('left', [wrapper]),
+          variantAsync('right', [wrapper]),
+        ])['~run']({ value: input }, {})
+      ).toStrictEqual({ typed: true, value: { ...input, left: 'default' } });
+      expect(count).toBe(2);
+
+      // But not again for the same outer discriminators
+      count = 0;
+      expect(
+        await variantAsync('type', [
+          variantAsync('left', [wrapper]),
+          variantAsync('left', [wrapper]),
+        ])['~run']({ value: input }, {})
+      ).toMatchObject({ typed: false, issues: [{ expected: '"other"' }] });
+      expect(count).toBe(1);
+
+      // Even if their order is different
+      count = 0;
+      expect(
+        await variantAsync('type', [
+          variantAsync('left', [variantAsync('kind', [wrapper])]),
+          variantAsync('kind', [variantAsync('left', [wrapper])]),
+        ])['~run']({ value: input }, {})
+      ).toMatchObject({ typed: false, issues: [{ expected: '"other"' }] });
+      expect(count).toBe(1);
+    });
+
+    test('and only select options that match the outer discriminator', async () => {
+      // Hint: Both options match the inner discriminator and only the second
+      // one matches the outer discriminator without issues
+      const schema = variantAsync('type', [
+        pipeAsync(
+          variantAsync('kind', [
+            object({
+              type: pipe(
+                string(),
+                check((input) => input === 'y')
+              ),
+              kind: literal('a'),
+            }),
+            object({ type: literal('x'), kind: literal('a') }),
+          ]),
+          transformAsync(async (input) => ({ ...input, normalized: true }))
+        ),
+      ]);
+      expect(
+        await schema['~run']({ value: { type: 'x', kind: 'a' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'x', kind: 'a', normalized: true },
+      });
+    });
+
+    test('and only return issues of options that match the outer discriminator', async () => {
+      const schema = variantAsync('type', [
+        pipeAsync(
+          variantAsync('kind', [
+            object({ type: literal('x'), kind: literal('a'), foo: string() }),
+            object({ type: literal('y'), kind: literal('a'), bar: number() }),
+          ]),
+          transformAsync(async (input) => input)
+        ),
+      ]);
+      const { issues } = await schema['~run'](
+        { value: { type: 'y', kind: 'a', bar: 'invalid' } },
+        {}
+      );
+      expect(issues).toHaveLength(1);
+      expect(issues).toMatchObject([
+        { type: 'number', path: [{ key: 'bar' }] },
+      ]);
+    });
+
+    test('and keep checking the outer discriminator', async () => {
+      const schema = variantAsync('type', [
+        pipeAsync(
+          inner,
+          transformAsync(async (input) => ({ ...input, normalized: true }))
+        ),
+        other,
+      ]);
+      expect(
+        await schema['~run'](
+          { value: { type: 'z', kind: 'a', value: 'ok' } },
+          {}
+        )
+      ).toMatchObject({
+        typed: false,
+        issues: [{ expected: '("x" | "y")', received: '"z"' }],
+      });
     });
   });
 });
