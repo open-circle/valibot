@@ -1254,7 +1254,7 @@ describe('convertAction', () => {
           { errorMode: 'warn' }
         )
       ).toStrictEqual({ type: 'number' });
-      expect(console.warn).toHaveBeenCalledWith(error);
+      expect(console.warn).toHaveBeenCalledExactlyOnceWith(error);
     }
   });
 
