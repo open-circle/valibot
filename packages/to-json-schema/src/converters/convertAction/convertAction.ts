@@ -722,6 +722,17 @@ export function convertAction(
     }
 
     case 'multiple_of': {
+      if (
+        typeof valibotAction.requirement !== 'number' ||
+        !Number.isFinite(valibotAction.requirement) ||
+        valibotAction.requirement <= 0
+      ) {
+        errors = addError(
+          errors,
+          'The requirement of the "multiple_of" action must be a finite positive number.'
+        );
+        break;
+      }
       jsonSchema.multipleOf = valibotAction.requirement;
       break;
     }
