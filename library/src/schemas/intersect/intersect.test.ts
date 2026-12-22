@@ -10,8 +10,10 @@ import type {
 import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { array } from '../array/array.ts';
 import { date } from '../date/index.ts';
+import { map } from '../map/index.ts';
 import { number } from '../number/index.ts';
 import { object } from '../object/index.ts';
+import { set } from '../set/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
 import { intersect, type IntersectSchema } from './intersect.ts';
@@ -80,6 +82,20 @@ describe('intersect', () => {
       expectNoSchemaIssue(
         intersect([object({}), object({ prototype: string() })]),
         [{ prototype: 'foo' }]
+      );
+    });
+
+    test('for Map and Set values', () => {
+      expectNoSchemaIssue(intersect([set(string()), set(string())]), [
+        new Set(['foo', 'bar']),
+      ]);
+      const tags = map(string(), string());
+      expectNoSchemaIssue(
+        intersect([
+          object({ tags, key1: string() }),
+          object({ tags, key2: string() }),
+        ]),
+        [{ tags: new Map([['foo', 'bar']]), key1: 'foo', key2: 'bar' }]
       );
     });
 

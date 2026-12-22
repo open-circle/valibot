@@ -224,6 +224,34 @@ describe('_merge', () => {
         value: [1, 2, 3],
       });
     });
+
+    test('for valid sets', () => {
+      const shared = { key: 'foo' };
+      const value1 = new Set([1, NaN, shared]);
+      const value2 = new Set([shared, NaN, 1]);
+      const result = _merge(value1, value2);
+      expect(result).toStrictEqual({ value: value1 });
+      expect(result.value).toBe(value1);
+    });
+
+    test('for valid maps', () => {
+      const value1 = new Map<unknown, unknown>([
+        [NaN, 1],
+        ['key', { a: 1 }],
+      ]);
+      const value2 = new Map<unknown, unknown>([
+        ['key', { b: 2 }],
+        [NaN, 1],
+      ]);
+      expect(_merge(value1, value2)).toStrictEqual({
+        value: new Map<unknown, unknown>([
+          [NaN, 1],
+          ['key', { a: 1, b: 2 }],
+        ]),
+      });
+      expect(value1.get('key')).toStrictEqual({ a: 1 });
+      expect(value2.get('key')).toStrictEqual({ b: 2 });
+    });
   });
 
   describe('should return dataset with issue', () => {
@@ -256,6 +284,36 @@ describe('_merge', () => {
     test('for invalid arrays', () => {
       expect(_merge([1], [1, 2])).toStrictEqual({ issue: true });
       expect(_merge([1], ['1'])).toStrictEqual({ issue: true });
+    });
+
+    test('for invalid sets', () => {
+      expect(_merge(new Set([1]), new Set([1, 2]))).toStrictEqual({
+        issue: true,
+      });
+      expect(_merge(new Set([1]), new Set([2]))).toStrictEqual({
+        issue: true,
+      });
+      expect(
+        _merge(new Set([{ key: 'foo' }]), new Set([{ key: 'foo' }]))
+      ).toStrictEqual({ issue: true });
+    });
+
+    test('for invalid maps', () => {
+      expect(_merge(new Map([[1, 1]]), new Map())).toStrictEqual({
+        issue: true,
+      });
+      expect(
+        _merge(new Map([[1, undefined]]), new Map([[2, undefined]]))
+      ).toStrictEqual({ issue: true });
+      expect(_merge(new Map([[1, 1]]), new Map([[1, 2]]))).toStrictEqual({
+        issue: true,
+      });
+    });
+
+    test('for different collection types', () => {
+      expect(_merge(new Map(), new Set())).toStrictEqual({ issue: true });
+      expect(_merge(new Set(), [])).toStrictEqual({ issue: true });
+      expect(_merge(new Map(), {})).toStrictEqual({ issue: true });
     });
   });
 });

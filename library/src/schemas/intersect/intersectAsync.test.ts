@@ -11,8 +11,10 @@ import { expectNoSchemaIssueAsync } from '../../vitest/index.ts';
 import { array } from '../array/array.ts';
 import { arrayAsync } from '../array/arrayAsync.ts';
 import { date } from '../date/index.ts';
+import { map } from '../map/index.ts';
 import { number } from '../number/index.ts';
 import { object, objectAsync } from '../object/index.ts';
+import { set } from '../set/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
 import { intersectAsync, type IntersectSchemaAsync } from './intersectAsync.ts';
@@ -81,6 +83,21 @@ describe('intersectAsync', () => {
       await expectNoSchemaIssueAsync(
         intersectAsync([object({}), objectAsync({ prototype: string() })]),
         [{ prototype: 'foo' }]
+      );
+    });
+
+    test('for Map and Set values', async () => {
+      await expectNoSchemaIssueAsync(
+        intersectAsync([set(string()), set(string())]),
+        [new Set(['foo', 'bar'])]
+      );
+      const tags = map(string(), string());
+      await expectNoSchemaIssueAsync(
+        intersectAsync([
+          object({ tags, key1: string() }),
+          objectAsync({ tags, key2: string() }),
+        ]),
+        [{ tags: new Map([['foo', 'bar']]), key1: 'foo', key2: 'bar' }]
       );
     });
 
