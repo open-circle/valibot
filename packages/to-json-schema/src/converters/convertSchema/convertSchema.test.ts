@@ -987,6 +987,333 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert default of wrapped pipeline in output mode', () => {
+      const pipe = v.pipe(v.string(), v.transform(Number), v.number());
+      for (const schema of [
+        v.optional(pipe, '8080'),
+        v.optional(pipe, () => '8080'),
+        v.exactOptional(pipe, '8080'),
+        v.undefinedable(pipe, '8080'),
+      ]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({ type: 'number', default: 8080 });
+        expect(
+          convertSchema({}, schema, { typeMode: 'input' }, createContext())
+        ).toStrictEqual({ type: 'string', default: '8080' });
+      }
+      for (const schema of [
+        v.nullable(pipe, '8080'),
+        v.nullish(pipe, () => '8080'),
+      ]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({
+          anyOf: [{ type: 'number' }, { type: 'null' }],
+          default: 8080,
+        });
+      }
+      for (const schema of [v.nullable(pipe, null), v.nullish(pipe, null)]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({
+          anyOf: [{ type: 'number' }, { type: 'null' }],
+          default: null,
+        });
+      }
+    });
+
+    test('should omit default that fails wrapped schema in output mode', () => {
+      expect(
+        convertSchema(
+          {},
+          v.optional(
+            v.pipe(v.string(), v.transform(Number), v.number()),
+            'foo'
+          ),
+          { typeMode: 'output' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'number' });
+    });
+
+    test('should omit default if wrapped schema throws in output mode', () => {
+      expect(
+        convertSchema(
+          {},
+          v.optional(
+            v.pipe(
+              v.string(),
+              v.transform((): number => {
+                throw new Error('foo');
+              }),
+              v.number()
+            ),
+            'foo'
+          ),
+          { typeMode: 'output' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'number' });
+    });
+
+    test('should omit default if wrapped schema is async in output mode', async () => {
+      const onRejection = vi.fn();
+      process.on('unhandledRejection', onRejection);
+      try {
+        for (const wrapped of [
+          v.pipeAsync(
+            v.string(),
+            v.checkAsync(async () => true)
+          ),
+          v.pipeAsync(
+            v.string(),
+            v.checkAsync(async () => {
+              throw new Error('foo');
+            })
+          ),
+        ]) {
+          expect(
+            convertSchema(
+              {},
+              // @ts-expect-error
+              v.optional(wrapped, 'foo'),
+              { typeMode: 'output', errorMode: 'ignore' },
+              createContext()
+            )
+          ).toStrictEqual({ type: 'string' });
+        }
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(onRejection).not.toHaveBeenCalled();
+      } finally {
+        process.off('unhandledRejection', onRejection);
+      }
+    });
+
+    test('should omit default that is not JSON compatible in output mode', () => {
+      expect(
+        convertSchema(
+          {},
+          v.optional(
+            v.pipe(v.string(), v.transform(Number), v.number()),
+            '1e309'
+          ),
+          { typeMode: 'output' },
+          createContext()
+        )
+      ).toStrictEqual({ type: 'number' });
+      for (const output of [
+        NaN,
+        -Infinity,
+        42n,
+        Symbol('foo'),
+        () => 'foo',
+        undefined,
+        new Date(0),
+        new Map(),
+        [1, 42n],
+        { foo: { bar: Infinity } },
+        { foo: undefined },
+      ]) {
+        expect(
+          convertSchema(
+            {},
+            v.optional(
+              v.pipe(
+                v.string(),
+                v.transform((): unknown => output),
+                v.unknown()
+              ),
+              'foo'
+            ),
+            { typeMode: 'output' },
+            createContext()
+          )
+        ).toStrictEqual({});
+      }
+    });
+
+    test('should convert default that is JSON compatible in output mode', () => {
+      for (const output of [
+        null,
+        true,
+        42,
+        'bar',
+        [],
+        [1, 'bar', null, [false]],
+        {},
+        { foo: { bar: [1, null] } },
+        Object.assign(Object.create(null), { foo: 'bar' }),
+      ]) {
+        expect(
+          convertSchema(
+            {},
+            v.optional(
+              v.pipe(
+                v.string(),
+                v.transform((): unknown => output),
+                v.unknown()
+              ),
+              'foo'
+            ),
+            { typeMode: 'output' },
+            createContext()
+          )
+        ).toStrictEqual({ default: output });
+      }
+    });
+
+    test('should keep default of wrapped schema without explicit default', () => {
+      const wrapped = v.optional(v.string(), 'inner');
+      for (const typeMode of ['input', 'output', 'ignore'] as const) {
+        for (const schema of [
+          v.exactOptional(wrapped),
+          v.optional(wrapped),
+          v.undefinedable(wrapped),
+        ]) {
+          expect(
+            convertSchema({}, schema, { typeMode }, createContext())
+          ).toStrictEqual({ type: 'string', default: 'inner' });
+        }
+        for (const schema of [v.nullable(wrapped), v.nullish(wrapped)]) {
+          expect(
+            convertSchema(
+              {},
+              schema,
+              { typeMode, target: 'openapi-3.0' },
+              createContext()
+            )
+          ).toStrictEqual({ type: 'string', nullable: true, default: 'inner' });
+        }
+      }
+    });
+
+    test('should clear default of wrapped schema if explicit default is undefined', () => {
+      const wrapped = v.optional(v.string(), 'inner');
+      for (const typeMode of ['input', 'output', 'ignore'] as const) {
+        for (const schema of [
+          v.exactOptional(wrapped, () => undefined),
+          v.optional(wrapped, () => undefined),
+          v.undefinedable(wrapped, () => undefined),
+        ]) {
+          expect(
+            convertSchema({}, schema, { typeMode }, createContext())
+          ).toStrictEqual({ type: 'string' });
+        }
+        for (const schema of [
+          v.nullable(wrapped, () => undefined),
+          v.nullish(wrapped, () => undefined),
+        ]) {
+          expect(
+            convertSchema(
+              {},
+              schema,
+              { typeMode, target: 'openapi-3.0' },
+              createContext()
+            )
+          ).toStrictEqual({ type: 'string', nullable: true });
+        }
+      }
+    });
+
+    test('should clear default of wrapped schema if explicit default fails in output mode', () => {
+      const wrapped = v.optional(v.pipe(v.string(), v.minLength(4)), 'valid');
+      for (const schema of [
+        v.exactOptional(wrapped, 'bad'),
+        v.optional(wrapped, 'bad'),
+        v.undefinedable(wrapped, 'bad'),
+      ]) {
+        expect(
+          convertSchema({}, schema, { typeMode: 'output' }, createContext())
+        ).toStrictEqual({ type: 'string', minLength: 4 });
+      }
+      for (const schema of [
+        v.nullable(wrapped, 'bad'),
+        v.nullish(wrapped, 'bad'),
+      ]) {
+        expect(
+          convertSchema(
+            {},
+            schema,
+            { typeMode: 'output', target: 'openapi-3.0' },
+            createContext()
+          )
+        ).toStrictEqual({ type: 'string', minLength: 4, nullable: true });
+      }
+    });
+
+    test('should clear nested default of wrapped schema if it is overridden', () => {
+      const wrapped = v.optional(v.pipe(v.string(), v.minLength(4)), 'inner');
+      const anyOf = [{ type: 'string', minLength: 4 }, { type: 'null' }];
+      for (const config of [
+        {},
+        { target: 'draft-07' },
+        { target: 'draft-2020-12' },
+      ] as const) {
+        for (const typeMode of ['input', 'output', 'ignore'] as const) {
+          // Explicit default that resolves to `undefined`
+          for (const schema of [
+            v.nullable(wrapped, () => undefined),
+            v.nullish(wrapped, () => undefined),
+          ]) {
+            expect(
+              convertSchema(
+                {},
+                schema,
+                { ...config, typeMode },
+                createContext()
+              )
+            ).toStrictEqual({ anyOf });
+          }
+
+          // Explicit default that is valid
+          for (const value of ['outer', null]) {
+            for (const schema of [
+              v.nullable(wrapped, value),
+              v.nullish(wrapped, value),
+            ]) {
+              expect(
+                convertSchema(
+                  {},
+                  schema,
+                  { ...config, typeMode },
+                  createContext()
+                )
+              ).toStrictEqual({ anyOf, default: value });
+            }
+          }
+        }
+
+        // Explicit default that fails in output mode
+        for (const schema of [
+          v.nullable(wrapped, 'bad'),
+          v.nullish(wrapped, 'bad'),
+        ]) {
+          expect(
+            convertSchema(
+              {},
+              schema,
+              { ...config, typeMode: 'output' },
+              createContext()
+            )
+          ).toStrictEqual({ anyOf });
+        }
+      }
+    });
+
+    test('should keep nested default of wrapped schema without explicit default', () => {
+      const wrapped = v.optional(v.string(), 'inner');
+      for (const typeMode of ['input', 'output', 'ignore'] as const) {
+        for (const schema of [v.nullable(wrapped), v.nullish(wrapped)]) {
+          expect(
+            convertSchema({}, schema, { typeMode }, createContext())
+          ).toStrictEqual({
+            anyOf: [{ type: 'string', default: 'inner' }, { type: 'null' }],
+          });
+        }
+      }
+    });
+
     test('should convert undefinedable schema without default', () => {
       expect(
         convertSchema(
