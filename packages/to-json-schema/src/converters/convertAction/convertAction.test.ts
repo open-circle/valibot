@@ -1217,6 +1217,63 @@ describe('convertAction', () => {
     });
   });
 
+  test('should throw error for multiple of action with invalid requirement', () => {
+    const error =
+      'The requirement of the "multiple_of" action must be a finite positive number.';
+    for (const requirement of [0, -0, -2, NaN, Infinity, -Infinity]) {
+      expect(() =>
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          undefined
+        )
+      ).toThrowError(error);
+      expect(() =>
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'throw' }
+        )
+      ).toThrowError(error);
+    }
+    expect(() =>
+      // @ts-expect-error
+      convertAction({}, v.multipleOf(2n), undefined)
+    ).toThrowError(error);
+  });
+
+  test('should warn error for multiple of action with invalid requirement', () => {
+    const error =
+      'The requirement of the "multiple_of" action must be a finite positive number.';
+    for (const requirement of [0, -2, NaN, Infinity]) {
+      vi.mocked(console.warn).mockClear();
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'warn' }
+        )
+      ).toStrictEqual({ type: 'number' });
+      expect(console.warn).toHaveBeenCalledExactlyOnceWith(error);
+    }
+  });
+
+  test('should ignore error for multiple of action with invalid requirement', () => {
+    for (const requirement of [0, -2, NaN, Infinity]) {
+      expect(
+        convertAction(
+          { type: 'number' },
+          v.multipleOf<number, number>(requirement),
+          { errorMode: 'ignore' }
+        )
+      ).toStrictEqual({ type: 'number' });
+    }
+    expect(
+      // @ts-expect-error
+      convertAction({}, v.multipleOf(2n), { errorMode: 'ignore' })
+    ).toStrictEqual({});
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)

@@ -99,7 +99,7 @@ This package is particularly popular for:
 | `minEntries`        | ✅     |                                                        |
 | `minLength`         | ⚠️     | Only in combination with `string` and `array` schema   |
 | `minValue`          | ⚠️     | Only in combination with `number` schema               |
-| `multipleOf`        | ✅     |                                                        |
+| `multipleOf`        | ⚠️     | Only finite positive numbers are supported             |
 | `nanoid`            | ✅     |                                                        |
 | `nonEmpty`          | ✅     |                                                        |
 | `notValue`          | ⚠️     | Only JSON compatible values are supported              |
