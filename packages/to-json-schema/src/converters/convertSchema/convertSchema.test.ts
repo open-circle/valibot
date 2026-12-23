@@ -589,6 +589,37 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should omit empty required array for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.object({
+            key1: v.optional(v.string()),
+            key2: v.nullish(v.string()),
+          }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'string', nullable: true },
+        },
+      });
+      expect(
+        convertSchema(
+          {},
+          v.object({}),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {},
+      });
+    });
+
     test('should convert object with rest schema', () => {
       expect(
         convertSchema(
