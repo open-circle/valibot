@@ -568,6 +568,9 @@ describe('objectWithRestAsync', () => {
       expect(fallbackCalls).toBe(1);
       expect(optionalFallbackCalls).toBe(1);
       expect(seenDatasets).toHaveLength(4);
+      expect(
+        seenDatasets.filter((dataset) => dataset === undefined)
+      ).toHaveLength(2);
       for (const dataset of seenDatasets) {
         if (dataset !== undefined) {
           expect(dataset).toStrictEqual({ value: undefined });
