@@ -6,7 +6,7 @@ const ORIGIN = 'https://valibot.dev';
 
 // Find all route index files
 const filePaths = findNestedFiles(
-  [path.join('src', 'routes')],
+  [path.join('app', 'pages')],
   (fileName) => fileName === 'index.tsx' || fileName === 'index.mdx'
 );
 
@@ -16,7 +16,7 @@ let urlSet = filePaths
   .map((filePath) =>
     filePath
       .replace(/\\/g, '/')
-      .replace(/src\/routes\//, '')
+      .replace(/app\/pages\//, '')
       .replace(/\(.+\)\//, '')
       .replace(/index\.(tsx|mdx)/, '')
   )

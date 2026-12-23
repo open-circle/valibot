@@ -1,18 +1,18 @@
+import type { PropertyProps } from '#app/components/index.ts';
 import graymatter from 'gray-matter';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { PropertyProps } from '~/components';
-import type { SearchEntry } from '../worker/docs';
+import type { SearchEntry } from '../server/agents/docs.ts';
 import { serializeProperty, transformTextSegments } from './utils/index';
 
 // Read menu.md of guides and API
 const menuOfGuides = fs.readFileSync(
-  path.join('src', 'routes', 'guides', 'menu.md'),
+  path.join('app', 'content', 'menus', 'guides.md'),
   'utf-8'
 );
 const menuOfApi = fs.readFileSync(
-  path.join('src', 'routes', 'api', 'menu.md'),
+  path.join('app', 'content', 'menus', 'api.md'),
   'utf-8'
 );
 
@@ -77,8 +77,8 @@ function extractFilePathsOfMenu(
 
       // Create MDX file path based on area, group slug and name
       const filePath = path.join(
-        'src',
-        'routes',
+        'app',
+        'pages',
         fileArea,
         `(${groupSlug})`,
         fileName,
@@ -125,7 +125,7 @@ function extractFilePathsOfBlog(): {
   files: { name: string; path: string; title: string; published: Date }[];
 }[] {
   // Read metadata of every blog post from its frontmatter
-  const postsDir = path.join('src', 'routes', 'blog', '(posts)');
+  const postsDir = path.join('app', 'pages', 'blog', '(posts)');
   const posts = fs
     .readdirSync(postsDir)
     .map((dirName) => ({

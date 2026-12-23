@@ -1,0 +1,23 @@
+---
+title: setSchemaMessage
+description: Sets a schema error message.
+source: /storages/schemaMessage/schemaMessage.ts
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# setSchemaMessage
+
+Sets a schema error message.
+
+```ts
+v.setSchemaMessage(message, lang);
+```
+
+## Parameters
+
+- `message` <Property {...properties.message} />
+- `lang` <Property {...properties.lang} />

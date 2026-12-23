@@ -1,0 +1,26 @@
+---
+title: setGlobalConfig
+description: Sets the global configuration.
+source: /storages/globalConfig/globalConfig.ts
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# setGlobalConfig
+
+Sets the global configuration.
+
+```ts
+v.setGlobalConfig(merge);
+```
+
+## Parameters
+
+- `config` <Property {...properties.config} />
+
+### Explanation
+
+The properties specified by `config` are merged with the existing global configuration. If a property is already set, it will be overwritten.

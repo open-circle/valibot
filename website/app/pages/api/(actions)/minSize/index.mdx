@@ -1,0 +1,81 @@
+---
+title: minSize
+description: Creates a min size validation action.
+source: /actions/minSize/minSize.ts
+contributors:
+  - fabian-hiller
+---
+
+import { ApiList, Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# minSize
+
+Creates a min size validation action.
+
+```ts
+const Action = v.minSize<TInput, TRequirement, TMessage>(requirement, message);
+```
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TRequirement` <Property {...properties.TRequirement} />
+- `TMessage` <Property {...properties.TMessage} />
+
+## Parameters
+
+- `requirement` <Property {...properties.requirement} />
+- `message` <Property {...properties.message} />
+
+### Explanation
+
+With `minSize` you can validate the size of a map, set or blob. If the input does not match the `requirement`, you can use `message` to customize the error message.
+
+## Returns
+
+- `Action` <Property {...properties.Action} />
+
+## Examples
+
+The following examples show how `minSize` can be used.
+
+### Blob size schema
+
+Schema to validate a blob with a minimum size of 10 MB.
+
+```ts
+const BlobSchema = v.pipe(
+  v.blob(),
+  v.minSize(10 * 1024 * 1024, 'The blob must be at least 10 MB.')
+);
+```
+
+### Set size schema
+
+Schema to validate a set with a minimum of 8 numbers.
+
+```ts
+const SetSchema = v.pipe(
+  v.set(v.number()),
+  v.minSize(8, 'The set must contain at least 8 numbers.')
+);
+```
+
+## Related
+
+The following APIs can be combined with `minSize`.
+
+### Schemas
+
+<ApiList
+  items={['any', 'blob', 'custom', 'file', 'instance', 'map', 'set', 'unknown']}
+/>
+
+### Methods
+
+<ApiList items={['pipe']} />
+
+### Utils
+
+<ApiList items={['isOfKind', 'isOfType']} />

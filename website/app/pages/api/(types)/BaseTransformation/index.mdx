@@ -1,0 +1,29 @@
+---
+title: BaseTransformation
+description: Base transformation interface.
+contributors:
+  - fabian-hiller
+---
+
+import { Property } from '#app/components/index.ts';
+import { properties } from './properties';
+
+# BaseTransformation
+
+Base transformation interface.
+
+## Generics
+
+- `TInput` <Property {...properties.TInput} />
+- `TOutput` <Property {...properties.TOutput} />
+- `TIssue` <Property {...properties.TIssue} />
+
+## Definition
+
+- `BaseTransformation`
+  - `kind` <Property {...properties.kind} />
+  - `type` <Property {...properties.type} />
+  - `reference` <Property {...properties.reference} />
+  - `async` <Property {...properties.async} />
+  - `~run` <Property {...properties['~run']} />
+  - `~types` <Property {...properties['~types']} />
