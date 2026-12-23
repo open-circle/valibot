@@ -1217,6 +1217,30 @@ describe('convertAction', () => {
     });
   });
 
+  test('should preserve multiple multiple of constraints', () => {
+    expect(
+      convertAction(
+        convertAction({}, v.multipleOf<number, 2>(2), undefined),
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      multipleOf: 2,
+      allOf: [{ multipleOf: 3 }],
+    });
+    expect(
+      convertAction(
+        { type: 'number', multipleOf: 2, allOf: [{ type: 'integer' }] },
+        v.multipleOf<number, 3>(3),
+        undefined
+      )
+    ).toStrictEqual({
+      type: 'number',
+      multipleOf: 2,
+      allOf: [{ type: 'integer' }, { multipleOf: 3 }],
+    });
+  });
+
   test('should convert non empty action for strings', () => {
     expect(
       convertAction({ type: 'string' }, v.nonEmpty(), undefined)

@@ -771,6 +771,17 @@ describe('toJsonSchema', () => {
         minimum: 5,
       });
     });
+
+    test('for repeated multiple of actions', () => {
+      expect(
+        toJsonSchema(v.pipe(v.number(), v.multipleOf(2), v.multipleOf(3)))
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'number',
+        multipleOf: 2,
+        allOf: [{ multipleOf: 3 }],
+      });
+    });
   });
 
   describe('should merge overlapping value restrictions', () => {
