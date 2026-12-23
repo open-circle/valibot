@@ -482,12 +482,33 @@ export function convertSchema(
           config,
           context
         );
+        let resolvedSchema = innerSchema;
+        if (typeof innerSchema.$ref === 'string') {
+          const prefix = '#/$defs/';
+          if (innerSchema.$ref.startsWith(prefix)) {
+            const key = innerSchema.$ref
+              .slice(prefix.length)
+              .replaceAll('~1', '/')
+              .replaceAll('~0', '~');
+            if (context.definitions[key]) {
+              resolvedSchema = context.definitions[key];
+            }
+          }
+        }
         if (
-          typeof innerSchema.not === 'object' &&
-          innerSchema.not !== null &&
-          Object.keys(innerSchema.not).length === 0
+          typeof resolvedSchema.not === 'object' &&
+          resolvedSchema.not !== null &&
+          !Array.isArray(resolvedSchema.not) &&
+          Object.keys(resolvedSchema.not).length === 0
         ) {
-          delete innerSchema.not;
+          if (resolvedSchema === innerSchema) {
+            delete innerSchema.not;
+          } else {
+            const definition = { ...resolvedSchema };
+            delete definition.not;
+            delete innerSchema.$ref;
+            Object.assign(innerSchema, definition);
+          }
           innerSchema.enum = [null];
         }
         Object.assign(jsonSchema, innerSchema);
