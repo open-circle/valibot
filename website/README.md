@@ -27,31 +27,31 @@ bunx wrangler dev --config .output/wrangler.json    # preview the Worker locally
 bunx wrangler deploy --config .output/wrangler.json # deploy to workers.dev
 ```
 
-The build is indexable with `https://valibot.dev` as `site.url`: canonical links, `og:url`, the sitemap and `llms.txt` use it. A copy that is not the production site must stay out of search: `bun run build.cloudflare:demo` builds with `hamur build --mode demo`, which the `$env.demo` block of `hamur.config.ts` maps to `site.env: 'demo'`, so every page and answer carries `noindex, nofollow`.
+The build is indexable with `https://valibot.dev` as `site.url`: canonical links, `og:url`, the sitemap and `llms.txt` use it. A copy that is not the production site must stay out of search: `bun run build.cloudflare:demo` builds with `hamur build --mode demo`, for which `hamur.config.ts` sets `site.env: 'demo'`, so every page and answer carries `noindex, nofollow`.
 
 The build writes `.output/`: `server/index.mjs` (the Worker), `public/` (the prerendered pages and assets) and `wrangler.json`, which merges `wrangler.jsonc` with the Worker and the assets binding. All pages but the 404 page are prerendered; the Worker answers the agent endpoints, Markdown negotiation and the pages that are not files.
 
 ## From Qwik City to Hamur
 
-| Qwik City                                     | Hamur                                                                                    |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `src/routes/`                                 | `app/pages/`, the rest of `src/` in `app/`, `~/` imports are `#app/`                     |
-| `layout.tsx` with `<Slot />`                  | `app/layouts/default.tsx`, parent pages (`guides.tsx`, `api.tsx`, ...) with `<Outlet />` |
-| `src/root.tsx`, `components/Head.tsx`         | `app/app.tsx` with `useHead`                                                             |
-| `404.tsx`                                     | `app/pages/_not-found.tsx`                                                               |
-| `menu.md`                                     | `app/content/menus/*.md`, read by `menuOf()` in `app/utils/menu.ts`                      |
-| `useLocation`, `useNavigate`                  | `useRoute`, `useRouter`, `useNavigation`                                                 |
-| `useDocumentHead`, `useContent`               | `useMarkdownPage` (`app/hooks/useFrontmatter.ts`)                                        |
-| `routeLoader$`                                | `app/pages/blog/index.load.ts` calling the `listPosts` handler of `server/blog.ts`       |
-| `vite.config.ts`, MDX plugins                 | `hamur.config.ts` (`markdown.remarkPlugins`, `markdown.rehypePlugins`)                   |
-| `@tailwindcss/vite`                           | `@hamur/tailwind`                                                                        |
-| `?jsx` images (vite-imagetools)               | `?meta` imports and `app/components/Image.tsx`                                           |
-| `public/_redirects`                           | `redirects.json`                                                                         |
-| `public/_headers`                             | `routeRules` headers; the agent `Link` headers are set by the Worker                     |
-| `worker/` (Cloudflare Worker in front of SSG) | `server/agents/`, a pipeline stage in front of Hamur's stages (`server/index.ts`)        |
-| static adapter, `wrangler.jsonc` `main`       | `preset: 'cloudflare'`, `prerender.staticPages`, `cloudflare.runWorkerFirst`             |
-| `tsm ./scripts/*.ts`                          | `bun ./scripts/*.ts`                                                                     |
-| workarounds                                   | `app/compat.ts` and one marked rule set in `app/styles/root.css`, each for Hamur 0.1.0   |
+| Qwik City                                     | Hamur                                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/routes/`                                 | `app/pages/`, the rest of `src/` in `app/`, `~/` imports are `#app/`                      |
+| `layout.tsx` with `<Slot />`                  | `app/layouts/default.tsx`, parent pages (`guides.tsx`, `api.tsx`, ...) with `<Outlet />`  |
+| `src/root.tsx`, `components/Head.tsx`         | `app/app.tsx` with `useHead`                                                              |
+| `404.tsx`                                     | `app/pages/_not-found.tsx`                                                                |
+| `menu.md`                                     | `app/content/menus/*.md`, read by `menuOf()` in `app/utils/menu.ts`                       |
+| `useLocation`, `useNavigate`                  | `useRoute`, `useRouter`, `useNavigation`                                                  |
+| `useDocumentHead`, `useContent`               | `useMarkdownPage` (`app/hooks/useFrontmatter.ts`)                                         |
+| `routeLoader$`                                | `reads` in `app/pages/blog/index.tsx`, naming the `listPosts` handler of `server/blog.ts` |
+| `vite.config.ts`, MDX plugins                 | `hamur.config.ts` (`markdown.remarkPlugins`, `markdown.rehypePlugins`)                    |
+| `@tailwindcss/vite`                           | `@hamur/tailwind`                                                                         |
+| `?jsx` images (vite-imagetools)               | `?meta` imports and `app/components/Image.tsx`                                            |
+| `public/_redirects`                           | `redirects.json`                                                                          |
+| `public/_headers`                             | `routeRules` headers; the agent `Link` headers are set by the Worker                      |
+| `worker/` (Cloudflare Worker in front of SSG) | `server/agents/`, a pipeline stage in front of Hamur's stages (`server/index.ts`)         |
+| static adapter, `wrangler.jsonc` `main`       | `preset: 'cloudflare'`, `prerender.staticPages`, `cloudflare.runWorkerFirst`              |
+| `tsm ./scripts/*.ts`                          | `bun ./scripts/*.ts`                                                                      |
+| workarounds                                   | `app/compat.ts` and one marked rule set in `app/styles/root.css`, each for Hamur 0.6.0    |
 
 ## Differences from the Qwik City website
 

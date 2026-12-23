@@ -228,3 +228,47 @@ What the ranges allow to say:
 - **TTFB, mobile:** medians of 201 to 322 ms on the port's Worker-first pages against 39 to 116 ms. `curl` of `/guides/introduction/`, 8 requests: port 39 to 223 ms, original 49 to 108 ms.
 - In three of the port's six `/playground/` runs (mobile 1, desktop 1 and 3) Lighthouse gave an LCP time but named no LCP element; in every other playground run of both sites it is the editor's `div.view-line > span`.
 - Against the seventh run (Hamur main of 2026-12-13, mobile, 3 rounds): page weight is within 6 KB (`/` 453 against 458 KB), requests are 94 to 136 against 88 to 127, and `/playground/` went from 63 against the original's 64 to 48 against 57.
+
+## Hamur 0.6.0 (2026-12-23)
+
+Lighthouse 12.8.2, 3 rounds on one Namespace instance, both sites in each round, the copy deployed from the published `hamur` 0.6.0. Median of 3, with the lowest and highest run in brackets. The Hamur 0.1.0 rows are the run of 2026-12-15.
+
+| Mobile                  | Site        | Perf        | FCP (ms)            | LCP (ms)               | Page weight |
+| ----------------------- | ----------- | ----------- | ------------------- | ---------------------- | ----------- |
+| `/`                     | Qwik City   | 96 (85–96)  | 1,234 (1,232–1,243) | 2,432 (1,993–4,084)    | 1,701 KB    |
+|                         | Hamur 0.1.0 | 97 (97–98)  | 1,740 (1,624–1,940) | 2,380 (2,149–2,459)    | 453 KB      |
+|                         | Hamur 0.6.0 | 98 (97–98)  | 1,602 (1,540–1,736) | 2,277 (2,140–2,486)    | 452 KB      |
+| `/guides/introduction/` | Qwik City   | 93 (92–93)  | 1,407 (1,372–1,483) | 2,607 (2,422–2,695)    | 1,702 KB    |
+|                         | Hamur 0.1.0 | 98 (98–100) | 1,711 (1,382–1,793) | 2,161 (1,532–2,168)    | 513 KB      |
+|                         | Hamur 0.6.0 | 97 (97–98)  | 1,764 (1,693–1,844) | 2,289 (2,143–2,294)    | 514 KB      |
+| `/api/object/`          | Qwik City   | 87 (87–90)  | 2,157 (1,990–2,232) | 3,181 (3,040–3,183)    | 1,799 KB    |
+|                         | Hamur 0.1.0 | 93 (92–95)  | 2,020 (1,697–2,265) | 2,470 (1,847–2,797)    | 598 KB      |
+|                         | Hamur 0.6.0 | 95 (95–96)  | 2,052 (2,013–2,071) | 2,577 (2,463–2,596)    | 597 KB      |
+| `/blog/`                | Qwik City   | 97 (96–98)  | 1,249 (1,235–1,474) | 2,443 (2,287–2,449)    | 1,696 KB    |
+|                         | Hamur 0.1.0 | 99 (98–99)  | 1,580 (1,577–1,586) | 2,030 (1,881–2,053)    | 439 KB      |
+|                         | Hamur 0.6.0 | 99 (98–99)  | 1,562 (1,557–1,584) | 2,022 (2,008–2,046)    | 451 KB      |
+| `/playground/`          | Qwik City   | 68 (64–69)  | 1,239 (1,225–1,243) | 10,993 (10,914–11,014) | 1,885 KB    |
+|                         | Hamur 0.1.0 | 48 (40–60)  | 1,638 (1,242–1,854) | 10,801 (8,564–10,809)  | 1,724 KB    |
+|                         | Hamur 0.6.0 | 66 (61–66)  | 1,535 (1,533–1,544) | 10,576 (10,465–13,394) | 1,849 KB    |
+
+| Desktop                 | Site        | Perf          | FCP (ms)      | LCP (ms)            | Page weight |
+| ----------------------- | ----------- | ------------- | ------------- | ------------------- | ----------- |
+| `/`                     | Qwik City   | 100 (99–100)  | 331 (307–484) | 650 (430–841)       | 1,701 KB    |
+|                         | Hamur 0.1.0 | 100 (100–100) | 456 (447–465) | 545 (527–551)       | 452 KB      |
+|                         | Hamur 0.6.0 | 100 (100–100) | 449 (433–458) | 529 (513–538)       | 451 KB      |
+| `/guides/introduction/` | Qwik City   | 100 (100–100) | 408 (365–489) | 676 (484–704)       | 1,702 KB    |
+|                         | Hamur 0.1.0 | 100 (100–100) | 507 (505–512) | 585 (547–592)       | 514 KB      |
+|                         | Hamur 0.6.0 | 100 (100–100) | 478 (477–483) | 523 (517–558)       | 514 KB      |
+| `/api/object/`          | Qwik City   | 100 (99–100)  | 435 (434–702) | 755 (554–771)       | 1,799 KB    |
+|                         | Hamur 0.1.0 | 100 (100–100) | 543 (542–560) | 622 (583–640)       | 599 KB      |
+|                         | Hamur 0.6.0 | 100 (100–100) | 517 (509–535) | 589 (575–597)       | 598 KB      |
+| `/blog/`                | Qwik City   | 100 (100–100) | 332 (320–442) | 611 (580–628)       | 1,701 KB    |
+|                         | Hamur 0.1.0 | 100 (100–100) | 538 (518–551) | 589 (563–594)       | 446 KB      |
+|                         | Hamur 0.6.0 | 100 (100–100) | 484 (471–485) | 532 (531–558)       | 457 KB      |
+| `/playground/`          | Qwik City   | 90 (90–90)    | 354 (304–571) | 2,005 (1,983–2,032) | 1,885 KB    |
+|                         | Hamur 0.1.0 | 87 (79–88)    | 454 (449–480) | 2,071 (2,060–2,330) | 1,721 KB    |
+|                         | Hamur 0.6.0 | 88 (88–89)    | 435 (420–436) | 2,035 (2,019–2,038) | 1,847 KB    |
+
+- **Better on Hamur 0.6.0 than on Qwik City:** the largest paint (LCP) on mobile for `/guides/introduction/`, `/api/object/` and `/blog/`, and on desktop for `/blog/`; the mobile score of `/`, `/guides/introduction/` and `/api/object/`. The pages other than the playground weigh about a third of the current ones or less.
+- **Worse on Hamur 0.6.0:** the first paint (FCP) on mobile on every page but `/api/object/`, by 0.3 to 0.4 s, and on desktop for `/blog/`. The playground's desktop score is 2 points lower.
+- **Ties:** every other score, FCP and LCP in the tables, the playground's LCP included. A tie means that the ranges of the three runs overlap.

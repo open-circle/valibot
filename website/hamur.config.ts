@@ -32,15 +32,13 @@ await Promise.all([
 
 const IMMUTABLE = 'public, max-age=31536000, s-maxage=31536000, immutable';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   framework: 'qwik',
   preset: 'cloudflare',
-  modules: [tailwind],
+  use: [tailwind()],
   site: {
     url: 'https://valibot.dev',
-  },
-  $env: {
-    demo: { site: { env: 'demo' } },
+    ...(mode === 'demo' && { env: 'demo' }),
   },
   app: {
     trailingSlash: 'always',
@@ -92,4 +90,4 @@ export default defineConfig({
       mdxOnly(rehypeAutolinkHeadings),
     ],
   },
-});
+}));

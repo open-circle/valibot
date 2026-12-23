@@ -131,3 +131,15 @@ Checked with `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.1.0 on Bun 1
 - Gap 4: without `mdxOnly` on `remark-gfm` the build fails with `HAMUR_E1178` on the two menus. It stays.
 
 The move needed no config change.
+
+## Status on Hamur 0.6.0 (2026-12-23)
+
+Checked with `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.6.0 on Bun 1.5.0; gaps 2 and 4 by a build without the workaround:
+
+- Gap 1: unchanged, the served pages still have the `<div q:cc>` hosts. The selector in `root.css` stays.
+- Gap 2: without `slashRedirects`, `/guides/` answers 200 with the redirect page. It stays.
+- Gap 4: without `mdxOnly` on `remark-gfm` the build fails with `HAMUR_E1178`. It stays.
+
+The config is a function with a `use` list, the demo's `site.env` follows `mode`, and the blog page names its data in `reads` instead of a load file.
+
+Of 883 URLs, status, redirect, title, description, canonical link and main text match the 0.1.0 deployment on all but the pages, menus and Markdown files that the merge of `main` changed.
