@@ -482,6 +482,35 @@ export function convertSchema(
           config,
           context
         );
+        let resolvedSchema = innerSchema;
+        if (typeof innerSchema.$ref === 'string') {
+          const prefix = '#/$defs/';
+          if (innerSchema.$ref.startsWith(prefix)) {
+            const key = innerSchema.$ref
+              .slice(prefix.length)
+              .replaceAll('~1', '/')
+              .replaceAll('~0', '~');
+            if (context.definitions[key]) {
+              resolvedSchema = context.definitions[key];
+            }
+          }
+        }
+        if (
+          typeof resolvedSchema.not === 'object' &&
+          resolvedSchema.not !== null &&
+          !Array.isArray(resolvedSchema.not) &&
+          Object.keys(resolvedSchema.not).length === 0
+        ) {
+          if (resolvedSchema === innerSchema) {
+            delete innerSchema.not;
+          } else {
+            const definition = { ...resolvedSchema };
+            delete definition.not;
+            delete innerSchema.$ref;
+            Object.assign(innerSchema, definition);
+          }
+          innerSchema.enum = [null];
+        }
         Object.assign(jsonSchema, innerSchema);
         jsonSchema.nullable = true;
 
@@ -562,6 +591,13 @@ export function convertSchema(
           errors,
           `An option of the "${valibotSchema.type}" schema is not JSON compatible.`
         );
+        break;
+      }
+      if (options.length === 0) {
+        // An empty enum is invalid, so reject every value with "not". Keep the
+        // string type so string validation actions remain convertible.
+        jsonSchema.type = 'string';
+        jsonSchema.not = {};
         break;
       }
       jsonSchema.enum = options as (number | string)[];

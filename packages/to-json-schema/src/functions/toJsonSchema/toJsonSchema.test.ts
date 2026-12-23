@@ -15,6 +15,33 @@ describe('toJsonSchema', () => {
       });
     });
 
+    test('for empty picklist schema', () => {
+      expect(toJsonSchema(v.picklist([]))).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+        not: {},
+      });
+    });
+
+    test('for empty enum schema', () => {
+      expect(toJsonSchema(v.enum({}))).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+        not: {},
+      });
+    });
+
+    test('for empty picklist schema with validation action', () => {
+      expect(
+        toJsonSchema(v.pipe(v.picklist([]), v.minLength(1)))
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'string',
+        not: {},
+        minLength: 1,
+      });
+    });
+
     test('for complex schema with definitions', () => {
       const stringSchema = v.string();
       const complexSchema = v.pipe(

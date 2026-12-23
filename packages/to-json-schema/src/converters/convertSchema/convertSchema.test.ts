@@ -806,6 +806,40 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert nullable referenced empty picklist schema for openapi-3.0', () => {
+      const emptyPicklist = v.picklist([]);
+      expect(
+        convertSchema(
+          {},
+          v.nullable(emptyPicklist),
+          { target: 'openapi-3.0' },
+          createContext({
+            definitions: { empty: { type: 'string', not: {} } },
+            referenceMap: new ReferenceMap().set(emptyPicklist, 'empty'),
+          })
+        )
+      ).toStrictEqual({
+        type: 'string',
+        enum: [null],
+        nullable: true,
+      });
+    });
+
+    test('should convert nullable empty picklist schema for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist([])),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        enum: [null],
+        nullable: true,
+      });
+    });
+
     test('should convert nullable schema with default for openapi-3.0', () => {
       expect(
         convertSchema(
@@ -1362,6 +1396,24 @@ describe('convertSchema', () => {
       ).toStrictEqual({
         type: 'number',
         enum: [123, 456],
+      });
+    });
+
+    test('should convert empty picklist schema', () => {
+      expect(
+        convertSchema({}, v.picklist([]), undefined, createContext())
+      ).toStrictEqual({
+        type: 'string',
+        not: {},
+      });
+    });
+
+    test('should convert empty enum schema', () => {
+      expect(
+        convertSchema({}, v.enum({}), undefined, createContext())
+      ).toStrictEqual({
+        type: 'string',
+        not: {},
       });
     });
 
