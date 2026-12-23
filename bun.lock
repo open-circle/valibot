@@ -90,6 +90,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@hamur/adapter-qwik": "0.6.0",
+        "@hamur/fonts": "0.6.0",
         "@hamur/tailwind": "0.6.0",
         "@valibot/to-json-schema": "workspace:*",
         "@valibot/zod-to-valibot": "workspace:*",
@@ -333,6 +334,8 @@
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 
     "@hamur/adapter-qwik": ["@hamur/adapter-qwik@0.6.0", "", { "peerDependencies": { "@qwik.dev/core": "2.0.0-rc.6", "hamur": "0.6.0" } }, "sha512-ivPkAspaBPCMHFrZx6DMC5wd5UipC9oyxt6ruRWs3cdm+DkGAKBleMHDZXjzRGA7RU2y7k65tBB2uOf7QB7W5g=="],
+
+    "@hamur/fonts": ["@hamur/fonts@0.6.0", "", { "peerDependencies": { "hamur": "0.6.0" } }, "sha512-/zla+VQzOK5aJMXZSPIyZl1CP4mb8g9gKxdRCQpYV8XtzDyQ8nnCq5g4Ay5LTPSfK+aS5837KfkiAdgC6WQwzw=="],
 
     "@hamur/tailwind": ["@hamur/tailwind@0.6.0", "", { "peerDependencies": { "@tailwindcss/node": "^4.3.5", "@tailwindcss/oxide": "^4.3.5", "hamur": "0.6.0", "tailwindcss": "^4.3.5" } }, "sha512-T7414MIA++/V5XLEPuv9e5+jt3GuV9pH/5kL8lt5AWQxSWJBcNSJs1iM2XQiHSmEHLzPyqeVF0bjkZ3lLkMcKA=="],
 

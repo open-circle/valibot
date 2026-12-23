@@ -1,3 +1,4 @@
+import fonts from '@hamur/fonts';
 import tailwind from '@hamur/tailwind';
 import rehypeShiki from '@shikijs/rehype/core';
 import { defineConfig } from 'hamur';
@@ -36,7 +37,15 @@ const IMMUTABLE = 'public, max-age=31536000, s-maxage=31536000, immutable';
 export default defineConfig(({ mode }) => ({
   framework: 'qwik',
   preset: 'cloudflare',
-  use: [tailwind()],
+  use: [
+    tailwind(),
+    fonts({
+      priority: ['local'],
+      families: ['Segoe WPC', 'HelveticaNeue-Light', 'Droid Sans'].map(
+        (name) => ({ name, provider: 'none' })
+      ),
+    }),
+  ],
   site: {
     url: 'https://valibot.dev',
     ...(mode === 'demo' && { env: 'demo' }),

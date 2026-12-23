@@ -143,3 +143,10 @@ Checked with `hamur`, `@hamur/adapter-qwik` and `@hamur/tailwind` 0.6.0 on Bun 1
 The config is a function with a `use` list, the demo's `site.env` follows `mode`, and the blog page names its data in `reads` instead of a load file.
 
 Of 883 URLs, status, redirect, title, description, canonical link and main text match the 0.1.0 deployment on all but the pages, menus and Markdown files that the merge of `main` changed.
+
+### Modules tried on 0.6.0
+
+- `@hamur/fonts` is used: it writes fallback faces with the metrics of Lexend and Lexend Exa. `priority: ['local']` keeps the build from asking font hosts for the families in Monaco's CSS.
+- `@hamur/seo` is not used. Its sitemap writes the eight pages with a dot in their last segment, such as `/blog/valibot-v1.6-release-notes/`, without the trailing slash of `app.trailingSlash: 'always'`, and lists `/guides/`, which redirects. With its link checker on, the build was not done after 9 minutes; without it, it takes 1 minute.
+- `experimental.mcp` is not used: it refuses browser clients from other origins and the protocol revisions `2025-06-18` and `2025-03-26`, which `/mcp` serves today.
+- `feed()` is not used: an item takes one author, and seven posts have two or three.

@@ -67,6 +67,7 @@
   },
   "dependencies": {
     "@hamur/adapter-qwik": "0.6.0",
+    "@hamur/fonts": "0.6.0",
     "@hamur/tailwind": "0.6.0",
     "@valibot/to-json-schema": "workspace:*",
     "@valibot/zod-to-valibot": "workspace:*",
