@@ -6,6 +6,11 @@ import type {
   OutputDataset,
 } from '../../types/index.ts';
 import { _cloneDataset, _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+  _registerAsyncDerived,
+} from '../_asyncDerived/index.ts';
 import { _LruCache } from './_LruCache.ts';
 import type { Cache, CacheConfig } from './types.ts';
 
@@ -83,26 +88,47 @@ export function cache(
   BaseSchema<unknown, unknown, BaseIssue<unknown>>,
   CacheConfig | undefined
 > {
-  return _standardSchema({
-    ...schema,
-    cacheConfig: config,
-    cache: new _LruCache(config),
-    '~run'(dataset, runConfig) {
-      // Hint: Include entries in key so derived schemas (e.g. via pick) that
-      // share this cache do not return each other's cached output.
-      const key = `${this.cache.key(dataset.value, runConfig)}|${this.cache.key(
-        (this as { entries?: unknown }).entries
-      )}`;
-      let outputDataset = this.cache.get(key);
-      if (!outputDataset) {
-        this.cache.set(
-          key,
-          (outputDataset = schema['~run'].call(this, dataset, runConfig))
-        );
-      }
-      // Hint: We clone the dataset before returning it so downstream pipe items
-      // do not mutate the cached dataset wrapper or issues array.
-      return _cloneDataset(outputDataset);
-    },
-  });
+  return _registerAsyncDerived(
+    _standardSchema({
+      ...schema,
+      cacheConfig: config,
+      cache: new _LruCache(config),
+      '~run'(dataset, runConfig) {
+        // Hint: Include entries in key so derived schemas (e.g. via pick)
+        // that share this cache do not return each other's cached output.
+        const key = `${this.cache.key(
+          dataset.value,
+          runConfig
+        )}|${this.cache.key((this as { entries?: unknown }).entries)}`;
+        // Hint: Derived schemas (e.g. via partialAsync) can contain async
+        // entries even if the wrapped schema is sync. Delegate to wrappers
+        // that handle this themselves, or run the async variant of the
+        // object schema, so this cache is not bypassed.
+        const asyncSchema = _getAsyncObjectSchema(this);
+        if (asyncSchema) {
+          const cachedDataset = this.cache.get(key);
+          return (cachedDataset
+            ? Promise.resolve(_cloneDataset(cachedDataset))
+            : Promise.resolve(
+                _handlesAsyncDerived(schema)
+                  ? schema['~run'].call(this, dataset, runConfig)
+                  : asyncSchema['~run'](dataset, runConfig)
+              ).then((outputDataset) => {
+                this.cache.set(key, outputDataset);
+                return _cloneDataset(outputDataset);
+              })) as unknown as ReturnType<(typeof schema)['~run']>;
+        }
+        let outputDataset = this.cache.get(key);
+        if (!outputDataset) {
+          this.cache.set(
+            key,
+            (outputDataset = schema['~run'].call(this, dataset, runConfig))
+          );
+        }
+        // Hint: We clone the dataset before returning it so downstream pipe
+        // items do not mutate the cached dataset wrapper or issues array.
+        return _cloneDataset(outputDataset);
+      },
+    })
+  );
 }

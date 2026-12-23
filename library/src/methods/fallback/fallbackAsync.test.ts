@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { transformAsync } from '../../actions/index.ts';
+import { check, transformAsync } from '../../actions/index.ts';
 import { boolean, number, object, string, union } from '../../schemas/index.ts';
+import { cache } from '../cache/index.ts';
+import { config } from '../config/index.ts';
+import { message } from '../message/index.ts';
 import { parseAsync } from '../parse/index.ts';
 import { partialAsync } from '../partial/index.ts';
 import { pick } from '../pick/index.ts';
-import { pipeAsync } from '../pipe/index.ts';
+import { pipe, pipeAsync } from '../pipe/index.ts';
 import { fallback } from './fallback.ts';
 import {
   fallbackAsync,
@@ -156,6 +159,68 @@ describe('fallbackAsync', () => {
     });
     await expect(
       schema['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'inner' },
+    });
+  });
+
+  test('should not bypass inner config, message and cache wrappers for async entries', async () => {
+    await expect(
+      partialAsync(
+        fallbackAsync(
+          config(object({ name: string() }), { message: 'config' }),
+          (dataset) => ({ name: dataset?.issues?.[0].message ?? 'none' })
+        )
+      )['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'config' },
+    });
+    await expect(
+      partialAsync(
+        fallbackAsync(
+          message(object({ name: string() }), 'message'),
+          (dataset) => ({ name: dataset?.issues?.[0].message ?? 'none' })
+        )
+      )['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'message' },
+    });
+    let runs = 0;
+    const schema = partialAsync(
+      fallbackAsync(
+        cache(
+          object({
+            name: pipe(
+              string(),
+              check(() => {
+                runs++;
+                return true;
+              })
+            ),
+          })
+        ),
+        { name: 'fallback' }
+      )
+    );
+    const input = { name: 'foo' };
+    await schema['~run']({ value: input }, {});
+    await schema['~run']({ value: input }, {});
+    expect(runs).toBe(1);
+  });
+
+  test('should return innermost fallback for async entries of derived schema', async () => {
+    await expect(
+      partialAsync(
+        fallbackAsync(
+          fallback(fallback(object({ name: string() }), { name: 'inner' }), {
+            name: 'middle',
+          }),
+          { name: 'outer' }
+        )
+      )['~run']({ value: { name: 123 } }, {})
     ).resolves.toStrictEqual({
       typed: true,
       value: { name: 'inner' },

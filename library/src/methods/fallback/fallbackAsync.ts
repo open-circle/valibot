@@ -1,26 +1,22 @@
-import {
-  looseObjectAsync,
-  objectAsync,
-  objectWithRestAsync,
-  strictObjectAsync,
-} from '../../schemas/index.ts';
 import type {
   BaseIssue,
   BaseSchema,
   BaseSchemaAsync,
   Config,
-  ErrorMessage,
   InferInput,
   InferIssue,
   InferOutput,
   MaybeDeepReadonly,
   MaybePromise,
-  ObjectEntriesAsync,
   OutputDataset,
   StandardProps,
   UnknownDataset,
 } from '../../types/index.ts';
 import { _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+} from '../_asyncDerived/index.ts';
 import { getFallback } from '../getFallback/index.ts';
 
 /**
@@ -117,30 +113,9 @@ export function fallbackAsync(
       // contain async entries even if the wrapped schema is sync. In this
       // case, we run the async variant of the object schema with the derived
       // entries so that entry values are not lost.
-      const derived = this as {
-        entries?: ObjectEntriesAsync;
-        rest?:
-          | BaseSchema<unknown, unknown, BaseIssue<unknown>>
-          | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>;
-        message?: ErrorMessage<BaseIssue<unknown>>;
-      };
       const asyncSchema =
-        !schema.async &&
-        derived.entries &&
-        Object.values(derived.entries).some((entry) => entry.async)
-          ? this.type === 'loose_object'
-            ? looseObjectAsync(derived.entries, derived.message)
-            : this.type === 'strict_object'
-              ? strictObjectAsync(derived.entries, derived.message)
-              : this.type === 'object_with_rest'
-                ? objectWithRestAsync(
-                    derived.entries,
-                    derived.rest!,
-                    derived.message
-                  )
-                : this.type === 'object'
-                  ? objectAsync(derived.entries, derived.message)
-                  : undefined
+        !schema.async && !_handlesAsyncDerived(schema)
+          ? _getAsyncObjectSchema(this)
           : undefined;
       let outputDataset = await (asyncSchema
         ? asyncSchema['~run'](dataset, config)

@@ -12,7 +12,9 @@ import {
 } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import {
+  config,
   fallback,
+  message,
   partialAsync,
   pick,
   pipe,
@@ -401,6 +403,50 @@ describe('cacheAsync', () => {
     ).resolves.toStrictEqual({
       typed: true,
       value: { name: 'anon', age: 0 },
+      issues: undefined,
+    });
+  });
+
+  test('should not bypass inner config and message wrappers for async entries', async () => {
+    const configDataset = await partialAsync(
+      cacheAsync(config(object({ name: string() }), { message: 'config' }))
+    )['~run']({ value: { name: 123 } }, {});
+    expect(configDataset.issues?.[0].message).toBe('config');
+    const messageDataset = await partialAsync(
+      cacheAsync(message(object({ name: string() }), 'message'))
+    )['~run']({ value: { name: 123 } }, {});
+    expect(messageDataset.issues?.[0].message).toBe('message');
+    // Hint: The config must also reach a fallback getter inside it.
+    await expect(
+      partialAsync(
+        cacheAsync(
+          config(
+            fallback(object({ name: string() }), (dataset, runConfig) => ({
+              name: runConfig?.message ?? 'none',
+            })),
+            { message: 'config' }
+          )
+        )
+      )['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'config' },
+      issues: undefined,
+    });
+  });
+
+  test('should return innermost fallback for async entries of derived schema', async () => {
+    await expect(
+      partialAsync(
+        cacheAsync(
+          fallback(fallback(object({ name: string() }), { name: 'inner' }), {
+            name: 'outer',
+          })
+        )
+      )['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'inner' },
       issues: undefined,
     });
   });
