@@ -282,6 +282,145 @@ describe('strictObject', () => {
     });
   });
 
+  describe('should pass the active config to omitted entry callbacks', () => {
+    const config = { lang: 'de' };
+
+    test('for omitted entries with default and fallback functions', () => {
+      let optionalCalls = 0;
+      let nullishCalls = 0;
+      let exactOptionalCalls = 0;
+      let fallbackCalls = 0;
+      let optionalFallbackCalls = 0;
+      const seenDatasets: unknown[] = [];
+      const seenConfigs: unknown[] = [];
+      const schema = strictObject({
+        optionalKey: optional(string(), (dataset, config) => {
+          optionalCalls++;
+          seenDatasets.push({ ...dataset });
+          seenConfigs.push(config);
+          return config?.lang === 'de' ? undefined : 'missing-config';
+        }),
+        nullishKey: nullish(string(), (dataset, config) => {
+          nullishCalls++;
+          seenDatasets.push({ ...dataset });
+          seenConfigs.push(config);
+          return config?.lang === 'de' ? null : 'missing-config';
+        }),
+        exactOptionalKey: exactOptional(string(), (dataset, config) => {
+          exactOptionalCalls++;
+          seenDatasets.push(dataset);
+          seenConfigs.push(config);
+          return config?.lang ?? 'missing-config';
+        }),
+        fallbackKey: fallback(string(), (dataset, config) => {
+          fallbackCalls++;
+          seenDatasets.push(dataset);
+          seenConfigs.push(config);
+          return config?.lang ?? 'missing-config';
+        }),
+        optionalFallbackKey: fallback(
+          optional(string()),
+          (_dataset, config) => {
+            optionalFallbackCalls++;
+            seenConfigs.push(config);
+            return config?.lang ?? 'missing-config';
+          }
+        ),
+      });
+      expect(schema['~run']({ value: {} }, config)).toStrictEqual({
+        typed: true,
+        value: {
+          optionalKey: undefined,
+          nullishKey: null,
+          exactOptionalKey: 'de',
+          fallbackKey: 'de',
+          optionalFallbackKey: 'de',
+        },
+      });
+      expect(optionalCalls).toBe(1);
+      expect(nullishCalls).toBe(1);
+      expect(exactOptionalCalls).toBe(1);
+      expect(fallbackCalls).toBe(1);
+      expect(optionalFallbackCalls).toBe(1);
+      expect(seenDatasets).toStrictEqual([
+        { value: undefined },
+        { value: undefined },
+        undefined,
+        undefined,
+      ]);
+      expect(seenConfigs).toHaveLength(5);
+      for (const seen of seenConfigs) {
+        expect(seen).toBe(config);
+      }
+    });
+
+    test('for present entries', () => {
+      let optionalCalls = 0;
+      let nullishCalls = 0;
+      let exactOptionalCalls = 0;
+      let optionalFallbackCalls = 0;
+      const schema = strictObject({
+        optionalKey: optional(string(), () => {
+          optionalCalls++;
+          return undefined;
+        }),
+        nullishKey: nullish(string(), () => {
+          nullishCalls++;
+          return null;
+        }),
+        exactOptionalKey: exactOptional(string(), () => {
+          exactOptionalCalls++;
+          return 'default';
+        }),
+        optionalFallbackKey: fallback(optional(string()), () => {
+          optionalFallbackCalls++;
+          return 'fallback';
+        }),
+      });
+      expect(
+        schema['~run'](
+          {
+            value: {
+              optionalKey: undefined,
+              nullishKey: null,
+              optionalFallbackKey: undefined,
+            },
+          },
+          config
+        )
+      ).toStrictEqual({
+        typed: true,
+        value: {
+          optionalKey: undefined,
+          nullishKey: null,
+          exactOptionalKey: 'default',
+          optionalFallbackKey: undefined,
+        },
+      });
+      expect(optionalCalls).toBe(1);
+      expect(nullishCalls).toBe(1);
+      expect(exactOptionalCalls).toBe(1);
+      expect(optionalFallbackCalls).toBe(0);
+      expect(
+        schema['~run'](
+          {
+            value: {
+              optionalKey: 123,
+              nullishKey: 123,
+              exactOptionalKey: undefined,
+              optionalFallbackKey: undefined,
+            },
+          },
+          config
+        ).issues
+      ).toHaveLength(3);
+      expect(optionalCalls).toBe(1);
+      expect(nullishCalls).toBe(1);
+      expect(exactOptionalCalls).toBe(1);
+      expect(optionalFallbackCalls).toBe(0);
+    });
+  });
+
   describe('should return dataset with nested issues', () => {
     const schema = strictObject({
       key1: string(),
