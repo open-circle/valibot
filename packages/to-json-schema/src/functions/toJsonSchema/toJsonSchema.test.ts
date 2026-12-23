@@ -548,6 +548,72 @@ describe('toJsonSchema', () => {
         }
       );
     });
+
+    test('for nullable reference, enum and composition with openapi-3.0', () => {
+      const User = v.object({ id: v.string() });
+      expect(
+        toJsonSchema(v.nullable(User), {
+          target: 'openapi-3.0',
+          definitions: { User },
+        })
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+        $defs: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+      });
+      expect(
+        toJsonSchema(v.nullable(v.picklist(['active', 'paused'])), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        enum: ['active', 'paused', null],
+        type: 'string',
+        nullable: true,
+      });
+      expect(
+        toJsonSchema(v.nullable(v.union([v.string(), v.number()])), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+      });
+      expect(
+        toJsonSchema(
+          v.nullable(v.optional(v.union([v.string(), v.number()]), 'a')),
+          { target: 'openapi-3.0' }
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { anyOf: [{ type: 'string' }, { type: 'number' }] },
+          { enum: [null] },
+        ],
+        default: 'a',
+      });
+      expect(
+        toJsonSchema(v.nullable(v.optional(User, { id: 'x' })), {
+          target: 'openapi-3.0',
+          definitions: { User },
+        })
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/User' }, { enum: [null] }],
+        default: { id: 'x' },
+        $defs: {
+          User: {
+            type: 'object',
+            properties: { id: { type: 'string' } },
+            required: ['id'],
+          },
+        },
+      });
+    });
   });
 
   describe('should keep stricter bound when actions overlap', () => {
