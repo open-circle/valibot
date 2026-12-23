@@ -565,7 +565,9 @@ export function convertSchema(
         break;
       }
       if (options.length === 0) {
-        // An empty enum is invalid, so reject every value with "not".
+        // An empty enum is invalid, so reject every value with "not". Keep the
+        // string type so string validation actions remain convertible.
+        jsonSchema.type = 'string';
         jsonSchema.not = {};
         break;
       }

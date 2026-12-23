@@ -1369,6 +1369,16 @@ describe('convertSchema', () => {
       expect(
         convertSchema({}, v.picklist([]), undefined, createContext())
       ).toStrictEqual({
+        type: 'string',
+        not: {},
+      });
+    });
+
+    test('should convert empty enum schema', () => {
+      expect(
+        convertSchema({}, v.enum({}), undefined, createContext())
+      ).toStrictEqual({
+        type: 'string',
         not: {},
       });
     });
