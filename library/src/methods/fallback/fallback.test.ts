@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { transform } from '../../actions/index.ts';
 import { boolean, number, object, string, union } from '../../schemas/index.ts';
+import { parse } from '../parse/index.ts';
 import { pick } from '../pick/index.ts';
 import { pipe } from '../pipe/index.ts';
 import { fallback, type SchemaWithFallback } from './fallback.ts';
@@ -77,5 +78,20 @@ describe('fallback', () => {
         value: { name: 'foo' },
       }
     );
+  });
+
+  test('should return inner fallback of nested fallback schemas', () => {
+    expect(parse(fallback(fallback(string(), 'inner'), 'outer'), 123)).toBe(
+      'inner'
+    );
+    expect(
+      parse(
+        fallback(
+          fallback(string(), () => 'inner'),
+          () => 'outer'
+        ),
+        123
+      )
+    ).toBe('inner');
   });
 });

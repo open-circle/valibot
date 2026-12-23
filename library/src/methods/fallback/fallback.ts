@@ -57,7 +57,12 @@ export function fallback<
     '~run'(dataset, config) {
       const outputDataset = schema['~run'].call(this, dataset, config);
       return outputDataset.issues
-        ? { typed: true, value: getFallback(this, outputDataset, config) }
+        ? {
+            typed: true,
+            // Hint: Use the fallback of this layer instead of `this.fallback`
+            // so nested fallback schemas return the inner fallback value.
+            value: getFallback({ ...this, fallback }, outputDataset, config),
+          }
         : outputDataset;
     },
   });

@@ -1,8 +1,24 @@
 import { describe, expect, test, vi } from 'vitest';
 import { minLength, transformAsync } from '../../actions/index.ts';
-import { number, object, objectAsync, string } from '../../schemas/index.ts';
+import {
+  looseObject,
+  number,
+  object,
+  objectAsync,
+  objectWithRest,
+  optional,
+  strictObject,
+  string,
+} from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { pick, pipe, pipeAsync } from '../index.ts';
+import {
+  fallback,
+  partialAsync,
+  pick,
+  pipe,
+  pipeAsync,
+  requiredAsync,
+} from '../index.ts';
 import { cacheAsync, type SchemaWithCacheAsync } from './cacheAsync.ts';
 
 describe('cacheAsync', () => {
@@ -292,6 +308,99 @@ describe('cacheAsync', () => {
     ).resolves.toStrictEqual({
       typed: true,
       value: { name: 'foo' },
+      issues: undefined,
+    });
+  });
+
+  test('should respect async entries of partialAsync derived schema', async () => {
+    const schema = partialAsync(
+      cacheAsync(object({ name: string(), age: number() }))
+    );
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    await expect(
+      schema['~run']({ value: { name: 'foo', age: 42 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo', age: 42 },
+      issues: undefined,
+    });
+    const dataset = await schema['~run'](
+      { value: { name: 'foo', age: 'bar' } },
+      {}
+    );
+    expect(dataset.value).toStrictEqual({ name: 'foo', age: 'bar' });
+    expect(dataset.issues).toBeDefined();
+  });
+
+  test('should respect async entries of requiredAsync derived schema', async () => {
+    const schema = requiredAsync(
+      cacheAsync(object({ name: optional(string()) }))
+    );
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    const dataset = await schema['~run']({ value: {} }, {});
+    expect(dataset.issues).toBeDefined();
+  });
+
+  test('should respect async entries of derived object variants', async () => {
+    await expect(
+      partialAsync(cacheAsync(looseObject({ name: string() })))['~run'](
+        { value: { name: 'foo', extra: 1 } },
+        {}
+      )
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo', extra: 1 },
+      issues: undefined,
+    });
+    const strictDataset = await partialAsync(
+      cacheAsync(strictObject({ name: string() }))
+    )['~run']({ value: { name: 'foo', extra: 1 } }, {});
+    expect(strictDataset.value).toStrictEqual({ name: 'foo' });
+    expect(strictDataset.issues).toBeDefined();
+    await expect(
+      partialAsync(cacheAsync(objectWithRest({ name: string() }, number())))[
+        '~run'
+      ]({ value: { name: 'foo', extra: 1 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo', extra: 1 },
+      issues: undefined,
+    });
+  });
+
+  test('should return inner fallback for async entries of derived schema', async () => {
+    const schema = partialAsync(
+      cacheAsync(
+        fallback(object({ name: string(), age: number() }), {
+          name: 'anon',
+          age: 0,
+        })
+      )
+    );
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    await expect(
+      schema['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'anon', age: 0 },
       issues: undefined,
     });
   });

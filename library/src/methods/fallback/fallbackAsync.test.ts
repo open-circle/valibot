@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { transformAsync } from '../../actions/index.ts';
 import { boolean, number, object, string, union } from '../../schemas/index.ts';
+import { parseAsync } from '../parse/index.ts';
+import { partialAsync } from '../partial/index.ts';
 import { pick } from '../pick/index.ts';
 import { pipeAsync } from '../pipe/index.ts';
+import { fallback } from './fallback.ts';
 import {
   fallbackAsync,
   type SchemaWithFallbackAsync,
@@ -102,6 +105,60 @@ describe('fallbackAsync', () => {
     ).resolves.toStrictEqual({
       typed: true,
       value: { name: 'foo' },
+    });
+  });
+
+  test('should return inner fallback of nested fallback schemas', async () => {
+    await expect(
+      parseAsync(fallbackAsync(fallbackAsync(string(), 'inner'), 'outer'), 123)
+    ).resolves.toBe('inner');
+  });
+
+  test('should return sync inner fallback instead of async outer fallback', async () => {
+    const dataset = await fallbackAsync(
+      fallback(string(), 'inner'),
+      async () => 'outer'
+    )['~run']({ value: 123 }, {});
+    expect(dataset).toStrictEqual({ typed: true, value: 'inner' });
+    expect(dataset.value).not.toBeInstanceOf(Promise);
+  });
+
+  test('should respect async entries of partialAsync derived schema', async () => {
+    const schema = partialAsync(
+      fallbackAsync(object({ name: string(), age: number() }), {
+        name: 'anon',
+        age: 0,
+      })
+    );
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+    });
+    await expect(schema['~run']({ value: 123 }, {})).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'anon', age: 0 },
+    });
+  });
+
+  test('should return inner fallback for async entries of derived schema', async () => {
+    const schema = partialAsync(
+      fallbackAsync(fallback(object({ name: string() }), { name: 'inner' }), {
+        name: 'outer',
+      })
+    );
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+    });
+    await expect(
+      schema['~run']({ value: { name: 123 } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'inner' },
     });
   });
 });

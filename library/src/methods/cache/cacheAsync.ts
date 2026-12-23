@@ -1,16 +1,25 @@
+import {
+  looseObjectAsync,
+  objectAsync,
+  objectWithRestAsync,
+  strictObjectAsync,
+} from '../../schemas/index.ts';
 import type {
   BaseIssue,
   BaseSchema,
   BaseSchemaAsync,
   Config,
+  ErrorMessage,
   InferInput,
   InferIssue,
   InferOutput,
+  ObjectEntriesAsync,
   OutputDataset,
   StandardProps,
   UnknownDataset,
 } from '../../types/index.ts';
 import { _cloneDataset, _standardSchema } from '../../utils/index.ts';
+import { getFallback } from '../getFallback/index.ts';
 import { _LruCache } from './_LruCache.ts';
 import type { Cache, CacheConfig } from './types.ts';
 
@@ -154,16 +163,62 @@ export function cacheAsync(
       }
 
       // If not cached, check if a matching run is already in progress
+      // Hint: Derived schemas (e.g. via partialAsync or requiredAsync) can
+      // contain async entries even if the wrapped schema is sync. In this
+      // case, we run the async variant of the object schema with the derived
+      // entries so that entry values are not lost.
+      const derived = this as {
+        entries?: ObjectEntriesAsync;
+        rest?:
+          | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+          | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>;
+        message?: ErrorMessage<BaseIssue<unknown>>;
+      };
+      const asyncSchema =
+        !schema.async &&
+        derived.entries &&
+        Object.values(derived.entries).some((entry) => entry.async)
+          ? this.type === 'loose_object'
+            ? looseObjectAsync(derived.entries, derived.message)
+            : this.type === 'strict_object'
+              ? strictObjectAsync(derived.entries, derived.message)
+              : this.type === 'object_with_rest'
+                ? objectWithRestAsync(
+                    derived.entries,
+                    derived.rest!,
+                    derived.message
+                  )
+                : this.type === 'object'
+                  ? objectAsync(derived.entries, derived.message)
+                  : undefined
+          : undefined;
       let promise = activeRuns?.get(key);
       if (!promise) {
         activeRuns ??= new Map();
-        promise = Promise.resolve(
-          (
-            schema['~run'] as (
-              ...args: Parameters<(typeof schema)['~run']>
-            ) => ReturnType<(typeof schema)['~run']>
-          ).call(this, dataset, runConfig)
-        );
+        promise = asyncSchema
+          ? (async () => {
+              const outputDataset = await asyncSchema['~run'](
+                dataset,
+                runConfig
+              );
+              // Hint: If the wrapped sync schema has a fallback, we return
+              // it instead of the issues of the async object schema.
+              return outputDataset.issues &&
+                (schema as { fallback?: unknown }).fallback !== undefined
+                ? {
+                    typed: true as const,
+                    value: await getFallback(schema, outputDataset, runConfig),
+                    issues: undefined,
+                  }
+                : outputDataset;
+            })()
+          : Promise.resolve(
+              (
+                schema['~run'] as (
+                  ...args: Parameters<(typeof schema)['~run']>
+                ) => ReturnType<(typeof schema)['~run']>
+              ).call(this, dataset, runConfig)
+            );
         activeRuns.set(key, promise);
       }
 
