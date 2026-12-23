@@ -1299,6 +1299,49 @@ describe('convertSchema', () => {
           nullable: true,
         });
       }
+      const emptyOptions: string[] = [];
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.pipe(v.picklist(emptyOptions), v.value('a'))),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: [null],
+        nullable: true,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nullable(
+            v.pipe(
+              v.picklist(emptyOptions),
+              v.metadata({
+                deprecated: true,
+                'x-custom': 'keep',
+              })
+            )
+          ),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        deprecated: true,
+        'x-custom': 'keep',
+        enum: [null],
+        nullable: true,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.picklist(emptyOptions), v.notValue('x'), v.nonEmpty()),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        not: { anyOf: [{}, { const: 'x' }] },
+      });
       // A non-empty schema with an exclusion still keeps its own constraint.
       expect(
         convertSchema(

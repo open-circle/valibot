@@ -261,19 +261,38 @@ function intersectEnum(
 }
 
 /**
- * Returns whether the schema is the impossible schema `{ not: {} }`.
+ * Returns whether a schema matches every value, such as `{}` or an `anyOf` that contains one.
+ *
+ * @param schema The schema to check.
+ *
+ * @returns Whether the schema matches every value.
+ */
+function matchesEveryValue(schema: unknown): boolean {
+  if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
+    return false;
+  }
+  const entries = Object.entries(schema);
+  if (entries.length === 0) {
+    return true;
+  }
+  return (
+    entries.length === 1 &&
+    entries[0][0] === 'anyOf' &&
+    Array.isArray(entries[0][1]) &&
+    entries[0][1].some(matchesEveryValue)
+  );
+}
+
+/**
+ * Returns whether a schema rejects every value, such as `{ not: {} }` or an empty
+ * picklist piped into `notValue`, which becomes `{ not: { anyOf: [{}, ...] } }`.
  *
  * @param jsonSchema The JSON Schema object.
  *
  * @returns Whether the schema rejects every value.
  */
-function isImpossibleSchema(jsonSchema: JsonSchema): boolean {
-  return (
-    jsonSchema.type === undefined &&
-    typeof jsonSchema.not === 'object' &&
-    jsonSchema.not !== null &&
-    Object.keys(jsonSchema.not).length === 0
-  );
+export function isImpossibleSchema(jsonSchema: JsonSchema): boolean {
+  return matchesEveryValue(jsonSchema.not);
 }
 
 /**

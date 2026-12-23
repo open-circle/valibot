@@ -5,7 +5,7 @@ import type {
   JsonSchema,
 } from '../../types/index.ts';
 import { addError, handleError, isJsonConstValue } from '../../utils/index.ts';
-import { convertAction } from '../convertAction/index.ts';
+import { convertAction, isImpossibleSchema } from '../convertAction/index.ts';
 
 /**
  * Schema type.
@@ -135,43 +135,43 @@ function getDefinitionRef(referenceId: string): string {
 }
 
 /**
- * Returns whether a schema matches every value, such as `{}` or an `anyOf` that contains one.
- *
- * @param schema The schema to check.
- *
- * @returns Whether the schema matches every value.
+ * JSON Schema validation constraints that must be stripped when turning an
+ * impossible schema into a null-only OpenAPI 3.0 schema, while preserving
+ * annotations and custom metadata keywords.
  */
-function matchesEveryValue(schema: unknown): boolean {
-  if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
-    return false;
-  }
-  const entries = Object.entries(schema);
-  if (entries.length === 0) {
-    return true;
-  }
-  return (
-    entries.length === 1 &&
-    entries[0][0] === 'anyOf' &&
-    Array.isArray(entries[0][1]) &&
-    entries[0][1].some(matchesEveryValue)
-  );
-}
-
-/**
- * Returns whether a schema rejects every value, such as `{ not: {} }` or an empty
- * picklist piped into `notValue`, which becomes `{ not: { anyOf: [{}, ...] } }`.
- *
- * @param schema The schema to check.
- *
- * @returns Whether the schema rejects every value.
- */
-function isImpossibleSchema(schema: JsonSchema): boolean {
-  return (
-    (schema.enum === undefined ||
-      (Array.isArray(schema.enum) && schema.enum.length === 0)) &&
-    matchesEveryValue(schema.not)
-  );
-}
+const IMPOSSIBLE_SCHEMA_CONSTRAINTS = new Set([
+  'not',
+  'enum',
+  'const',
+  'type',
+  'anyOf',
+  'allOf',
+  'oneOf',
+  'minLength',
+  'maxLength',
+  'pattern',
+  'format',
+  'contentEncoding',
+  'contentMediaType',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'items',
+  'prefixItems',
+  'additionalItems',
+  'minItems',
+  'maxItems',
+  'uniqueItems',
+  'properties',
+  'required',
+  'additionalProperties',
+  'minProperties',
+  'maxProperties',
+  'propertyNames',
+  'patternProperties',
+]);
 
 /**
  * Converts any supported Valibot schema to the JSON Schema format.
@@ -524,15 +524,11 @@ export function convertSchema(
         // `{ not: {} }` rejects every value, including null, and `nullable` has no
         // effect without a type, so allow only null explicitly.
         if (isImpossibleSchema(innerSchema)) {
-          // Keep annotations, but drop `not` and other constraints that reject null.
-          for (const key of [
-            'description',
-            'title',
-            'examples',
-            'default',
-          ] as const) {
-            if (key in innerSchema) {
-              jsonSchema[key] = innerSchema[key] as never;
+          // Keep annotations and custom metadata, but drop `not` and constraints that reject null.
+          for (const key of Object.keys(innerSchema)) {
+            if (!IMPOSSIBLE_SCHEMA_CONSTRAINTS.has(key)) {
+              // @ts-expect-error
+              jsonSchema[key] = innerSchema[key];
             }
           }
           jsonSchema.enum = [null];
