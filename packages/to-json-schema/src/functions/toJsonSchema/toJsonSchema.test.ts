@@ -15,6 +15,13 @@ describe('toJsonSchema', () => {
       });
     });
 
+    test('for empty picklist schema', () => {
+      expect(toJsonSchema(v.picklist([]))).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        not: {},
+      });
+    });
+
     test('for complex schema with definitions', () => {
       const stringSchema = v.string();
       const complexSchema = v.pipe(

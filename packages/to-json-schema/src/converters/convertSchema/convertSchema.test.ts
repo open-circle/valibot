@@ -1365,6 +1365,14 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert empty picklist schema', () => {
+      expect(
+        convertSchema({}, v.picklist([]), undefined, createContext())
+      ).toStrictEqual({
+        not: {},
+      });
+    });
+
     test('should convert supported picklist schema for openapi-3.0', () => {
       expect(
         convertSchema(

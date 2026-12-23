@@ -564,6 +564,11 @@ export function convertSchema(
         );
         break;
       }
+      if (options.length === 0) {
+        // An empty enum is invalid, so reject every value with "not".
+        jsonSchema.not = {};
+        break;
+      }
       jsonSchema.enum = options as (number | string)[];
       if (options.every((option) => typeof option === 'string')) {
         jsonSchema.type = 'string';
