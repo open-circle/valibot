@@ -806,6 +806,21 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert nullable empty picklist schema for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist([])),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        enum: [null],
+        nullable: true,
+      });
+    });
+
     test('should convert nullable schema with default for openapi-3.0', () => {
       expect(
         convertSchema(

@@ -482,6 +482,14 @@ export function convertSchema(
           config,
           context
         );
+        if (
+          typeof innerSchema.not === 'object' &&
+          innerSchema.not !== null &&
+          Object.keys(innerSchema.not).length === 0
+        ) {
+          delete innerSchema.not;
+          innerSchema.enum = [null];
+        }
         Object.assign(jsonSchema, innerSchema);
         jsonSchema.nullable = true;
 
