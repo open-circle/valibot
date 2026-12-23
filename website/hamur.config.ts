@@ -10,6 +10,7 @@ import shikiBash from 'shiki/langs/bash.mjs';
 import shikiJson from 'shiki/langs/json.mjs';
 import shikiTypeScript from 'shiki/langs/ts.mjs';
 import { mdxOnly } from './app/compat.ts';
+import { rehypeTableWrapper } from './rehype-table-wrapper.ts';
 
 const highlighter = await getSingletonHighlighter();
 await Promise.all([
@@ -88,6 +89,7 @@ export default defineConfig(({ mode }) => ({
       ),
       [mdxOnly(rehypeExternalLinks), { rel: 'noreferrer', target: '_blank' }],
       mdxOnly(rehypeAutolinkHeadings),
+      mdxOnly(rehypeTableWrapper),
     ],
   },
 }));
