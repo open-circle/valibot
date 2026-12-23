@@ -1230,14 +1230,14 @@ describe('convertAction', () => {
     });
     expect(
       convertAction(
-        { type: 'number', allOf: [{ type: 'integer' }] },
+        { type: 'number', multipleOf: 2, allOf: [{ type: 'integer' }] },
         v.multipleOf<number, 3>(3),
         undefined
       )
     ).toStrictEqual({
       type: 'number',
-      multipleOf: 3,
-      allOf: [{ type: 'integer' }],
+      multipleOf: 2,
+      allOf: [{ type: 'integer' }, { multipleOf: 3 }],
     });
   });
 
