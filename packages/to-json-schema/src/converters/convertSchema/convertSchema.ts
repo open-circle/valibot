@@ -482,7 +482,17 @@ export function convertSchema(
           config,
           context
         );
-        Object.assign(jsonSchema, innerSchema);
+        if (innerSchema.$ref) {
+          jsonSchema.allOf = [innerSchema];
+        } else {
+          Object.assign(jsonSchema, innerSchema);
+          if (
+            Array.isArray(jsonSchema.enum) &&
+            !jsonSchema.enum.includes(null)
+          ) {
+            jsonSchema.enum = [...jsonSchema.enum, null];
+          }
+        }
         jsonSchema.nullable = true;
 
         // Otherwise, use union of wrapped schema and null
