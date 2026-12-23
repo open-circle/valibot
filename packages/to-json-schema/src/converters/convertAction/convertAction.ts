@@ -722,7 +722,14 @@ export function convertAction(
     }
 
     case 'multiple_of': {
-      jsonSchema.multipleOf = valibotAction.requirement;
+      if (jsonSchema.multipleOf === undefined) {
+        jsonSchema.multipleOf = valibotAction.requirement;
+      } else {
+        jsonSchema.allOf = [
+          ...(jsonSchema.allOf ?? []),
+          { multipleOf: valibotAction.requirement },
+        ];
+      }
       break;
     }
 
