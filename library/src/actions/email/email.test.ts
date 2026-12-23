@@ -74,6 +74,10 @@ describe('email', () => {
       expectNoActionIssue(action, ['a@b.cd']);
     });
 
+    test('for email with equal sign', () => {
+      expectNoActionIssue(action, ['example=something@example.com']);
+    });
+
     // Start of local part
 
     test('for underscore in beginning of local part', () => {
