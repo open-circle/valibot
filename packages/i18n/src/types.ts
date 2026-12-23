@@ -132,6 +132,7 @@ export interface Language {
     rawTransformAsync: ErrorMessage<BaseIssue<unknown>>;
     regex: ErrorMessage<BaseIssue<unknown>>;
     rfcEmail: ErrorMessage<BaseIssue<unknown>>;
+    rfcTime: ErrorMessage<BaseIssue<unknown>>;
     safeInteger: ErrorMessage<BaseIssue<unknown>>;
     size: ErrorMessage<BaseIssue<unknown>>;
     slug: ErrorMessage<BaseIssue<unknown>>;

@@ -22,10 +22,10 @@ import zod4PackageJson from './zod/v4/package.json?raw';
  * Code editor that converts Zod schemas to Valibot using our codemod.
  */
 export const CodemodEditor = component$(() => {
-  // Use model and copied signals
+  // Use code, model and copied signals
+  const code = useSignal(zodCode);
   const model = useSignal<NoSerialize<monaco.editor.ITextModel>>();
   const copied = useResetSignal(false);
-  const code = useSignal(zodCode);
 
   // Initialize Monaco editor with Zod types
   // eslint-disable-next-line qwik/no-use-visible-task

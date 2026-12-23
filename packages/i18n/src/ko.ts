@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `유효하지 않은 입력: 받은 값 ${issue.received}`,
     regex:             (issue) => `정규식과 일치하지 않습니다: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     rfcEmail:          (issue) => `유효하지 않은 이메일: 받은 값 ${issue.received}`,
+    rfcTime:           (issue) => `유효하지 않은 시간: 받은 값 ${issue.received}`,
     safeInteger:       (issue) => `유효하지 않은 안전한 정수: 받은 값 ${issue.received}`,
     size:              (issue) => `유효하지 않은 크기: 예상 ${issue.expected}, 받은 값 ${issue.received}`,
     slug:              (issue) => `유효하지 않은 슬러그: 받은 값 ${issue.received}`,
