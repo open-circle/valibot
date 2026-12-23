@@ -806,6 +806,35 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should include null in enum for nullable openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.picklist(['active', 'paused'])),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        enum: ['active', 'paused', null],
+        nullable: true,
+      });
+    });
+
+    test('should wrap $ref in allOf for nullable openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.lazy(() => v.string())),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        allOf: [{ $ref: '#/$defs/0' }],
+        nullable: true,
+      });
+    });
+
     test('should convert nullable schema with default for openapi-3.0', () => {
       expect(
         convertSchema(
