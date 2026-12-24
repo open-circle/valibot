@@ -134,6 +134,12 @@ export function cacheAsync(
   | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
   CacheConfig | undefined
 > {
+  // Hint: Capture this layer's cache instance so nested cache schemas keep
+  // their own cache instead of using the outer layer's via `this.cache`
+  // when a derived schema is passed as `this`.
+  const cache = new _LruCache<OutputDataset<unknown, BaseIssue<unknown>>>(
+    config
+  );
   let activeRuns:
     | Map<string, Promise<OutputDataset<unknown, BaseIssue<unknown>>>>
     | undefined;
@@ -141,17 +147,17 @@ export function cacheAsync(
     ...schema,
     async: true,
     cacheConfig: config,
-    cache: new _LruCache(config),
+    cache,
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
       // Hint: Include entries in key so derived schemas (e.g. via pick) that
       // share this cache do not return each other's cached output.
-      const key = `${this.cache.key(dataset.value, runConfig)}|${this.cache.key(
+      const key = `${cache.key(dataset.value, runConfig)}|${cache.key(
         (this as { entries?: unknown }).entries
       )}`;
 
       // Check and return cached output if exists
-      const cached = this.cache.get(key);
+      const cached = cache.get(key);
       if (cached) {
         // Hint: We clone the dataset before returning it so downstream pipe
         // items do not mutate the cached dataset wrapper or issues array.
@@ -163,12 +169,14 @@ export function cacheAsync(
       // contain async entries even if the wrapped schema is sync. In this
       // case, we run the async variant of the object schema with the derived
       // entries so that entry values are not lost.
-      const asyncSchema =
-        !schema.async && !_handlesAsyncDerived(schema)
-          ? _getAsyncObjectSchema(this)
-          : undefined;
       let promise = activeRuns?.get(key);
       if (!promise) {
+        // Hint: Only construct the async variant when a run actually starts,
+        // not on cache hits or coalesced concurrent calls.
+        const asyncSchema =
+          !schema.async && !_handlesAsyncDerived(schema)
+            ? _getAsyncObjectSchema(this)
+            : undefined;
         activeRuns ??= new Map();
         promise = asyncSchema
           ? (async () => {
@@ -200,7 +208,7 @@ export function cacheAsync(
       // Await pending promise, cache output and return
       try {
         const outputDataset = await promise;
-        this.cache.set(key, outputDataset);
+        cache.set(key, outputDataset);
         // Hint: We clone the dataset before returning it so downstream pipe
         // items do not mutate the cached dataset wrapper or issues array.
         return _cloneDataset(outputDataset);

@@ -88,46 +88,74 @@ export function cache(
   BaseSchema<unknown, unknown, BaseIssue<unknown>>,
   CacheConfig | undefined
 > {
+  // Hint: Capture this layer's cache instance so nested cache schemas keep
+  // their own cache instead of using the outer layer's via `this.cache`
+  // when a derived schema is passed as `this`.
+  const cache = new _LruCache<OutputDataset<unknown, BaseIssue<unknown>>>(
+    config
+  );
+  let activeRuns:
+    | Map<string, Promise<OutputDataset<unknown, BaseIssue<unknown>>>>
+    | undefined;
   return _registerAsyncDerived(
     _standardSchema({
       ...schema,
       cacheConfig: config,
-      cache: new _LruCache(config),
+      cache,
       '~run'(dataset, runConfig) {
         // Hint: Include entries in key so derived schemas (e.g. via pick)
         // that share this cache do not return each other's cached output.
-        const key = `${this.cache.key(
+        const key = `${cache.key(
           dataset.value,
           runConfig
-        )}|${this.cache.key((this as { entries?: unknown }).entries)}`;
+        )}|${cache.key((this as { entries?: unknown }).entries)}`;
+        const cachedDataset = cache.get(key);
+        if (cachedDataset) {
+          // Hint: Async-derived schemas expect a promise even on cache hits.
+          const entries = (
+            this as { entries?: Record<string, { async?: boolean }> }
+          ).entries;
+          return (
+            entries && Object.values(entries).some((entry) => entry.async)
+              ? Promise.resolve(_cloneDataset(cachedDataset))
+              : _cloneDataset(cachedDataset)
+          ) as ReturnType<(typeof schema)['~run']>;
+        }
         // Hint: Derived schemas (e.g. via partialAsync) can contain async
         // entries even if the wrapped schema is sync. Delegate to wrappers
         // that handle this themselves, or run the async variant of the
-        // object schema, so this cache is not bypassed.
-        const asyncSchema = _getAsyncObjectSchema(this);
-        if (asyncSchema) {
-          const cachedDataset = this.cache.get(key);
-          return (cachedDataset
-            ? Promise.resolve(_cloneDataset(cachedDataset))
-            : Promise.resolve(
-                _handlesAsyncDerived(schema)
-                  ? schema['~run'].call(this, dataset, runConfig)
-                  : asyncSchema['~run'](dataset, runConfig)
-              ).then((outputDataset) => {
-                this.cache.set(key, outputDataset);
-                return _cloneDataset(outputDataset);
-              })) as unknown as ReturnType<(typeof schema)['~run']>;
-        }
-        let outputDataset = this.cache.get(key);
-        if (!outputDataset) {
-          this.cache.set(
-            key,
-            (outputDataset = schema['~run'].call(this, dataset, runConfig))
+        // object schema, so this cache is not bypassed. Coalesce concurrent
+        // identical calls and only construct the async variant when a run
+        // actually starts, not on cache hits or coalesced calls.
+        let promise = activeRuns?.get(key);
+        if (!promise) {
+          const asyncSchema = _getAsyncObjectSchema(this);
+          if (!asyncSchema) {
+            const outputDataset = schema['~run'].call(this, dataset, runConfig);
+            cache.set(key, outputDataset);
+            return _cloneDataset(outputDataset);
+          }
+          activeRuns ??= new Map();
+          promise = Promise.resolve(
+            _handlesAsyncDerived(schema)
+              ? schema['~run'].call(this, dataset, runConfig)
+              : asyncSchema!['~run'](dataset, runConfig)
+          ).then(
+            (outputDataset) => {
+              cache.set(key, outputDataset);
+              activeRuns?.delete(key);
+              return outputDataset;
+            },
+            (error: unknown) => {
+              activeRuns?.delete(key);
+              throw error;
+            }
           );
+          activeRuns.set(key, promise);
         }
-        // Hint: We clone the dataset before returning it so downstream pipe
-        // items do not mutate the cached dataset wrapper or issues array.
-        return _cloneDataset(outputDataset);
+        return promise.then((outputDataset) =>
+          _cloneDataset(outputDataset)
+        ) as unknown as ReturnType<(typeof schema)['~run']>;
       },
     })
   );

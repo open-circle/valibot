@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
-import { minLength, transform } from '../../actions/index.ts';
+import { checkAsync, minLength, transform } from '../../actions/index.ts';
 import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
-import { partial, pick, pipe } from '../index.ts';
+import { partial, partialAsync, pick, pipe, pipeAsync } from '../index.ts';
 import { cache, type SchemaWithCache } from './cache.ts';
 
 describe('cache', () => {
@@ -224,5 +224,32 @@ describe('cache', () => {
       value: { name: 'foo' },
       issues: undefined,
     });
+  });
+
+  test('should coalesce concurrent async-derived calls and keep nested caches', async () => {
+    let calls = 0;
+    const entry = pipeAsync(
+      string(),
+      checkAsync(async () => {
+        calls++;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return true;
+      })
+    );
+    const outer = cache(cache(object({ name: entry as never })));
+    // @ts-expect-error Async-derived entries on a sync cache schema.
+    const schema = partialAsync(outer);
+    const input = { name: 'foo' };
+    const datasets = await Promise.all([
+      schema['~run']({ value: input }, {}),
+      schema['~run']({ value: input }, {}),
+    ]);
+    expect(datasets[0].value).toStrictEqual({ name: 'foo' });
+    expect(datasets[1].value).toStrictEqual({ name: 'foo' });
+    expect(calls).toBe(1);
+    // Hint: Clearing the outer cache must not clear the inner layer's cache.
+    outer.cache.clear();
+    await schema['~run']({ value: input }, {});
+    expect(calls).toBe(1);
   });
 });

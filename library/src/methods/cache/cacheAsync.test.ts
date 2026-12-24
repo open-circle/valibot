@@ -450,4 +450,38 @@ describe('cacheAsync', () => {
       issues: undefined,
     });
   });
+
+  test('should keep own cache instance for nested cacheAsync layers', async () => {
+    let calls = 0;
+    const entry = pipeAsync(
+      string(),
+      transformAsync(async (input) => {
+        calls++;
+        return input;
+      })
+    );
+    const outer = cacheAsync(cacheAsync(object({ name: entry as never })));
+    const schema = partialAsync(outer);
+    const input = { name: 'foo' };
+    await expect(schema['~run']({ value: input }, {})).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    // Hint: Clearing the outer cache must not clear the inner layer's cache.
+    outer.cache.clear();
+    await expect(schema['~run']({ value: input }, {})).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    expect(calls).toBe(1);
+    await expect(
+      schema['~run']({ value: { name: 'bar' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'bar' },
+      issues: undefined,
+    });
+  });
 });
