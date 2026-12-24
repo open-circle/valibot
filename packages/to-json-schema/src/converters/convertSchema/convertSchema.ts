@@ -206,7 +206,47 @@ function getLazyDefinition(
   const referenceId = wrappedSchema
     ? context.referenceMap.get(wrappedSchema)
     : undefined;
-  return referenceId ? context.definitions[referenceId] : undefined;
+  let definition = referenceId ? context.definitions[referenceId] : undefined;
+
+  // A lazy schema can wrap another lazy schema or a named definition, so follow
+  // references that only point to another definition.
+  const seen = new Set<string>();
+  while (definition && isReferenceOnly(definition)) {
+    const nextId = getDefinitionId(definition.$ref!);
+    if (nextId === undefined || seen.has(nextId)) {
+      break;
+    }
+    seen.add(nextId);
+    definition = context.definitions[nextId];
+  }
+  return definition;
+}
+
+/**
+ * Returns whether a JSON Schema only points to another definition.
+ *
+ * @param jsonSchema The JSON Schema object.
+ *
+ * @returns Whether the JSON Schema only contains a reference.
+ */
+function isReferenceOnly(jsonSchema: JsonSchema): boolean {
+  const keys = Object.keys(jsonSchema);
+  return keys.length === 1 && typeof jsonSchema.$ref === 'string';
+}
+
+/**
+ * Returns the definition key of a local definition reference.
+ *
+ * @param ref The reference.
+ *
+ * @returns The decoded definition key, or undefined if it is not a local reference.
+ */
+function getDefinitionId(ref: string): string | undefined {
+  const prefix = '#/$defs/';
+  if (!ref.startsWith(prefix)) {
+    return undefined;
+  }
+  return ref.slice(prefix.length).replaceAll('~1', '/').replaceAll('~0', '~');
 }
 
 /**

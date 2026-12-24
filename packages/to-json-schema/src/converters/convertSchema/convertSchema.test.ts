@@ -1418,6 +1418,36 @@ describe('convertSchema', () => {
         $defs: { 0: { not: {} } },
       });
 
+      // Lazy schemas that wrap another lazy schema or definition.
+      expect(
+        toJsonSchema(v.nullable(v.lazy(() => v.lazy(() => v.picklist([])))), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        enum: [null],
+        nullable: true,
+        $defs: { 0: { $ref: '#/$defs/1' }, 1: { not: {} } },
+      });
+      const InnerLazy = v.lazy(() => v.picklist([]));
+      expect(
+        toJsonSchema(v.nullish(v.lazy(() => InnerLazy)), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        enum: [null],
+        nullable: true,
+        $defs: { 0: { $ref: '#/$defs/1' }, 1: { not: {} } },
+      });
+      expect(
+        toJsonSchema(v.nullable(v.lazy(() => v.lazy(() => v.string()))), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        $ref: '#/$defs/0',
+        nullable: true,
+        $defs: { 0: { $ref: '#/$defs/1' }, 1: { type: 'string' } },
+      });
+
       // References to schemas that accept values keep the reference.
       const Name = v.string();
       expect(
