@@ -261,6 +261,41 @@ function intersectEnum(
 }
 
 /**
+ * Returns whether a schema matches every value, such as `{}` or an `anyOf` that contains one.
+ *
+ * @param schema The schema to check.
+ *
+ * @returns Whether the schema matches every value.
+ */
+function matchesEveryValue(schema: unknown): boolean {
+  if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
+    return false;
+  }
+  const entries = Object.entries(schema);
+  if (entries.length === 0) {
+    return true;
+  }
+  return (
+    entries.length === 1 &&
+    entries[0][0] === 'anyOf' &&
+    Array.isArray(entries[0][1]) &&
+    entries[0][1].some(matchesEveryValue)
+  );
+}
+
+/**
+ * Returns whether a schema rejects every value, such as `{ not: {} }` or an empty
+ * picklist piped into `notValue`, which becomes `{ not: { anyOf: [{}, ...] } }`.
+ *
+ * @param jsonSchema The JSON Schema object.
+ *
+ * @returns Whether the schema rejects every value.
+ */
+export function isImpossibleSchema(jsonSchema: JsonSchema): boolean {
+  return matchesEveryValue(jsonSchema.not);
+}
+
+/**
  * Converts any supported Valibot action to the JSON Schema format.
  *
  * @param jsonSchema The JSON Schema object.
@@ -347,6 +382,10 @@ export function convertAction(
     }
 
     case 'empty': {
+      // An impossible schema (never, empty enum or picklist) stays impossible.
+      if (isImpossibleSchema(jsonSchema)) {
+        break;
+      }
       if (jsonSchema.type === 'array') {
         jsonSchema.maxItems = 0;
       } else {
@@ -476,6 +515,10 @@ export function convertAction(
     }
 
     case 'length': {
+      // An impossible schema (never, empty enum or picklist) stays impossible.
+      if (isImpossibleSchema(jsonSchema)) {
+        break;
+      }
       if (
         !Number.isInteger(valibotAction.requirement) ||
         valibotAction.requirement < 0
@@ -562,6 +605,10 @@ export function convertAction(
     }
 
     case 'max_length': {
+      // An impossible schema (never, empty enum or picklist) stays impossible.
+      if (isImpossibleSchema(jsonSchema)) {
+        break;
+      }
       if (
         !Number.isInteger(valibotAction.requirement) ||
         valibotAction.requirement < 0
@@ -669,6 +716,10 @@ export function convertAction(
     }
 
     case 'min_length': {
+      // An impossible schema (never, empty enum or picklist) stays impossible.
+      if (isImpossibleSchema(jsonSchema)) {
+        break;
+      }
       if (
         !Number.isInteger(valibotAction.requirement) ||
         valibotAction.requirement < 0
@@ -727,6 +778,10 @@ export function convertAction(
     }
 
     case 'non_empty': {
+      // An impossible schema (never, empty enum or picklist) stays impossible.
+      if (isImpossibleSchema(jsonSchema)) {
+        break;
+      }
       if (jsonSchema.type === 'array') {
         jsonSchema.minItems = getLowerBound(jsonSchema.minItems, 1);
       } else {

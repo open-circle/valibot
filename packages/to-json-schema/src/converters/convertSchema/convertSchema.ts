@@ -5,7 +5,7 @@ import type {
   JsonSchema,
 } from '../../types/index.ts';
 import { addError, handleError, isJsonConstValue } from '../../utils/index.ts';
-import { convertAction } from '../convertAction/index.ts';
+import { convertAction, isImpossibleSchema } from '../convertAction/index.ts';
 
 /**
  * Schema type.
@@ -132,6 +132,121 @@ function flattenPipe(pipe: Pipe): Pipe {
  */
 function getDefinitionRef(referenceId: string): string {
   return `#/$defs/${referenceId.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+}
+
+/**
+ * JSON Schema validation constraints that must be stripped when turning an
+ * impossible schema into a null-only OpenAPI 3.0 schema, while preserving
+ * annotations and custom metadata keywords.
+ */
+const IMPOSSIBLE_SCHEMA_CONSTRAINTS = new Set([
+  'not',
+  'enum',
+  'const',
+  'type',
+  'anyOf',
+  'allOf',
+  'oneOf',
+  'minLength',
+  'maxLength',
+  'pattern',
+  'format',
+  'contentEncoding',
+  'contentMediaType',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'items',
+  'prefixItems',
+  'additionalItems',
+  'minItems',
+  'maxItems',
+  'uniqueItems',
+  'properties',
+  'required',
+  'additionalProperties',
+  'minProperties',
+  'maxProperties',
+  'propertyNames',
+  'patternProperties',
+  // OpenAPI 3.0 ignores keywords next to $ref, including enum: [null].
+  '$ref',
+]);
+
+/**
+ * Returns the JSON Schema definition created for a lazy schema, or for a pipe
+ * that starts with a lazy schema.
+ *
+ * @param valibotSchema The Valibot schema object.
+ * @param context The conversion context.
+ *
+ * @returns The JSON Schema definition, if available.
+ */
+function getLazyDefinition(
+  valibotSchema: SchemaOrPipe,
+  context: ConversionContext
+): JsonSchema | undefined {
+  let schema: unknown = valibotSchema;
+  if (schema && typeof schema === 'object' && 'pipe' in schema) {
+    schema = flattenPipe((schema as { pipe: Pipe }).pipe).find(
+      (item) => item.kind === 'schema'
+    );
+  }
+  if (
+    !schema ||
+    typeof schema !== 'object' ||
+    (schema as { type?: string }).type !== 'lazy'
+  ) {
+    return undefined;
+  }
+  const getter = (schema as { getter: v.LazySchema<never>['getter'] }).getter;
+  const wrappedSchema = context.getterMap.get(getter);
+  const referenceId = wrappedSchema
+    ? context.referenceMap.get(wrappedSchema)
+    : undefined;
+  let definition = referenceId ? context.definitions[referenceId] : undefined;
+
+  // A lazy schema can wrap another lazy schema or a named definition, so follow
+  // references that only point to another definition.
+  const seen = new Set<string>();
+  while (definition && isReferenceOnly(definition)) {
+    const nextId = getDefinitionId(definition.$ref!);
+    if (nextId === undefined || seen.has(nextId)) {
+      break;
+    }
+    seen.add(nextId);
+    definition = context.definitions[nextId];
+  }
+  return definition;
+}
+
+/**
+ * Returns whether a JSON Schema only points to another definition.
+ *
+ * @param jsonSchema The JSON Schema object.
+ *
+ * @returns Whether the JSON Schema only contains a reference.
+ */
+function isReferenceOnly(jsonSchema: JsonSchema): boolean {
+  const keys = Object.keys(jsonSchema);
+  return keys.length === 1 && typeof jsonSchema.$ref === 'string';
+}
+
+/**
+ * Returns the definition key of a local definition reference.
+ *
+ * @param ref The reference.
+ *
+ * @returns The decoded definition key, or undefined if it is not a local reference.
+ */
+function getDefinitionId(ref: string): string | undefined {
+  const prefix = '#/$defs/';
+  if (!ref.startsWith(prefix)) {
+    return undefined;
+  }
+  return ref.slice(prefix.length).replaceAll('~1', '/').replaceAll('~0', '~');
 }
 
 /**
@@ -476,14 +591,41 @@ export function convertSchema(
     case 'nullish': {
       // If target is OpenAPI 3.0 use nullable property
       if (config?.target === 'openapi-3.0') {
-        const innerSchema = convertSchema(
-          {},
-          valibotSchema.wrapped as SchemaOrPipe,
-          config,
-          context
-        );
-        Object.assign(jsonSchema, innerSchema);
-        jsonSchema.nullable = true;
+        const wrappedSchema = valibotSchema.wrapped as SchemaOrPipe;
+        const innerSchema = convertSchema({}, wrappedSchema, config, context);
+        // A named definition or lazy schema is emitted as a reference. Convert it
+        // again without the reference to see whether it rejects every value.
+        let referencedSchema =
+          typeof innerSchema.$ref === 'string'
+            ? convertSchema({}, wrappedSchema, config, context, true)
+            : undefined;
+        // Lazy schemas are always emitted as a reference, so check the
+        // definition that was created for them instead.
+        if (referencedSchema && typeof referencedSchema.$ref === 'string') {
+          referencedSchema = getLazyDefinition(wrappedSchema, context);
+        }
+        // `{ not: {} }` rejects every value, including null, and `nullable` has no
+        // effect without a type, so allow only null explicitly.
+        if (
+          isImpossibleSchema(innerSchema) ||
+          (referencedSchema && isImpossibleSchema(referencedSchema))
+        ) {
+          // Keep annotations and custom metadata, but drop `not`, `$ref` and
+          // constraints that reject null.
+          for (const source of [innerSchema, referencedSchema]) {
+            for (const key of Object.keys(source ?? {})) {
+              if (!IMPOSSIBLE_SCHEMA_CONSTRAINTS.has(key)) {
+                // @ts-expect-error
+                jsonSchema[key] = source![key];
+              }
+            }
+          }
+          jsonSchema.enum = [null];
+          jsonSchema.nullable = true;
+        } else {
+          Object.assign(jsonSchema, innerSchema);
+          jsonSchema.nullable = true;
+        }
 
         // Otherwise, use union of wrapped schema and null
       } else {
@@ -551,6 +693,10 @@ export function convertSchema(
     case 'enum':
     case 'picklist': {
       const options = valibotSchema.options;
+      if (options.length === 0) {
+        jsonSchema.not = {};
+        break;
+      }
       if (
         !options.every(
           (option) =>

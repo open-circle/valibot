@@ -859,4 +859,24 @@ describe('toJsonSchema', () => {
       });
     });
   });
+
+  test('should convert optional field referencing empty picklist definition', () => {
+    const Mode = v.picklist([]);
+    const schema = v.object({ mode: v.optional(Mode) });
+    expect(toJsonSchema(schema, { definitions: { Mode } })).toStrictEqual({
+      $schema: 'http://json-schema.org/draft-07/schema#',
+      $defs: {
+        Mode: {
+          not: {},
+        },
+      },
+      type: 'object',
+      properties: {
+        mode: {
+          $ref: '#/$defs/Mode',
+        },
+      },
+      required: [],
+    });
+  });
 });
