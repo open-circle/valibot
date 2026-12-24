@@ -111,6 +111,7 @@ export interface Language {
     multipleOf: ErrorMessage<BaseIssue<unknown>>;
     nanoid: ErrorMessage<BaseIssue<unknown>>;
     nonEmpty: ErrorMessage<BaseIssue<unknown>>;
+    nonTrimmed: ErrorMessage<BaseIssue<unknown>>;
     notBytes: ErrorMessage<BaseIssue<unknown>>;
     notCodePoints: ErrorMessage<BaseIssue<unknown>>;
     notEntries: ErrorMessage<BaseIssue<unknown>>;
@@ -131,6 +132,7 @@ export interface Language {
     rawTransformAsync: ErrorMessage<BaseIssue<unknown>>;
     regex: ErrorMessage<BaseIssue<unknown>>;
     rfcEmail: ErrorMessage<BaseIssue<unknown>>;
+    rfcTime: ErrorMessage<BaseIssue<unknown>>;
     safeInteger: ErrorMessage<BaseIssue<unknown>>;
     size: ErrorMessage<BaseIssue<unknown>>;
     slug: ErrorMessage<BaseIssue<unknown>>;
@@ -141,6 +143,7 @@ export interface Language {
     toDate: ErrorMessage<BaseIssue<unknown>>;
     toNumber: ErrorMessage<BaseIssue<unknown>>;
     toString: ErrorMessage<BaseIssue<unknown>>;
+    trimmed: ErrorMessage<BaseIssue<unknown>>;
     ulid: ErrorMessage<BaseIssue<unknown>>;
     url: ErrorMessage<BaseIssue<unknown>>;
     uuid: ErrorMessage<BaseIssue<unknown>>;

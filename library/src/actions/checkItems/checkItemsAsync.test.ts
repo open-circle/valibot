@@ -83,6 +83,15 @@ describe('checkItemsAsync', () => {
       await expectNoActionIssueAsync(action, [[]]);
     });
 
+    test('for sparse array', async () => {
+      const action = checkItemsAsync<(number | undefined)[]>(
+        async (item) => item === undefined || item > 9
+      );
+      const input = [10];
+      input[2] = 12;
+      await expectNoActionIssueAsync(action, [input]);
+    });
+
     test('for valid content', async () => {
       await expectNoActionIssueAsync(action, [[10, 11, 12, 13, 99]]);
     });
@@ -103,6 +112,40 @@ describe('checkItemsAsync', () => {
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+
+    test('for sparse array', async () => {
+      const input: (number | undefined)[] = [10];
+      input[2] = 12;
+      const requirement = async (item: number | undefined) =>
+        item !== undefined;
+      const action = checkItemsAsync<typeof input, 'message'>(
+        requirement,
+        'message'
+      );
+      expect(
+        await action['~run']({ typed: true, value: input }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: input,
+        issues: [
+          {
+            ...baseIssue,
+            requirement,
+            input: undefined,
+            received: 'undefined',
+            path: [
+              {
+                type: 'array',
+                origin: 'value',
+                input,
+                key: 1,
+                value: undefined,
+              },
+            ],
+          },
+        ],
+      } satisfies PartialDataset<typeof input, CheckItemsIssue<typeof input>>);
+    });
 
     test('for invalid content', async () => {
       const input = [-12, 345, 6, 10];
@@ -137,6 +180,36 @@ describe('checkItemsAsync', () => {
                 input,
                 key: 2,
                 value: input[2],
+              },
+            ],
+          },
+        ],
+      } satisfies PartialDataset<number[], CheckItemsIssue<number[]>>);
+    });
+
+    test('with abort early', async () => {
+      const input = [-12, 345, 6, 10];
+      expect(
+        await action['~run'](
+          { typed: true, value: input },
+          { abortEarly: true }
+        )
+      ).toStrictEqual({
+        typed: true,
+        value: input,
+        issues: [
+          {
+            ...baseIssue,
+            abortEarly: true,
+            input: input[0],
+            received: `${input[0]}`,
+            path: [
+              {
+                type: 'array',
+                origin: 'value',
+                input,
+                key: 0,
+                value: input[0],
               },
             ],
           },

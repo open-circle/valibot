@@ -18,6 +18,16 @@ describe('_LruCache', () => {
     );
   });
 
+  test('should distinguish string segments containing key delimiters', () => {
+    const cache = new _LruCache<unknown>();
+
+    expect(
+      cache.key('foo"|"en"|"first', { lang: 'en', message: 'second' })
+    ).not.toBe(
+      cache.key('foo', { lang: 'en', message: 'first"|"en"|"second' })
+    );
+  });
+
   test('should create different keys for different abort configs', () => {
     const cache = new _LruCache<unknown>();
 
@@ -30,6 +40,13 @@ describe('_LruCache', () => {
     const cache = new _LruCache<unknown>();
 
     expect(cache.key(1, {})).not.toBe(cache.key(1n, {}));
+  });
+
+  test('should distinguish positive and negative zero', () => {
+    const cache = new _LruCache<unknown>();
+
+    expect(cache.key(0, {})).not.toBe(cache.key(-0, {}));
+    expect(cache.key(-0, {})).not.toBe(cache.key('-0', {}));
   });
 
   test('should handle null input', () => {

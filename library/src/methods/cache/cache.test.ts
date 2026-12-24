@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { minLength, transform } from '../../actions/index.ts';
-import { object, string } from '../../schemas/index.ts';
+import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import { pipe } from '../index.ts';
 import { cache, type SchemaWithCache } from './cache.ts';
@@ -60,6 +60,18 @@ describe('cache', () => {
       });
       expect(dataset1).not.toBe(dataset2);
       expect(runSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test('without mixing positive and negative zero', () => {
+      const baseSchema = number();
+      const runSpy = vi.spyOn(baseSchema, '~run');
+      const schema = cache(baseSchema);
+      const dataset1 = schema['~run']({ value: 0 }, {});
+      const dataset2 = schema['~run']({ value: -0 }, {});
+
+      expect(dataset1.value).toBe(0);
+      expect(dataset2.value).toBe(-0);
+      expect(runSpy).toHaveBeenCalledTimes(2);
     });
 
     test('without reusing mutated pipe datasets', () => {
@@ -142,6 +154,24 @@ describe('cache', () => {
       expect(defaultDataset).not.toBe(abortDataset);
       expect(defaultDataset.issues).toHaveLength(2);
       expect(abortDataset.issues).toHaveLength(1);
+    });
+
+    test('for strings containing key delimiters', () => {
+      const baseSchema = string();
+      const runSpy = vi.spyOn(baseSchema, '~run');
+      const schema = cache(baseSchema);
+      const dataset1 = schema['~run'](
+        { value: 'foo"|"en"|"first' },
+        { lang: 'en', message: 'second' }
+      );
+      const dataset2 = schema['~run'](
+        { value: 'foo' },
+        { lang: 'en', message: 'first"|"en"|"second' }
+      );
+
+      expect(dataset1.value).toBe('foo"|"en"|"first');
+      expect(dataset2.value).toBe('foo');
+      expect(runSpy).toHaveBeenCalledTimes(2);
     });
   });
 

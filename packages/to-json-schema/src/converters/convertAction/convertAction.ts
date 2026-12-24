@@ -66,6 +66,10 @@ type Action =
       string,
       v.ErrorMessage<v.IsoDateTimeIssue<string>> | undefined
     >
+  | v.IsoDateTimeSecondAction<
+      string,
+      v.ErrorMessage<v.IsoDateTimeSecondIssue<string>> | undefined
+    >
   | v.IsoTimeAction<string, v.ErrorMessage<v.IsoTimeIssue<string>> | undefined>
   | v.IsoTimeSecondAction<
       string,
@@ -152,6 +156,7 @@ type Action =
       string,
       v.ErrorMessage<v.RfcEmailIssue<string>> | undefined
     >
+  | v.RfcTimeAction<string, v.ErrorMessage<v.RfcTimeIssue<string>> | undefined>
   | v.SafeIntegerAction<
       number,
       v.ErrorMessage<v.SafeIntegerIssue<number>> | undefined
@@ -297,6 +302,9 @@ export function convertAction(
     case 'hexadecimal':
     case 'hex_color':
     case 'isrc':
+    case 'iso_date_time':
+    case 'iso_date_time_second':
+    case 'iso_time':
     case 'iso_time_second':
     case 'iso_week':
     case 'ksuid':
@@ -482,14 +490,8 @@ export function convertAction(
       break;
     }
 
-    case 'iso_date_time':
     case 'iso_timestamp': {
       jsonSchema.format = 'date-time';
-      break;
-    }
-
-    case 'iso_time': {
-      jsonSchema.format = 'time';
       break;
     }
 
@@ -819,6 +821,11 @@ export function convertAction(
       } else {
         jsonSchema.pattern = valibotAction.requirement.source;
       }
+      break;
+    }
+
+    case 'rfc_time': {
+      jsonSchema.format = 'time';
       break;
     }
 

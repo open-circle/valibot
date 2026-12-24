@@ -4,7 +4,14 @@ All notable changes to the library will be documented in this file.
 
 ## vX.X.X (Month DD, YYYY)
 
+- Add support for `isoDateTimeSecond` action (pull request #1792)
+- Fix `isoDateTime` and `isoTime` actions to convert to a `pattern` instead of the `date-time` and `time` formats, which require seconds and a time zone (pull request #1792)
+- Add support for `rfcTime` action (pull request #1832)
 - Fix `includes` action to convert arrays to a `contains` restriction, which previously produced a `pattern` that only applies to strings or threw a `TypeError` for non-string requirements (pull request #1701)
+
+## v1.8.1 (December 04, 2026)
+
+- Fix `typeMode: 'input'` to stop the conversion before `parseBoolean` and `mapItems` actions (pull request #1751)
 
 ## v1.8.0 (September 11, 2026)
 

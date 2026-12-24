@@ -6,7 +6,7 @@ contributors:
   - fabian-hiller
 ---
 
-import { ApiList, Property } from '~/components';
+import { ApiList, Link, Property } from '~/components';
 import { properties } from './properties';
 
 # isoTimeSecond
@@ -31,6 +31,8 @@ const Action = v.isoTimeSecond<TInput, TMessage>(message);
 ### Explanation
 
 With `isoTimeSecond` you can validate the formatting of a string. If the input is not an ISO time second, you can use `message` to customize the error message.
+
+> If you are interested in an action that validates a time with a UTC offset, please use the <Link href="../rfcTime/">`rfcTime`</Link> action instead.
 
 ## Returns
 
