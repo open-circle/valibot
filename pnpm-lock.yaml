@@ -481,6 +481,9 @@ importers:
       vite-tsconfig-paths:
         specifier: ^5.1.4
         version: 5.1.4(supports-color@10.2.2)(typescript@5.9.3)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+      vitest:
+        specifier: 4.1.12
+        version: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(jsdom@27.4.0(supports-color@10.2.2))(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       wrangler:
         specifier: ^4.173.1
         version: 4.173.1(@types/node@24.19.5)(vitest@4.1.12)
