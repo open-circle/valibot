@@ -114,7 +114,11 @@ export function looseObject(
               valueSchema.type === 'optional' ||
               valueSchema.type === 'nullish') &&
               // @ts-expect-error
-              valueSchema.default !== undefined)
+              valueSchema.default !== undefined) ||
+            // Hint: A pipe inherits the fallback of its first schema, so it
+            // must run to not skip its remaining items
+            // @ts-expect-error
+            valueSchema.pipe?.[0].fallback !== undefined
           ) {
             const value: unknown = isKeyPresent
               ? // @ts-expect-error

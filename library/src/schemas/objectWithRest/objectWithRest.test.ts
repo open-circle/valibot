@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { fallback } from '../../methods/index.ts';
+import { minLength, toUpperCase } from '../../actions/index.ts';
+import { fallback, pipe } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
 import { any } from '../any/index.ts';
@@ -200,6 +201,37 @@ describe('objectWithRest', () => {
       ).toStrictEqual({
         typed: true,
         value: { key1: 'foo', key2: 123 },
+      });
+    });
+
+    test('for missing entries with fallback in pipe', () => {
+      expect(
+        objectWithRest(
+          {
+            key1: pipe(fallback(string(), 'foo'), toUpperCase()),
+            key2: fallback(pipe(string(), toUpperCase()), 'bar'),
+          },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key1: 'FOO', key2: 'bar' } });
+    });
+
+    test('for missing entries with invalid fallback in pipe', () => {
+      expect(
+        objectWithRest(
+          { key: pipe(fallback(string(), 'foo'), minLength(5)) },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
       });
     });
 

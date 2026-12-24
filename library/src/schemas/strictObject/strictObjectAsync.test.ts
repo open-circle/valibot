@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { fallback, fallbackAsync } from '../../methods/index.ts';
+import { minLength, toUpperCase } from '../../actions/index.ts';
+import {
+  fallback,
+  fallbackAsync,
+  pipe,
+  pipeAsync,
+} from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import {
   expectNoSchemaIssueAsync,
@@ -178,6 +184,40 @@ describe('strictObjectAsync', () => {
       ).toStrictEqual({
         typed: true,
         value: { key1: 'foo', key2: 123, key3: 'bar', key4: 456, key5: 'baz' },
+      });
+    });
+
+    test('for missing entries with fallback in pipe', async () => {
+      expect(
+        await strictObjectAsync({
+          key1: pipe(fallback(string(), 'foo'), toUpperCase()),
+          key2: fallback(pipe(string(), toUpperCase()), 'bar'),
+          key3: pipeAsync(
+            fallbackAsync(string(), async () => 'baz'),
+            toUpperCase()
+          ),
+        })['~run']({ value: {} }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { key1: 'FOO', key2: 'bar', key3: 'BAZ' },
+      });
+    });
+
+    test('for missing entries with invalid fallback in pipe', async () => {
+      expect(
+        await strictObjectAsync({
+          key: pipeAsync(fallback(string(), 'foo'), minLength(5)),
+        })['~run']({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
       });
     });
 
