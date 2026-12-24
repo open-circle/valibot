@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { describe, expect, test, vi } from 'vitest';
+import { toJsonSchema } from '../../functions/index.ts';
 import type { JsonSchema } from '../../types/index.ts';
 import { ReferenceMap } from '../../utils/index.ts';
 import { createContext } from '../../vitest/index.ts';
@@ -1354,6 +1355,111 @@ describe('convertSchema', () => {
         type: 'string',
         not: { enum: ['a'] },
         nullable: true,
+      });
+    });
+
+    test('should keep null valid for nullable referenced empty schemas in openapi-3.0', () => {
+      const Empty = v.picklist([]);
+      expect(
+        toJsonSchema(v.nullable(Empty), {
+          target: 'openapi-3.0',
+          definitions: { Empty },
+        })
+      ).toStrictEqual({
+        enum: [null],
+        nullable: true,
+        $defs: { Empty: { not: {} } },
+      });
+
+      const EmptyMode = v.pipe(v.enum({}), v.description('Mode'));
+      expect(
+        toJsonSchema(v.nullish(EmptyMode), {
+          target: 'openapi-3.0',
+          definitions: { EmptyMode },
+        })
+      ).toStrictEqual({
+        description: 'Mode',
+        enum: [null],
+        nullable: true,
+        $defs: { EmptyMode: { not: {}, description: 'Mode' } },
+      });
+
+      // The wrapper is converted before the definition it references.
+      const NullableEmpty = v.nullable(Empty);
+      expect(
+        toJsonSchema(v.object({ mode: NullableEmpty }), {
+          target: 'openapi-3.0',
+          definitions: { NullableEmpty, Empty },
+        })
+      ).toStrictEqual({
+        type: 'object',
+        properties: { mode: { $ref: '#/$defs/NullableEmpty' } },
+        required: ['mode'],
+        $defs: {
+          NullableEmpty: { enum: [null], nullable: true },
+          Empty: { not: {} },
+        },
+      });
+
+      expect(
+        toJsonSchema(
+          v.nullable(
+            v.pipe(
+              v.lazy(() => v.picklist([])),
+              v.description('d')
+            )
+          ),
+          { target: 'openapi-3.0' }
+        )
+      ).toStrictEqual({
+        description: 'd',
+        enum: [null],
+        nullable: true,
+        $defs: { 0: { not: {} } },
+      });
+
+      // References to schemas that accept values keep the reference.
+      const Name = v.string();
+      expect(
+        toJsonSchema(v.nullable(Name), {
+          target: 'openapi-3.0',
+          definitions: { Name },
+        })
+      ).toStrictEqual({
+        $ref: '#/$defs/Name',
+        nullable: true,
+        $defs: { Name: { type: 'string' } },
+      });
+      expect(
+        toJsonSchema(v.nullable(v.lazy(() => v.string())), {
+          target: 'openapi-3.0',
+        })
+      ).toStrictEqual({
+        $ref: '#/$defs/0',
+        nullable: true,
+        $defs: { 0: { type: 'string' } },
+      });
+
+      // A reference added through metadata is dropped like other constraints.
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.pipe(v.picklist([]), v.metadata({ $ref: '#/x' }))),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        enum: [null],
+        nullable: true,
+      });
+
+      // Other targets still use a union with null.
+      expect(
+        toJsonSchema(v.nullable(Empty), { definitions: { Empty } })
+      ).toStrictEqual({
+        anyOf: [{ $ref: '#/$defs/Empty' }, { type: 'null' }],
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        $defs: { Empty: { not: {} } },
       });
     });
 

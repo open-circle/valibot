@@ -171,7 +171,43 @@ const IMPOSSIBLE_SCHEMA_CONSTRAINTS = new Set([
   'maxProperties',
   'propertyNames',
   'patternProperties',
+  // OpenAPI 3.0 ignores keywords next to $ref, including enum: [null].
+  '$ref',
 ]);
+
+/**
+ * Returns the JSON Schema definition created for a lazy schema, or for a pipe
+ * that starts with a lazy schema.
+ *
+ * @param valibotSchema The Valibot schema object.
+ * @param context The conversion context.
+ *
+ * @returns The JSON Schema definition, if available.
+ */
+function getLazyDefinition(
+  valibotSchema: SchemaOrPipe,
+  context: ConversionContext
+): JsonSchema | undefined {
+  let schema: unknown = valibotSchema;
+  if (schema && typeof schema === 'object' && 'pipe' in schema) {
+    schema = flattenPipe((schema as { pipe: Pipe }).pipe).find(
+      (item) => item.kind === 'schema'
+    );
+  }
+  if (
+    !schema ||
+    typeof schema !== 'object' ||
+    (schema as { type?: string }).type !== 'lazy'
+  ) {
+    return undefined;
+  }
+  const getter = (schema as { getter: v.LazySchema<never>['getter'] }).getter;
+  const wrappedSchema = context.getterMap.get(getter);
+  const referenceId = wrappedSchema
+    ? context.referenceMap.get(wrappedSchema)
+    : undefined;
+  return referenceId ? context.definitions[referenceId] : undefined;
+}
 
 /**
  * Converts any supported Valibot schema to the JSON Schema format.
@@ -515,20 +551,33 @@ export function convertSchema(
     case 'nullish': {
       // If target is OpenAPI 3.0 use nullable property
       if (config?.target === 'openapi-3.0') {
-        const innerSchema = convertSchema(
-          {},
-          valibotSchema.wrapped as SchemaOrPipe,
-          config,
-          context
-        );
+        const wrappedSchema = valibotSchema.wrapped as SchemaOrPipe;
+        const innerSchema = convertSchema({}, wrappedSchema, config, context);
+        // A named definition or lazy schema is emitted as a reference. Convert it
+        // again without the reference to see whether it rejects every value.
+        let referencedSchema =
+          typeof innerSchema.$ref === 'string'
+            ? convertSchema({}, wrappedSchema, config, context, true)
+            : undefined;
+        // Lazy schemas are always emitted as a reference, so check the
+        // definition that was created for them instead.
+        if (referencedSchema && typeof referencedSchema.$ref === 'string') {
+          referencedSchema = getLazyDefinition(wrappedSchema, context);
+        }
         // `{ not: {} }` rejects every value, including null, and `nullable` has no
         // effect without a type, so allow only null explicitly.
-        if (isImpossibleSchema(innerSchema)) {
-          // Keep annotations and custom metadata, but drop `not` and constraints that reject null.
-          for (const key of Object.keys(innerSchema)) {
-            if (!IMPOSSIBLE_SCHEMA_CONSTRAINTS.has(key)) {
-              // @ts-expect-error
-              jsonSchema[key] = innerSchema[key];
+        if (
+          isImpossibleSchema(innerSchema) ||
+          (referencedSchema && isImpossibleSchema(referencedSchema))
+        ) {
+          // Keep annotations and custom metadata, but drop `not`, `$ref` and
+          // constraints that reject null.
+          for (const source of [innerSchema, referencedSchema]) {
+            for (const key of Object.keys(source ?? {})) {
+              if (!IMPOSSIBLE_SCHEMA_CONSTRAINTS.has(key)) {
+                // @ts-expect-error
+                jsonSchema[key] = source![key];
+              }
             }
           }
           jsonSchema.enum = [null];
