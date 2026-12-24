@@ -25,7 +25,7 @@ import {
 } from './mcp-info';
 
 // Valibot schemas of the arguments of our tools
-const SearchDocsSchema = v.object({
+const SearchDocsSchema = v.strictObject({
   query: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(200)),
   area: v.optional(v.picklist(DOC_AREAS)),
   limit: v.optional(
@@ -33,10 +33,10 @@ const SearchDocsSchema = v.object({
     5
   ),
 });
-const GetDocSchema = v.object({
+const GetDocSchema = v.strictObject({
   path: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(200)),
 });
-const ListDocsSchema = v.object({
+const ListDocsSchema = v.strictObject({
   area: v.optional(v.picklist(DOC_AREAS)),
 });
 
@@ -68,6 +68,12 @@ const TOOL_DEFINITIONS = [
     description:
       'Searches the Valibot documentation (guides, API reference and blog posts) and returns the most relevant pages with links to their Markdown version. Best for finding the right schema, method or action by name or topic.',
     inputSchema: toInputSchema(SearchDocsSchema),
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'get_doc',
@@ -75,6 +81,12 @@ const TOOL_DEFINITIONS = [
     description:
       'Reads a documentation page or blog post and returns its full content as Markdown. Accepts paths like "api/string", "guides/quick-start" and "blog/valibot-v1-the-1-kb-schema-library" or a bare API name like "minLength".',
     inputSchema: toInputSchema(GetDocSchema),
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'list_docs',
@@ -82,6 +94,12 @@ const TOOL_DEFINITIONS = [
     description:
       'Lists all documentation pages and blog posts grouped by area and category. Useful to get an overview of the available guides, API reference pages and blog posts.',
     inputSchema: toInputSchema(ListDocsSchema),
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
 ];
 

@@ -24,6 +24,7 @@
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
     "format": "prettier --write .",
     "format.check": "prettier --check .",
+    "test": "vitest run",
     "lint": "eslint \"src/**/*.ts*\" \"scripts/**/*.ts\" \"worker/**/*.ts\" && tsc --noEmit",
     "preview": "qwik build preview && vite preview --open",
     "rss": "tsm ./scripts/rss.ts",
@@ -62,6 +63,7 @@
     "vite-imagetools": "^9.0.3",
     "vite-plugin-node-polyfills": "^0.24.0",
     "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "4.1.12",
     "wrangler": "^4.173.1"
   },
   "dependencies": {
