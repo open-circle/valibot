@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix conversion of quoted keys in `.pick()`, `.omit()`, `.partial()` and `.required()`, such as `.omit({ 'first-name': true })`
+
 ## v0.2.0 (December 04, 2026)
 
 - Add support for converting the `.brand()` method to the `brand` action (pull request #1560)

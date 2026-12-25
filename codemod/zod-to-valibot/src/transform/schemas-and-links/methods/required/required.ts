@@ -1,15 +1,12 @@
 import j from 'jscodeshift';
+import { toValiKey } from '../../helpers';
 
 function toValiRequiredArg(requiredArg: j.CallExpression['arguments'][number]) {
   if (requiredArg.type !== 'ObjectExpression') {
     return null;
   }
   const selectedKeys = requiredArg.properties
-    .map((p) =>
-      p.type === 'ObjectProperty' && p.key.type === 'Identifier'
-        ? j.stringLiteral(p.key.name)
-        : null
-    )
+    .map(toValiKey)
     .filter((v) => v !== null);
   return j.arrayExpression(selectedKeys);
 }

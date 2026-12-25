@@ -16,3 +16,7 @@ const Schema8 = v.required(
   v.partial(v.object({k1: v.string(), k2: v.number(), k3: v.boolean()})),
   ["k2"]
 );
+
+// quoted keys
+const Schema9 = v.required(v.object({"first-name": v.string(), id: v.number()}), ["first-name"]);
+const Schema10 = v.required(Schema1, ["k1", "k3"]);
