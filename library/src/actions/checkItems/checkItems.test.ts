@@ -79,9 +79,10 @@ describe('checkItems', () => {
 
     test('for unique items', () => {
       expectNoActionIssue(
-        checkItems<number[]>(
-          (item, index, array) => array.indexOf(item) === index
-        ),
+        checkItems<number[]>((item, index, array) => {
+          expect(array).toStrictEqual([10, 11, 12]);
+          return array.indexOf(item) === index;
+        }),
         [[10, 11, 12]]
       );
     });

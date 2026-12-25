@@ -85,9 +85,10 @@ describe('checkItemsAsync', () => {
 
     test('for unique items', async () => {
       await expectNoActionIssueAsync(
-        checkItemsAsync<number[]>(
-          async (item, index, array) => array.indexOf(item) === index
-        ),
+        checkItemsAsync<number[]>(async (item, index, array) => {
+          expect(array).toStrictEqual([10, 11, 12]);
+          return array.indexOf(item) === index;
+        }),
         [[10, 11, 12]]
       );
     });
