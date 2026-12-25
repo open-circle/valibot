@@ -77,6 +77,16 @@ describe('checkItems', () => {
       expectNoActionIssue(action, [[]]);
     });
 
+    test('for unique items', () => {
+      expectNoActionIssue(
+        checkItems<number[]>((item, index, array) => {
+          expect(array).toStrictEqual([10, 11, 12]);
+          return array.indexOf(item) === index;
+        }),
+        [[10, 11, 12]]
+      );
+    });
+
     test('for valid content', () => {
       expectNoActionIssue(action, [[10, 11, 12, 13, 99]]);
     });
