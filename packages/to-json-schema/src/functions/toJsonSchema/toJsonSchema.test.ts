@@ -876,4 +876,10 @@ describe('toJsonSchema', () => {
       });
     });
   });
+
+  test('should convert includes action on a string literal', () => {
+    expect(
+      toJsonSchema(v.pipe(v.literal('foo'), v.includes('foo')))
+    ).toMatchObject({ const: 'foo', pattern: 'foo' });
+  });
 });

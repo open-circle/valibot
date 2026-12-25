@@ -427,7 +427,11 @@ export function convertAction(
     }
 
     case 'includes': {
-      if (jsonSchema.type !== 'string') {
+      // Hint: Some string schemas, like string literals, have no `type`.
+      if (
+        jsonSchema.type !== 'string' &&
+        (jsonSchema.type || typeof jsonSchema.const !== 'string')
+      ) {
         errors = addError(
           errors,
           `The "${valibotAction.type}" action is not supported on type "${jsonSchema.type}".`
