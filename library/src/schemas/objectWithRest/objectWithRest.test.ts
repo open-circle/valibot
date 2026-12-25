@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { minLength, toUpperCase } from '../../actions/index.ts';
+import { minLength, toUpperCase, transform } from '../../actions/index.ts';
 import { fallback, pipe } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
@@ -210,28 +210,17 @@ describe('objectWithRest', () => {
           {
             key1: pipe(fallback(string(), 'foo'), toUpperCase()),
             key2: fallback(pipe(string(), toUpperCase()), 'bar'),
+            key3: fallback(
+              pipe(fallback(string(), 'inner'), toUpperCase()),
+              'outer'
+            ),
+            key4: pipe(fallback(number(), NaN), transform(String)),
           },
           boolean()
         )['~run']({ value: {} }, {})
-      ).toStrictEqual({ typed: true, value: { key1: 'FOO', key2: 'bar' } });
-    });
-
-    test('for missing entries with invalid fallback in pipe', () => {
-      expect(
-        objectWithRest(
-          { key: pipe(fallback(string(), 'foo'), minLength(5)) },
-          boolean()
-        )['~run']({ value: {} }, {})
-      ).toMatchObject({
+      ).toStrictEqual({
         typed: true,
-        value: { key: 'foo' },
-        issues: [
-          {
-            type: 'min_length',
-            input: 'foo',
-            path: [{ key: 'key', value: undefined }],
-          },
-        ],
+        value: { key1: 'FOO', key2: 'bar', key3: 'outer', key4: 'NaN' },
       });
     });
 
@@ -370,6 +359,25 @@ describe('objectWithRest', () => {
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+
+    test('for missing entries with invalid fallback in pipe', () => {
+      expect(
+        objectWithRest(
+          { key: pipe(fallback(string(), 'foo'), minLength(5)) },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
+      });
+    });
 
     test('for missing entries', () => {
       const input = { key2: 123, other: [true, false] };

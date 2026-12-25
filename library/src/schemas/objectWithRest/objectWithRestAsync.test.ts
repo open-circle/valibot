@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { minLength, toUpperCase } from '../../actions/index.ts';
+import { minLength, toUpperCase, transform } from '../../actions/index.ts';
 import {
   fallback,
   fallbackAsync,
@@ -237,31 +237,23 @@ describe('objectWithRestAsync', () => {
               fallbackAsync(string(), async () => 'baz'),
               toUpperCase()
             ),
+            key4: fallback(
+              pipe(fallback(string(), 'inner'), toUpperCase()),
+              'outer'
+            ),
+            key5: pipe(fallback(number(), NaN), transform(String)),
           },
           boolean()
         )['~run']({ value: {} }, {})
       ).toStrictEqual({
         typed: true,
-        value: { key1: 'FOO', key2: 'bar', key3: 'BAZ' },
-      });
-    });
-
-    test('for missing entries with invalid fallback in pipe', async () => {
-      expect(
-        await objectWithRestAsync(
-          { key: pipeAsync(fallback(string(), 'foo'), minLength(5)) },
-          boolean()
-        )['~run']({ value: {} }, {})
-      ).toMatchObject({
-        typed: true,
-        value: { key: 'foo' },
-        issues: [
-          {
-            type: 'min_length',
-            input: 'foo',
-            path: [{ key: 'key', value: undefined }],
-          },
-        ],
+        value: {
+          key1: 'FOO',
+          key2: 'bar',
+          key3: 'BAZ',
+          key4: 'outer',
+          key5: 'NaN',
+        },
       });
     });
 
@@ -566,6 +558,25 @@ describe('objectWithRestAsync', () => {
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+
+    test('for missing entries with invalid fallback in pipe', async () => {
+      expect(
+        await objectWithRestAsync(
+          { key: pipeAsync(fallback(string(), 'foo'), minLength(5)) },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
+      });
+    });
 
     test('for missing entries', async () => {
       const input = { key2: 123, other: [true, false] };
