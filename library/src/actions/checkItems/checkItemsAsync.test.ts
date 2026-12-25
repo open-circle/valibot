@@ -83,6 +83,15 @@ describe('checkItemsAsync', () => {
       await expectNoActionIssueAsync(action, [[]]);
     });
 
+    test('for unique items', async () => {
+      await expectNoActionIssueAsync(
+        checkItemsAsync<number[]>(
+          async (item, index, array) => array.indexOf(item) === index
+        ),
+        [[10, 11, 12]]
+      );
+    });
+
     test('for sparse array', async () => {
       const action = checkItemsAsync<(number | undefined)[]>(
         async (item) => item === undefined || item > 9
