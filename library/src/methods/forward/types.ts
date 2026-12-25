@@ -62,4 +62,4 @@ type LazyPath<
 export type ValidPath<
   TValue extends Record<string, unknown> | ArrayLike<unknown>,
   TPath extends RequiredPath,
-> = TPath extends LazyPath<TValue, TPath> ? TPath : LazyPath<TValue, TPath>;
+> = [TPath] extends [LazyPath<TValue, TPath>] ? TPath : LazyPath<TValue, TPath>;
