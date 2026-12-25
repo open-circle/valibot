@@ -6,29 +6,33 @@ describe('sortItems', () => {
     itemA > itemB ? 1 : itemA < itemB ? -1 : 0;
 
   describe('should return action object', () => {
-    const baseAction: Omit<SortItemsAction<never[]>, 'operation'> = {
-      kind: 'transformation',
-      type: 'sort_items',
-      reference: sortItems,
-      async: false,
-      '~run': expect.any(Function),
-    };
-
     test('with undefined operation', () => {
       expect(sortItems()).toStrictEqual({
-        ...baseAction,
+        kind: 'transformation',
+        type: 'sort_items',
+        reference: sortItems,
+        async: false,
         operation: undefined,
+        '~run': expect.any(Function),
       } satisfies SortItemsAction<never[]>);
       expect(sortItems(undefined)).toStrictEqual({
-        ...baseAction,
+        kind: 'transformation',
+        type: 'sort_items',
+        reference: sortItems,
+        async: false,
         operation: undefined,
+        '~run': expect.any(Function),
       } satisfies SortItemsAction<never[]>);
     });
 
     test('with defined operation', () => {
       expect(sortItems<number[]>(operation)).toStrictEqual({
-        ...baseAction,
+        kind: 'transformation',
+        type: 'sort_items',
+        reference: sortItems,
+        async: false,
         operation,
+        '~run': expect.any(Function),
       } satisfies SortItemsAction<number[]>);
     });
   });
