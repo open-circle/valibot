@@ -79,7 +79,7 @@ const PROVIDER_REGEX_LIST = [
   // American Express
   /^3[47]\d{13}$/u,
   // Diners Club
-  /^3(?:0[0-5]|[68]\d)\d{11,13}$/u,
+  /^3(?:(?:0[0-5]|[68]\d)\d{11,16}|(?:095|9\d{2})\d{12,15})$/u,
   // Discover
   /^6(?:011|4[4-9]\d|5\d{2})\d{12,15}$/u,
   // JCB
