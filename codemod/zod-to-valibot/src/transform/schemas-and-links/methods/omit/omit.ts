@@ -1,15 +1,12 @@
 import j from 'jscodeshift';
+import { toValiKey } from '../../helpers';
 
 function toValiOmitArg(omitArg: j.CallExpression['arguments'][number]) {
   if (omitArg.type !== 'ObjectExpression') {
     return null;
   }
   const selectedKeys = omitArg.properties
-    .map((p) =>
-      p.type === 'ObjectProperty' && p.key.type === 'Identifier'
-        ? j.stringLiteral(p.key.name)
-        : null
-    )
+    .map(toValiKey)
     .filter((v) => v !== null);
   return selectedKeys.length > 0 ? j.arrayExpression(selectedKeys) : null;
 }

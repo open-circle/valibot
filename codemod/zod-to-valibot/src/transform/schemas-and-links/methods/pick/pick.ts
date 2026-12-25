@@ -1,15 +1,12 @@
 import j from 'jscodeshift';
+import { toValiKey } from '../../helpers';
 
 function toValiPickArg(pickArg: j.CallExpression['arguments'][number]) {
   if (pickArg.type !== 'ObjectExpression') {
     return null;
   }
   const pickedKeys = pickArg.properties
-    .map((p) =>
-      p.type === 'ObjectProperty' && p.key.type === 'Identifier'
-        ? j.stringLiteral(p.key.name)
-        : null
-    )
+    .map(toValiKey)
     .filter((v) => v !== null);
   return pickedKeys.length > 0 ? j.arrayExpression(pickedKeys) : null;
 }

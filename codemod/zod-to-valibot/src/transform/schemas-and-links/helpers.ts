@@ -36,3 +36,20 @@ export function addToPipe(
     ]
   );
 }
+
+/**
+ * Converts a property of a Zod key mask (e.g. `{ key: true }`) to the string
+ * literal of its key.
+ */
+export function toValiKey(
+  property: j.ObjectExpression['properties'][number]
+): j.StringLiteral | null {
+  if (property.type !== 'ObjectProperty') {
+    return null;
+  }
+  return property.key.type === 'Identifier'
+    ? j.stringLiteral(property.key.name)
+    : property.key.type === 'StringLiteral'
+      ? j.stringLiteral(property.key.value)
+      : null;
+}
