@@ -427,6 +427,13 @@ export function convertAction(
     }
 
     case 'includes': {
+      if (jsonSchema.type !== 'string') {
+        errors = addError(
+          errors,
+          `The "${valibotAction.type}" action is not supported on type "${jsonSchema.type}".`
+        );
+        break;
+      }
       if (jsonSchema.pattern) {
         errors = addError(
           errors,
