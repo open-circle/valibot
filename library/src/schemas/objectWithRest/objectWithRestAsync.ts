@@ -148,7 +148,18 @@ export function objectWithRestAsync(
                   valueSchema.type === 'optional' ||
                   valueSchema.type === 'nullish') &&
                   // @ts-expect-error
-                  valueSchema.default !== undefined)
+                  valueSchema.default !== undefined) ||
+                // Hint: A pipe inherits the fallback of its first schema, so it
+                // must run to not skip its remaining items. A different value
+                // belongs to an outer `fallback` and is used directly.
+                // @ts-expect-error
+                (valueSchema.fallback !== undefined &&
+                  Object.is(
+                    // @ts-expect-error
+                    valueSchema.fallback,
+                    // @ts-expect-error
+                    valueSchema.pipe?.[0].fallback
+                  ))
               ) {
                 const value: unknown = isKeyPresent
                   ? // @ts-expect-error
