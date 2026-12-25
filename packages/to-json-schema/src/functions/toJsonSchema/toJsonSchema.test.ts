@@ -858,5 +858,28 @@ describe('toJsonSchema', () => {
         not: { anyOf: [{ const: 1 }, { const: 2 }] },
       });
     });
+
+    test('for includes action on array schema', () => {
+      const schema = v.pipe(v.array(v.number()), v.includes(42));
+      expect(() => toJsonSchema(schema)).toThrowError(
+        'The "includes" action is not supported on type "array".'
+      );
+      expect(toJsonSchema(schema, { errorMode: 'warn' })).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'array',
+        items: { type: 'number' },
+      });
+      expect(toJsonSchema(schema, { errorMode: 'ignore' })).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'array',
+        items: { type: 'number' },
+      });
+    });
+  });
+
+  test('should convert includes action on a string literal', () => {
+    expect(
+      toJsonSchema(v.pipe(v.literal('foo'), v.includes('foo')))
+    ).toMatchObject({ const: 'foo', pattern: 'foo' });
   });
 });
