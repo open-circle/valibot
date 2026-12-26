@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { _merge } from './_merge.ts';
 
 describe('_merge', () => {
+  class CustomSet<T> extends Set<T> {}
+  class CustomMap<K, V> extends Map<K, V> {}
+
   describe('should return dataset with value', () => {
     test('for valid primitives', () => {
       const date = new Date();
@@ -224,6 +227,35 @@ describe('_merge', () => {
         value: [1, 2, 3],
       });
     });
+
+    test('for valid sets and maps', () => {
+      const s = new Set(['ab']);
+      const m = new Map([['a', 1]]);
+      for (const [v1, v2, expected] of [
+        [new Set(), new Set(), new Set()],
+        [new Set([NaN, -0]), new Set([NaN, 0]), new Set([NaN, 0])],
+        [new Set([{ a: 1 }]), new Set([{ b: 2 }]), new Set([{ a: 1, b: 2 }])],
+        [Object.freeze(new Set(s)), s, s],
+        [new Map(), new Map(), new Map()],
+        [
+          new Map().set(NaN, -0).set(-0, NaN),
+          new Map().set(NaN, 0).set(0, NaN),
+          new Map().set(NaN, -0).set(0, NaN),
+        ],
+        [
+          new Map().set({ a: 1 }, { c: 1 }),
+          new Map().set({ b: 2 }, { d: 2 }),
+          new Map().set({ a: 1, b: 2 }, { c: 1, d: 2 }),
+        ],
+        [Object.freeze(new Map(m)), m, m],
+      ]) {
+        expect(_merge(v1, v2)).toStrictEqual({ value: expected });
+      }
+      const customSet = new CustomSet(['ab']);
+      const customMap = new CustomMap([['a', 1]]);
+      expect(_merge(customSet, customSet).value).toBe(customSet);
+      expect(_merge(customMap, customMap).value).toBe(customMap);
+    });
   });
 
   describe('should return dataset with issue', () => {
@@ -257,5 +289,66 @@ describe('_merge', () => {
       expect(_merge([1], [1, 2])).toStrictEqual({ issue: true });
       expect(_merge([1], ['1'])).toStrictEqual({ issue: true });
     });
+
+    test('for invalid sets and maps', () => {
+      const s1 = new Set([1]);
+      const m1 = new Map([['a', 1]]);
+      const m2 = new Map(Object.entries({ a: 1, b: 2 }));
+      for (const [v1, v2] of [
+        [s1, new Set([1, 2])],
+        [s1, new Set(['1'])],
+        [new Set(['a', 'b']), new Set(['b', 'a'])],
+        [new Set(), new Map()],
+        [new CustomSet(s1), new CustomSet(s1)],
+        [new CustomSet(s1), s1],
+        [s1, new CustomSet(s1)],
+        [m1, m2],
+        [m1, new Map([['b', 1]])],
+        [m1, new Map([['a', '1']])],
+        [m2, new Map(Object.entries({ b: 2, a: 1 }))],
+        [new Map(), {}],
+        [new CustomMap(m1), new CustomMap(m1)],
+        [new CustomMap(m1), m1],
+        [m1, new CustomMap(m1)],
+      ]) {
+        expect(_merge(v1, v2)).toStrictEqual({ issue: true });
+      }
+    });
+
+    test.each(['clear2', 'add2', 'clearBoth', 'addBoth', 'del1', 'del2'])(
+      'for sets and maps mutated during merge (%s)',
+      (mode) => {
+        const two = mode === 'clear2' || mode === 'clearBoth';
+        const a = { key: 1 };
+        const s1 = new Set<unknown>(two ? [a, undefined] : [a]);
+        const s2 = new Set<unknown>();
+        const m1 = new Map<unknown, unknown>([['a', a]]);
+        const m2 = new Map<unknown, unknown>();
+        const watch = (isMap: boolean) => ({
+          get key() {
+            const [c1, c2] = isMap ? [m1, m2] : [s1, s2];
+            const add = (c: typeof c1) =>
+              c instanceof Map ? c.set('b', { key: 2 }) : c.add({ key: 2 });
+            if (two) c2.clear();
+            if (mode === 'clearBoth') c1.clear();
+            if (mode === 'add2' || mode === 'addBoth') add(c2);
+            if (mode === 'addBoth') add(c1);
+            if (mode === 'del1') c1.delete(isMap ? 'a' : a);
+            if (mode === 'del2') c2.delete(isMap ? 'a' : b);
+            return 1;
+          },
+        });
+        const b = watch(false);
+        s2.add(b);
+        m2.set('a', watch(true));
+        if (two) {
+          s2.add({ key: 2 });
+          m1.set('b', { key: 2 });
+          m2.set('b', { key: 2 });
+        }
+        expect(_merge(s1, s2)).toStrictEqual({ issue: true });
+        expect(_merge(m1, m2)).toStrictEqual({ issue: true });
+      }
+    );
   });
 });

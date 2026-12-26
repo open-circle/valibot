@@ -10,8 +10,10 @@ import type {
 import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { array } from '../array/array.ts';
 import { date } from '../date/index.ts';
+import { map } from '../map/index.ts';
 import { number } from '../number/index.ts';
 import { object } from '../object/index.ts';
+import { set } from '../set/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
 import { intersect, type IntersectSchema } from './intersect.ts';
@@ -108,6 +110,20 @@ describe('intersect', () => {
           object({ key2: number() }),
         ]),
         [{ key1: 'foo', key2: 123 }]
+      );
+    });
+
+    test('for set and map schemas', () => {
+      expectNoSchemaIssue(
+        intersect([set(object({ a: string() })), set(object({ b: number() }))]),
+        [new Set([{ a: 'foo', b: 1 }])]
+      );
+      expectNoSchemaIssue(
+        intersect([
+          map(object({ a: number() }), object({ c: string() })),
+          map(object({ b: string() }), object({ d: number() })),
+        ]),
+        [new Map().set({ a: 1, b: 'x' }, { c: 'y', d: 2 })]
       );
     });
   });
@@ -272,6 +288,25 @@ describe('intersect', () => {
           },
         ],
       } satisfies FailureDataset<InferIssue<typeof schema>>);
+    });
+
+    test('for set and map issues', () => {
+      const s = new Set(['1']);
+      const toNum = pipe(string(), transform(Number));
+      const toStr = pipe(number(), transform(String));
+      const s1 = intersect([set(string()), set(pipe(string(), minLength(2)))]);
+      const s2 = intersect([set(string()), set(toNum)]);
+      const m1 = intersect([map(string(), number()), map(string(), toStr)]);
+      for (const [schema, value, typed, type] of [
+        [s1, s, true, 'min_length'],
+        [s2, s, false, 'intersect'],
+        [m1, new Map([['a', 1]]), false, 'intersect'],
+      ] as const) {
+        expect(schema['~run']({ value }, {})).toMatchObject({
+          typed,
+          issues: [{ type }],
+        });
+      }
     });
   });
 });
