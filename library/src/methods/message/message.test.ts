@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
-import { objectAsync, string } from '../../schemas/index.ts';
+import { number, object, objectAsync, string } from '../../schemas/index.ts';
 import type { BaseIssue, Config } from '../../types/index.ts';
+import { omit } from '../omit/index.ts';
 import { message } from './message.ts';
 
 describe('message', () => {
@@ -52,6 +53,17 @@ describe('message', () => {
     expect(schema['~run']).toHaveBeenCalledWith(dataset, {
       ...globalConfig,
       message: errorMessage,
+    });
+  });
+
+  test('should respect entries of derived schema', () => {
+    const schema = omit(
+      message(object({ name: string(), age: number() }), 'Invalid user'),
+      ['age']
+    );
+    expect(schema['~run']({ value: { name: 'foo' } }, {})).toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
     });
   });
 });
