@@ -10,8 +10,10 @@ import type {
 import { expectNoSchemaIssue } from '../../vitest/index.ts';
 import { array } from '../array/array.ts';
 import { date } from '../date/index.ts';
+import { map } from '../map/index.ts';
 import { number } from '../number/index.ts';
 import { object } from '../object/index.ts';
+import { set } from '../set/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
 import { intersect, type IntersectSchema } from './intersect.ts';
@@ -96,6 +98,12 @@ describe('intersect', () => {
           ],
         ]
       );
+      const a = object({ a: string() });
+      const b = object({ b: number() });
+      const entry = { a: 'foo', b: 1 };
+      expectNoSchemaIssue(intersect([set(a), set(b)]), [new Set([entry])]);
+      const mapSchema = intersect([map(a, a), map(b, b)]);
+      expectNoSchemaIssue(mapSchema, [new Map([[entry, entry]])]);
     });
 
     test('for frozen values', () => {
@@ -210,6 +218,11 @@ describe('intersect', () => {
           },
         ],
       } satisfies PartialDataset<InferOutput<Schema>, InferIssue<Schema>>);
+      const s = intersect([set(string()), set(pipe(string(), minLength(2)))]);
+      expect(s['~run']({ value: new Set(['1']) }, {})).toMatchObject({
+        typed: true,
+        issues: [{ type: 'min_length' }],
+      });
     });
 
     test('with abort early', () => {

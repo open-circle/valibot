@@ -224,6 +224,19 @@ describe('_merge', () => {
         value: [1, 2, 3],
       });
     });
+
+    test('for valid sets and maps', () => {
+      const s = Object.freeze(new Set([NaN, -0, new Set(), { a: 1 }]));
+      const m1 = Object.freeze(new Map().set(NaN, -0).set({ a: 1 }, { c: 1 }));
+      const m2 = new Map().set(NaN, 0).set({ b: 2 }, { d: 2 });
+      expect(_merge(s, new Set([NaN, 0, new Set(), { b: 2 }]))).toStrictEqual({
+        value: new Set([NaN, 0, new Set(), { a: 1, b: 2 }]),
+      });
+      expect(_merge(new Map(), new Map())).toStrictEqual({ value: new Map() });
+      expect(_merge(m1, m2)).toStrictEqual({
+        value: new Map().set(NaN, -0).set({ a: 1, b: 2 }, { c: 1, d: 2 }),
+      });
+    });
   });
 
   describe('should return dataset with issue', () => {
@@ -256,6 +269,49 @@ describe('_merge', () => {
     test('for invalid arrays', () => {
       expect(_merge([1], [1, 2])).toStrictEqual({ issue: true });
       expect(_merge([1], ['1'])).toStrictEqual({ issue: true });
+    });
+
+    test('for invalid sets and maps', () => {
+      class CustomSet<T> extends Set<T> {}
+      class CustomMap<K, V> extends Map<K, V> {}
+      const s = new Set([1]);
+      const m = new Map([['a', 1]]);
+      const a = { k: 1 };
+      const cases: [unknown, unknown][] = [
+        [s, new Set([1, 2])],
+        [new Set(['a', 'b']), new Set(['b', 'a'])],
+        [s, m],
+        [new CustomSet(s), new CustomSet(s)],
+        [s, new CustomSet(s)],
+        [m, new Map(m).set('b', 2)],
+        [new Map().set('a', 1).set('b', 2), new Map().set('b', 2).set('a', 1)],
+        [m, new Map([['a', '1']])],
+        [m, {}],
+        [new CustomMap(m), new CustomMap(m)],
+        [m, new CustomMap(m)],
+      ];
+      for (const mode of ['clear2', 'clearBoth', 'add2', 'del1', 'del2']) {
+        const s1 = new Set<unknown>([a, 2]);
+        const s2 = new Set<unknown>();
+        const m1 = new Map<unknown, unknown>().set(a, 1).set(2, 2);
+        const m2 = new Map<unknown, unknown>();
+        const watch = (c1: typeof s1 | typeof m1, c2: typeof c1) => ({
+          get k() {
+            if (mode.startsWith('clear')) c2.clear();
+            if (mode === 'clearBoth') c1.clear();
+            if (mode === 'add2' && c2 instanceof Map) c2.set(3, 3);
+            if (mode === 'add2' && c2 instanceof Set) c2.add(3);
+            if (mode === 'del1') c1.delete(a);
+            if (mode === 'del2') c2.delete(this);
+            return 1;
+          },
+        });
+        cases.push([s1, s2.add(watch(s1, s2)).add(2)]);
+        cases.push([m1, m2.set(watch(m1, m2), 1).set(2, 2)]);
+      }
+      for (const [v1, v2] of cases) {
+        expect(_merge(v1, v2)).toStrictEqual({ issue: true });
+      }
     });
   });
 });
