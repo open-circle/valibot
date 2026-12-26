@@ -16,7 +16,7 @@ Returns the default values of the schema.
 
 > The difference to <Link href='../getDefault/'>`getDefault`</Link> is that for object and tuple schemas this function recursively returns the default values of the subschemas instead of `undefined`.
 
-The returned values are not parsed or transformed. Object properties and tuple items without a default are returned as `undefined`, so the result is not necessarily valid input for the schema.
+The returned values are not parsed or transformed. For schemas that are not traversed recursively, a missing default yields `undefined`. The result is therefore not necessarily valid input for the schema.
 
 ```ts
 const values = v.getDefaults<TSchema>(schema);
@@ -62,6 +62,8 @@ const defaultValues = v.getDefaults(TupleSchema); // [100]
 ### Defaults before parsing
 
 ```ts
+import * as v from 'valibot';
+
 const ArticleSchema = v.object({
   name: v.string(),
   label: v.pipe(v.optional(v.string(), ' draft '), v.trim()),
