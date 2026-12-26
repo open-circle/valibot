@@ -1095,6 +1095,17 @@ describe('convertSchema', () => {
         type: 'string',
         minLength: 2,
       });
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.nonOptional(v.optional(stringSchema)), v.minLength(2)),
+          undefined,
+          context
+        )
+      ).toStrictEqual({
+        type: 'string',
+        minLength: 2,
+      });
     });
 
     test('should convert object schema changed by required method', () => {

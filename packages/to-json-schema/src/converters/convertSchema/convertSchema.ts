@@ -521,7 +521,8 @@ export function convertSchema(
         jsonSchema,
         valibotSchema.wrapped as SchemaOrPipe,
         config,
-        context
+        context,
+        skipRef
       );
 
       // Add default value to JSON Schema, if available
