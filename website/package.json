@@ -48,7 +48,7 @@
     "eslint-plugin-qwik": "~1.20.5",
     "globals": "^16.5.0",
     "gray-matter": "^4.0.3",
-    "prettier": "^3.6.2",
+    "prettier": "^3.10.3",
     "rehype-external-links": "^3.0.0",
     "satori-html": "^0.3.2",
     "sharp": "^0.34.5",
@@ -56,13 +56,13 @@
     "tailwindcss": "^4.3.5",
     "tsm": "^2.3.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "undici": "^7.30.5",
     "vite": "^7.3.8",
     "vite-imagetools": "^9.0.3",
     "vite-plugin-node-polyfills": "^0.24.0",
     "vite-tsconfig-paths": "^5.1.4",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
     "@valibot/to-json-schema": "workspace:*",
