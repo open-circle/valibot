@@ -414,6 +414,42 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should not require trailing optional tuple items', () => {
+      const optional = v.optional(v.number());
+      const items = [v.string(), optional, v.nullish(v.number())] as const;
+      for (const target of [
+        'draft-07',
+        'draft-2020-12',
+        'openapi-3.0',
+      ] as const) {
+        const config = { target };
+        for (const schema of [
+          v.tuple(items),
+          v.looseTuple(items),
+          v.strictTuple(items),
+          v.tupleWithRest(items, v.number()),
+        ]) {
+          expect(v.is(schema, ['foo'])).toBe(true);
+          expect(
+            convertSchema({}, schema, config, createContext()).minItems
+          ).toBe(1);
+        }
+        // An optional item before a required one cannot be left out
+        expect(
+          convertSchema(
+            {},
+            v.tuple([optional, v.string(), v.undefinedable(v.string())]),
+            config,
+            createContext()
+          ).minItems
+        ).toBe(2);
+        expect(
+          convertSchema({}, v.tuple([optional]), config, createContext())
+            .minItems
+        ).toBe(0);
+      }
+    });
+
     test('should convert tuple with rest schema', () => {
       expect(
         convertSchema(

@@ -307,11 +307,22 @@ export function convertSchema(
     case 'strict_tuple': {
       jsonSchema.type = 'array';
 
+      // Trailing items that accept `undefined` may be missing from the array
+      const minItems = (valibotSchema.items as SchemaOrPipe[]).reduce(
+        (count, item, index) =>
+          item.type === 'nullish' ||
+          item.type === 'optional' ||
+          item.type === 'undefinedable'
+            ? count
+            : index + 1,
+        0
+      );
+
       // If target is OpenAPI 3.0
       if (config?.target === 'openapi-3.0') {
         // Uses anyOf pattern with minItems/maxItems
         jsonSchema.items = { anyOf: [] };
-        jsonSchema.minItems = valibotSchema.items.length;
+        jsonSchema.minItems = minItems;
         for (const item of valibotSchema.items) {
           // @ts-expect-error
           jsonSchema.items.anyOf.push(
@@ -343,7 +354,7 @@ export function convertSchema(
       } else if (config?.target === 'draft-2020-12') {
         // Use prefixItems for draft-2020-12
         jsonSchema.prefixItems = [];
-        jsonSchema.minItems = valibotSchema.items.length;
+        jsonSchema.minItems = minItems;
         for (const item of valibotSchema.items) {
           jsonSchema.prefixItems.push(
             convertSchema({}, item as SchemaOrPipe, config, context)
@@ -366,7 +377,7 @@ export function convertSchema(
       } else {
         // Use items array for draft-07
         jsonSchema.items = [];
-        jsonSchema.minItems = valibotSchema.items.length;
+        jsonSchema.minItems = minItems;
         for (const item of valibotSchema.items) {
           jsonSchema.items.push(
             convertSchema({}, item as SchemaOrPipe, config, context)
