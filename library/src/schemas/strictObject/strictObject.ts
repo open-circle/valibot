@@ -101,16 +101,18 @@ export function strictObject(
         for (const key in this.entries) {
           const valueSchema = this.entries[key];
           const isKeyPresent = key in input;
+          const hasDefault =
+            (valueSchema.type === 'exact_optional' ||
+              valueSchema.type === 'optional' ||
+              valueSchema.type === 'nullish') &&
+            // @ts-expect-error
+            valueSchema.default !== undefined;
 
           // If key is present or its an optional schema with a default value,
           // parse input of key or default value
           if (
             isKeyPresent ||
-            ((valueSchema.type === 'exact_optional' ||
-              valueSchema.type === 'optional' ||
-              valueSchema.type === 'nullish') &&
-              // @ts-expect-error
-              valueSchema.default !== undefined) ||
+            hasDefault ||
             // Hint: A pipe inherits the fallback of its first schema, so it
             // must run to not skip its remaining items. A different value
             // belongs to an outer `fallback` and is used directly.
@@ -122,7 +124,9 @@ export function strictObject(
             const value: unknown = isKeyPresent
               ? // @ts-expect-error
                 input[key]
-              : getDefault(valueSchema);
+              : hasDefault
+                ? getDefault(valueSchema)
+                : undefined;
             const valueDataset = valueSchema['~run']({ value }, config);
 
             // If there are issues, capture them

@@ -13,6 +13,7 @@ import {
 } from '../../vitest/index.ts';
 import { any } from '../any/index.ts';
 import { exactOptional, exactOptionalAsync } from '../exactOptional/index.ts';
+import { nullableAsync } from '../nullable/index.ts';
 import { nullish, nullishAsync } from '../nullish/index.ts';
 import { number } from '../number/index.ts';
 import { objectAsync } from '../object/index.ts';
@@ -212,6 +213,17 @@ describe('strictObjectAsync', () => {
           key5: 'NaN',
         },
       });
+    });
+
+    test('for missing entries with fallback and unused default in pipe', async () => {
+      expect(
+        await strictObjectAsync({
+          key: pipeAsync(
+            fallbackAsync(nullableAsync(string(), 'default'), 'foo'),
+            toUpperCase()
+          ),
+        })['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key: 'FOO' } });
     });
 
     test('for exact optional entry', async () => {

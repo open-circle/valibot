@@ -5,6 +5,7 @@ import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
 import { any } from '../any/index.ts';
 import { exactOptional } from '../exactOptional/exactOptional.ts';
+import { nullable } from '../nullable/index.ts';
 import { nullish } from '../nullish/index.ts';
 import { number } from '../number/index.ts';
 import { optional } from '../optional/index.ts';
@@ -174,6 +175,17 @@ describe('object', () => {
         typed: true,
         value: { key1: 'FOO', key2: 'bar', key3: 'outer', key4: 'NaN' },
       });
+    });
+
+    test('for missing entries with fallback and unused default in pipe', () => {
+      expect(
+        object({
+          key: pipe(
+            fallback(nullable(string(), 'default'), 'foo'),
+            toUpperCase()
+          ),
+        })['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key: 'FOO' } });
     });
 
     test('for exact optional entry', () => {

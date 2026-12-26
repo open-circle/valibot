@@ -9,6 +9,7 @@ import type { ArrayIssue } from '../array/types.ts';
 import { boolean } from '../boolean/index.ts';
 import { exactOptional } from '../exactOptional/index.ts';
 import { never } from '../never/index.ts';
+import { nullable } from '../nullable/index.ts';
 import { nullish } from '../nullish/index.ts';
 import { number } from '../number/index.ts';
 import { object } from '../object/index.ts';
@@ -222,6 +223,20 @@ describe('objectWithRest', () => {
         typed: true,
         value: { key1: 'FOO', key2: 'bar', key3: 'outer', key4: 'NaN' },
       });
+    });
+
+    test('for missing entries with fallback and unused default in pipe', () => {
+      expect(
+        objectWithRest(
+          {
+            key: pipe(
+              fallback(nullable(string(), 'default'), 'foo'),
+              toUpperCase()
+            ),
+          },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key: 'FOO' } });
     });
 
     test('for exact optional entry', () => {
