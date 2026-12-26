@@ -65,6 +65,10 @@ type Schema =
       v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
       v.Default<v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>, undefined>
     >
+  | v.NonOptionalSchema<
+      v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+      v.ErrorMessage<v.NonOptionalIssue> | undefined
+    >
   | v.StrictObjectSchema<
       v.ObjectEntries,
       v.ErrorMessage<v.StrictObjectIssue> | undefined
@@ -517,7 +521,8 @@ export function convertSchema(
         jsonSchema,
         valibotSchema.wrapped as SchemaOrPipe,
         config,
-        context
+        context,
+        skipRef
       );
 
       // Add default value to JSON Schema, if available
@@ -528,6 +533,19 @@ export function convertSchema(
             : valibotSchema.default;
       }
 
+      break;
+    }
+
+    case 'non_optional': {
+      // Hint: `undefined` does not exist in JSON, so only the wrapped schema
+      // needs to be converted
+      jsonSchema = convertSchema(
+        jsonSchema,
+        valibotSchema.wrapped as SchemaOrPipe,
+        config,
+        context,
+        skipRef
+      );
       break;
     }
 

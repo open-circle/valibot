@@ -35,6 +35,7 @@ This package is particularly popular for:
 | `looseObject`    | ✅     |                                                                                                                                       |
 | `looseTuple`     | ✅     |                                                                                                                                       |
 | `never`          | ✅     |                                                                                                                                       |
+| `nonOptional`    | ✅     |                                                                                                                                       |
 | `null`           | ✅     |                                                                                                                                       |
 | `nullable`       | ✅     |                                                                                                                                       |
 | `nullish`        | ✅     |                                                                                                                                       |
