@@ -542,7 +542,8 @@ export function convertSchema(
         jsonSchema,
         valibotSchema.wrapped as SchemaOrPipe,
         config,
-        context
+        context,
+        skipRef
       );
       break;
     }

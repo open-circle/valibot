@@ -1048,6 +1048,55 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert non optional schema with default', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nonOptional(v.optional(v.string(), 'foo')),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        default: 'foo',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nonOptional(v.undefinedable(v.string(), () => 'foo')),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        default: 'foo',
+      });
+    });
+
+    test('should convert non optional schema with reference', () => {
+      const stringSchema = v.string();
+      const context = createContext({
+        definitions: { stringSchema: { type: 'string' } },
+        referenceMap: new ReferenceMap().set(stringSchema, 'stringSchema'),
+      });
+      expect(
+        convertSchema({}, v.nonOptional(stringSchema), undefined, context)
+      ).toStrictEqual({
+        $ref: '#/$defs/stringSchema',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.nonOptional(stringSchema), v.minLength(2)),
+          undefined,
+          context
+        )
+      ).toStrictEqual({
+        type: 'string',
+        minLength: 2,
+      });
+    });
+
     test('should convert object schema changed by required method', () => {
       const schema = v.object({
         key1: v.optional(v.string()),
