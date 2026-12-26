@@ -1,5 +1,10 @@
 import { describe, expect, test, vi } from 'vitest';
-import { checkAsync, minLength, transform } from '../../actions/index.ts';
+import {
+  check,
+  checkAsync,
+  minLength,
+  transform,
+} from '../../actions/index.ts';
 import { number, object, string } from '../../schemas/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import { partial, partialAsync, pick, pipe, pipeAsync } from '../index.ts';
@@ -251,5 +256,80 @@ describe('cache', () => {
     outer.cache.clear();
     await schema['~run']({ value: input }, {});
     expect(calls).toBe(1);
+  });
+
+  test('should clean up in-flight run after rejection and retry', async () => {
+    let calls = 0;
+    let shouldFail = true;
+    const entry = pipeAsync(
+      string(),
+      checkAsync(async () => {
+        calls++;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        if (shouldFail) {
+          throw new Error('boom');
+        }
+        return true;
+      })
+    );
+    // @ts-expect-error Async-derived entries on a sync cache schema.
+    const schema = partialAsync(cache(object({ name: entry as never })));
+    const input = { name: 'foo' };
+    const results = await Promise.allSettled([
+      schema['~run']({ value: input }, {}),
+      schema['~run']({ value: input }, {}),
+    ]);
+    expect(results.map((result) => result.status)).toStrictEqual([
+      'rejected',
+      'rejected',
+    ]);
+    // Hint: Concurrent calls share a single in-flight run.
+    expect(calls).toBe(1);
+    shouldFail = false;
+    await expect(schema['~run']({ value: input }, {})).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+    // Hint: The rejected promise must not be reused on retry.
+    expect(calls).toBe(2);
+  });
+
+  test('should return synchronous dataset on cache hit for non-object schema with async entries', () => {
+    const schema = cache({
+      ...string(),
+      entries: { metadata: { async: true } },
+    } as unknown as ReturnType<typeof string>);
+    expect(schema['~run']({ value: 'foo' }, {})).toStrictEqual({
+      typed: true,
+      value: 'foo',
+      issues: undefined,
+    });
+    expect(schema['~run']({ value: 'foo' }, {})).toStrictEqual({
+      typed: true,
+      value: 'foo',
+      issues: undefined,
+    });
+  });
+
+  test('should keep pipe actions for async-derived piped schema', async () => {
+    const schema = partialAsync(
+      // @ts-expect-error Async-derived entries on a piped schema.
+      cache(
+        pipe(
+          object({ name: string() }),
+          check((input) => input.name !== 'bad', 'bad name')
+        )
+      )
+    );
+    const dataset = await schema['~run']({ value: { name: 'bad' } }, {});
+    expect(dataset.issues?.[0].message).toBe('bad name');
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
   });
 });

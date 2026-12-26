@@ -63,11 +63,38 @@ export function _handlesAsyncDerived(
 
 interface AsyncDerivedSchema {
   readonly type: string;
+  readonly reference?: unknown;
   readonly entries?: ObjectEntriesAsync;
   readonly rest?:
     | BaseSchema<unknown, unknown, BaseIssue<unknown>>
     | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>;
   readonly message?: ErrorMessage<BaseIssue<unknown>>;
+}
+
+/**
+ * Checks whether a (derived) object schema contains async entries, so that
+ * wrappers use the same predicate for cache hits and misses.
+ *
+ * @param schema The (derived) schema.
+ *
+ * @returns Whether the schema is an object schema with async entries.
+ *
+ * @internal
+ */
+export function _hasAsyncObjectEntries(
+  schema:
+    | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+    | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>
+): boolean {
+  const derived = schema as AsyncDerivedSchema;
+  return (
+    !!derived.entries &&
+    (derived.type === 'object' ||
+      derived.type === 'loose_object' ||
+      derived.type === 'strict_object' ||
+      derived.type === 'object_with_rest') &&
+    Object.values(derived.entries).some((entry) => entry.async)
+  );
 }
 
 /**
@@ -91,17 +118,28 @@ export function _getAsyncObjectSchema(
   | ReturnType<typeof strictObjectAsync>
   | ReturnType<typeof objectWithRestAsync>
   | undefined {
+  if (!_hasAsyncObjectEntries(schema)) {
+    return undefined;
+  }
   const derived = schema as AsyncDerivedSchema;
-  return derived.entries &&
-    Object.values(derived.entries).some((entry) => entry.async)
-    ? derived.type === 'loose_object'
-      ? looseObjectAsync(derived.entries, derived.message)
+  const asyncSchema =
+    derived.type === 'loose_object'
+      ? looseObjectAsync(derived.entries!, derived.message)
       : derived.type === 'strict_object'
-        ? strictObjectAsync(derived.entries, derived.message)
+        ? strictObjectAsync(derived.entries!, derived.message)
         : derived.type === 'object_with_rest'
-          ? objectWithRestAsync(derived.entries, derived.rest!, derived.message)
-          : derived.type === 'object'
-            ? objectAsync(derived.entries, derived.message)
-            : undefined
-    : undefined;
+          ? objectWithRestAsync(
+              derived.entries!,
+              derived.rest!,
+              derived.message
+            )
+          : objectAsync(derived.entries!, derived.message);
+  // Hint: Keep the derived schema's reference so specific messages registered
+  // for the sync schema (e.g. `object`) are used instead of the async
+  // variant's reference (e.g. `objectAsync`). The only consumer of
+  // `reference` in a run is the specific-message lookup in `_addIssue`.
+  if (derived.reference) {
+    (asyncSchema as { reference: unknown }).reference = derived.reference;
+  }
+  return asyncSchema;
 }

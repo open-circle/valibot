@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { minLength, transformAsync } from '../../actions/index.ts';
+import { check, minLength, transformAsync } from '../../actions/index.ts';
 import {
   looseObject,
   number,
@@ -10,6 +10,10 @@ import {
   strictObject,
   string,
 } from '../../schemas/index.ts';
+import {
+  deleteSpecificMessage,
+  setSpecificMessage,
+} from '../../storages/index.ts';
 import { getDotPath } from '../../utils/index.ts';
 import {
   config,
@@ -483,5 +487,38 @@ describe('cacheAsync', () => {
       value: { name: 'bar' },
       issues: undefined,
     });
+  });
+
+  test('should keep pipe actions for async-derived piped schema', async () => {
+    const schema = partialAsync(
+      // @ts-expect-error Async-derived entries on a piped schema.
+      cacheAsync(
+        pipe(
+          object({ name: string() }),
+          check((input) => input.name !== 'bad', 'bad name')
+        )
+      )
+    );
+    const dataset = await schema['~run']({ value: { name: 'bad' } }, {});
+    expect(dataset.issues?.[0].message).toBe('bad name');
+    await expect(
+      schema['~run']({ value: { name: 'foo' } }, {})
+    ).resolves.toStrictEqual({
+      typed: true,
+      value: { name: 'foo' },
+      issues: undefined,
+    });
+  });
+
+  test('should keep reference of derived schema for specific messages', async () => {
+    setSpecificMessage(object, 'object specific message');
+    try {
+      const dataset = await partialAsync(
+        cacheAsync(object({ name: string() }))
+      )['~run']({ value: 123 }, {});
+      expect(dataset.issues?.[0].message).toBe('object specific message');
+    } finally {
+      deleteSpecificMessage(object);
+    }
   });
 });

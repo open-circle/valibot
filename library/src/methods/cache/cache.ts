@@ -9,6 +9,7 @@ import { _cloneDataset, _standardSchema } from '../../utils/index.ts';
 import {
   _getAsyncObjectSchema,
   _handlesAsyncDerived,
+  _hasAsyncObjectEntries,
   _registerAsyncDerived,
 } from '../_asyncDerived/index.ts';
 import { _LruCache } from './_LruCache.ts';
@@ -112,11 +113,10 @@ export function cache(
         const cachedDataset = cache.get(key);
         if (cachedDataset) {
           // Hint: Async-derived schemas expect a promise even on cache hits.
-          const entries = (
-            this as { entries?: Record<string, { async?: boolean }> }
-          ).entries;
+          // Use the same predicate as on a cache miss so schemas that are
+          // not object schemas keep returning synchronous datasets.
           return (
-            entries && Object.values(entries).some((entry) => entry.async)
+            _hasAsyncObjectEntries(this)
               ? Promise.resolve(_cloneDataset(cachedDataset))
               : _cloneDataset(cachedDataset)
           ) as ReturnType<(typeof schema)['~run']>;
