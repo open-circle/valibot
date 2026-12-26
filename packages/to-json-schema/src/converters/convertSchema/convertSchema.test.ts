@@ -1025,6 +1025,61 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert non optional schema', () => {
+      expect(
+        convertSchema(
+          {},
+          v.nonOptional(v.optional(v.string())),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+      });
+      expect(
+        convertSchema(
+          {},
+          v.nonOptional(v.nullish(v.pipe(v.string(), v.email()))),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [{ type: 'string', format: 'email' }, { type: 'null' }],
+      });
+    });
+
+    test('should convert object schema changed by required method', () => {
+      const schema = v.object({
+        key1: v.optional(v.string()),
+        key2: v.optional(v.number()),
+      });
+      expect(
+        convertSchema({}, v.required(schema), undefined, createContext())
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'number' },
+        },
+        required: ['key1', 'key2'],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.required(schema, ['key1']),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'number' },
+        },
+        required: ['key1'],
+      });
+    });
+
     test('should convert supported literal schema', () => {
       expect(
         convertSchema({}, v.literal(true), undefined, createContext())
