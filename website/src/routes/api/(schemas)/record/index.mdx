@@ -34,6 +34,8 @@ const Schema = v.record<TKey, TValue, TMessage>(key, value, message);
 
 With `record` you can validate the data type of the input and whether the entries matches `key` and `value`. If the input is not an object, you can use `message` to customize the error message.
 
+Arrays are also objects in JavaScript and can pass this schema if their entries satisfy the key and value schemas. They are parsed into objects, not returned as arrays.
+
 > This schema filters certain entries from the record for security reasons.
 
 > This schema marks an entry as optional if it detects that its key is a literal type. The reason for this is that it is not technically possible to detect missing literal keys without restricting the `key` schema to <Link href="../string/">`string`</Link>, <Link href="../enum/">`enum`</Link> and <Link href="../picklist/">`picklist`</Link>. However, if <Link href="../enum/">`enum`</Link> and <Link href="../picklist/">`picklist`</Link> are used, it is better to use <Link href="../object/">`object`</Link> with <Link href="../entriesFromList/">`entriesFromList`</Link> because it already covers the needed functionality. This decision also reduces the bundle size of `record`, because it only needs to check the entries of the input and not any missing keys.
@@ -64,6 +66,21 @@ Schema to validate a record of objects.
 
 ```ts
 const ObjectRecordSchema = v.record(v.string(), v.object({ key: v.string() }));
+```
+
+### Rejecting array inputs
+
+To reject arrays explicitly before parsing a record, you can use <Link href="../check/">`check`</Link> with <Link href="../pipe/">`pipe`</Link>.
+
+```ts
+const NumberRecordSchema = v.pipe(
+  v.unknown(),
+  v.check((input) => !Array.isArray(input), 'An array is not allowed.'),
+  v.record(v.string(), v.number())
+);
+
+v.parse(NumberRecordSchema, { count: 1 }); // { count: 1 }
+v.safeParse(NumberRecordSchema, [1, 2]).success; // false
 ```
 
 ### Picklist as key
