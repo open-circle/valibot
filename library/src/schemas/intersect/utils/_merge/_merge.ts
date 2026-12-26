@@ -92,6 +92,104 @@ export function _merge(value1: unknown, value2: unknown): MergeDataset {
         return { value: nextValue };
       }
     }
+
+    // Return deeply merged set
+    if (
+      value1 instanceof Set &&
+      value2 instanceof Set &&
+      value1.constructor === Set &&
+      value2.constructor === Set
+    ) {
+      // Continue if sets have same size
+      const size = value1.size;
+      if (size === value2.size) {
+        const nextValue = new Set();
+        const iterator2 = value2.values();
+
+        // Merge items of `value1` and `value2` into `nextValue`
+        for (const item1 of value1) {
+          const next2 = iterator2.next();
+
+          // If second set has fewer items, return issue
+          if (next2.done) {
+            return { issue: true };
+          }
+
+          const dataset = _merge(item1, next2.value);
+
+          // If dataset has issue, return it
+          if (dataset.issue) {
+            return dataset;
+          }
+
+          // Otherwise, add merged item
+          nextValue.add(dataset.value);
+        }
+
+        // Return deeply merged set if neither set was mutated during merge
+        if (
+          iterator2.next().done &&
+          nextValue.size === size &&
+          value1.size === size &&
+          value2.size === size
+        ) {
+          return { value: nextValue };
+        }
+      }
+    }
+
+    // Return deeply merged map
+    if (
+      value1 instanceof Map &&
+      value2 instanceof Map &&
+      value1.constructor === Map &&
+      value2.constructor === Map
+    ) {
+      // Continue if maps have same size
+      const size = value1.size;
+      if (size === value2.size) {
+        const nextValue = new Map();
+        const iterator2 = value2.entries();
+
+        // Merge entries of `value1` and `value2` into `nextValue`
+        for (const [key1, item1] of value1) {
+          const next2 = iterator2.next();
+
+          // If second map has fewer entries, return issue
+          if (next2.done) {
+            return { issue: true };
+          }
+
+          const [key2, item2] = next2.value;
+          const keyDataset = _merge(key1, key2);
+
+          // If key dataset has issue, return it
+          if (keyDataset.issue) {
+            return keyDataset;
+          }
+
+          const valueDataset = _merge(item1, item2);
+
+          // If value dataset has issue, return it
+          if (valueDataset.issue) {
+            return valueDataset;
+          }
+
+          // Otherwise, set merged entry
+          nextValue.set(keyDataset.value, valueDataset.value);
+        }
+
+        // Return deeply merged map if neither map was mutated during merge
+        if (
+          iterator2.next().done &&
+          nextValue.size === size &&
+          value1.size === size &&
+          value2.size === size
+        ) {
+          return { value: nextValue };
+        }
+      }
+    }
   }
 
   // Otherwise, return that values can't be merged
