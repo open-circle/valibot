@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { minLength, minValue, transform } from '../../actions/index.ts';
+import { minLength, minValue, toDate, transform } from '../../actions/index.ts';
 import { pipe } from '../../methods/index.ts';
 import type {
   FailureDataset,
@@ -198,6 +198,33 @@ describe('intersectAsync', () => {
           },
         ],
       } satisfies PartialDataset<InferOutput<Schema>, InferIssue<Schema>>);
+    });
+
+    test('with partially typed output', async () => {
+      const schema = intersectAsync([
+        object({ key1: pipe(string(), toDate()) }),
+        object({ key2: number() }),
+      ]);
+      const input = { key1: '2024-01-01', key2: null };
+      const dataset = await schema['~run']({ value: input }, {});
+      expect(dataset.typed).toBe(false);
+      expect(dataset.value).toStrictEqual({
+        key1: new Date('2024-01-01'),
+        key2: null,
+      });
+      expect(dataset.issues?.length).toBe(1);
+    });
+
+    test('with unmergeable partially typed output', async () => {
+      const schema = intersectAsync([
+        object({ key1: pipe(string(), toDate()), key2: number() }),
+        object({ key1: string() }),
+      ]);
+      const input = { key1: '2024-01-01', key2: null };
+      const dataset = await schema['~run']({ value: input }, {});
+      expect(dataset.typed).toBe(false);
+      expect(dataset.value).toBe(input);
+      expect(dataset.issues?.length).toBe(1);
     });
 
     test('with abort early', async () => {
