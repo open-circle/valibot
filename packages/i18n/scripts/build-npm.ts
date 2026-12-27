@@ -17,6 +17,7 @@ import it from '../src/it';
 import ja from '../src/ja';
 import ko from '../src/ko';
 import kr from '../src/kr';
+import ky from '../src/ky';
 import mn from '../src/mn';
 import nb from '../src/nb';
 import nl from '../src/nl';
@@ -56,6 +57,7 @@ const languages = [
   ja,
   ko,
   kr,
+  ky,
   mn,
   nb,
   nl,

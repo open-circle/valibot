@@ -27,6 +27,7 @@ Valibot ships English messages by default, so this package publishes translated 
 | Japanese (ja)          | [#431][pr-431-url]   | ✅     |
 | Kinyarwanda (rw)       | [#1489][pr-1489-url] | ✅     |
 | Korean (ko)            | [#1306][pr-1306-url] | ✅     |
+| Kyrgyz (ky)            | Pending              | ⏳     |
 | Mongolian (mn)         | [#1224][pr-1224-url] | ✅     |
 | Norwegian (nb)         | [#439][pr-439-url]   | ✅     |
 | Norwegian Nynorsk (nn) | [#1512][pr-1512-url] | ✅     |
