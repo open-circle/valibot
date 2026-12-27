@@ -282,6 +282,17 @@ describe('strictObject', () => {
     });
   });
 
+  test('should preserve custom messages for missing entries', () => {
+    const schema = strictObject({ key: string('message') });
+    const result = schema['~run']({ value: {} }, {});
+    expect(result.issues?.[0]?.message).toBe('message');
+    const dynamicSchema = strictObject({
+      key: string((issue) => issue.expected),
+    });
+    const dynamicResult = dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+  });
+
   describe('should return dataset with nested issues', () => {
     const schema = strictObject({
       key1: string(),

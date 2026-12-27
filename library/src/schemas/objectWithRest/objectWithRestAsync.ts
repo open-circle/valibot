@@ -17,6 +17,7 @@ import type {
 } from '../../types/index.ts';
 import {
   _addIssue,
+  _getSchemaMessageAsync,
   _isValidObjectKey,
   _standardSchema,
 } from '../../utils/index.ts';
@@ -254,6 +255,7 @@ export function objectWithRestAsync(
             _addIssue(this, 'key', dataset, config, {
               input: undefined,
               expected: `"${key}"`,
+              message: await _getSchemaMessageAsync(valueSchema, config),
               path: [
                 {
                   type: 'object',

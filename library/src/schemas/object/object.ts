@@ -10,7 +10,11 @@ import type {
   ObjectPathItem,
   OutputDataset,
 } from '../../types/index.ts';
-import { _addIssue, _standardSchema } from '../../utils/index.ts';
+import {
+  _addIssue,
+  _getSchemaMessage,
+  _standardSchema,
+} from '../../utils/index.ts';
 import type { ObjectIssue } from './types.ts';
 
 /**
@@ -183,6 +187,7 @@ export function object(
             _addIssue(this, 'key', dataset, config, {
               input: undefined,
               expected: `"${key}"`,
+              message: _getSchemaMessage(valueSchema, config),
               path: [
                 {
                   type: 'object',

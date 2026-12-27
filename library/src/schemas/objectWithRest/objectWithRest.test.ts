@@ -320,6 +320,18 @@ describe('objectWithRest', () => {
     });
   });
 
+  test('should preserve custom messages for missing entries', () => {
+    const schema = objectWithRest({ key: string('message') }, unknown());
+    const result = schema['~run']({ value: {} }, {});
+    expect(result.issues?.[0]?.message).toBe('message');
+    const dynamicSchema = objectWithRest(
+      { key: string((issue) => issue.expected) },
+      unknown()
+    );
+    const dynamicResult = dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+  });
+
   describe('should return dataset with nested issues', () => {
     const schema = objectWithRest(
       {

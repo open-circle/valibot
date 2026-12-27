@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { fallback, fallbackAsync } from '../../methods/index.ts';
+import { fallback, fallbackAsync, message } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import {
   expectNoSchemaIssueAsync,
@@ -453,6 +453,23 @@ describe('objectAsync', () => {
         value: { key1: 'foo' },
       });
     });
+  });
+
+  test('should preserve custom messages for missing entries', async () => {
+    const schema = objectAsync({ key: string('message') });
+    const result = await schema['~run']({ value: {} }, {});
+    expect(result.issues?.[0]?.message).toBe('message');
+    const dynamicSchema = objectAsync({
+      key: string((issue) => issue.expected),
+    });
+    const dynamicResult = await dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+
+    const configuredSchema = objectAsync({
+      key: message(string(), (issue) => issue.expected),
+    });
+    const configuredResult = await configuredSchema['~run']({ value: {} }, {});
+    expect(configuredResult.issues?.[0]?.message).toBe('string');
   });
 
   describe('should return dataset with nested issues', () => {

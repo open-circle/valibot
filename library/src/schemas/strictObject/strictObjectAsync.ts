@@ -10,7 +10,11 @@ import type {
   ObjectPathItem,
   OutputDataset,
 } from '../../types/index.ts';
-import { _addIssue, _standardSchema } from '../../utils/index.ts';
+import {
+  _addIssue,
+  _getSchemaMessageAsync,
+  _standardSchema,
+} from '../../utils/index.ts';
 import type { strictObject } from './strictObject.ts';
 import type { StrictObjectIssue } from './types.ts';
 
@@ -198,6 +202,7 @@ export function strictObjectAsync(
             _addIssue(this, 'key', dataset, config, {
               input: undefined,
               expected: `"${key}"`,
+              message: await _getSchemaMessageAsync(valueSchema, config),
               path: [
                 {
                   type: 'object',

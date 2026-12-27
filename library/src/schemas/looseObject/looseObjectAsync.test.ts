@@ -475,6 +475,17 @@ describe('looseObjectAsync', () => {
     });
   });
 
+  test('should preserve custom messages for missing entries', async () => {
+    const schema = looseObjectAsync({ key: string('message') });
+    const result = await schema['~run']({ value: {} }, {});
+    expect(result.issues?.[0]?.message).toBe('message');
+    const dynamicSchema = looseObjectAsync({
+      key: string((issue) => issue.expected),
+    });
+    const dynamicResult = await dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+  });
+
   describe('should return dataset with nested issues', () => {
     const schema = looseObjectAsync({
       key1: string(),
