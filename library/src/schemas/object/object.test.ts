@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { fallback } from '../../methods/index.ts';
+import { fallback, message } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
 import { any } from '../any/index.ts';
@@ -9,6 +9,7 @@ import { number } from '../number/index.ts';
 import { optional } from '../optional/index.ts';
 import { string } from '../string/index.ts';
 import { unknown } from '../unknown/index.ts';
+import { union } from '../union/index.ts';
 import { object, type ObjectSchema } from './object.ts';
 import type { ObjectIssue } from './types.ts';
 
@@ -282,6 +283,57 @@ describe('object', () => {
         value: { key1: 'foo' },
       });
     });
+  });
+
+  test('should preserve custom messages for missing entries', () => {
+    const schema = object({ key: string('message') });
+    const input = {};
+    expect(schema['~run']({ value: input }, {})).toStrictEqual({
+      typed: false,
+      value: input,
+      issues: [
+        {
+          kind: 'schema',
+          type: 'object',
+          input: undefined,
+          expected: '"key"',
+          received: 'undefined',
+          message: 'message',
+          requirement: undefined,
+          path: [
+            {
+              type: 'object',
+              origin: 'key',
+              input,
+              key: 'key',
+              value: undefined,
+            },
+          ],
+          issues: undefined,
+          lang: undefined,
+          abortEarly: undefined,
+          abortPipeEarly: undefined,
+        },
+      ],
+    });
+    const dynamicSchema = object({ key: string((issue) => issue.expected) });
+    const dynamicResult = dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+
+    const configuredSchema = object({
+      key: message(string(), (issue) => issue.expected),
+    });
+    const configuredResult = configuredSchema['~run']({ value: {} }, {});
+    expect(configuredResult.issues?.[0]?.message).toBe('string');
+
+    const unionSchema = object({
+      key: union(
+        [string(), number()],
+        (issue) => `${issue.issues?.length} union issues`
+      ),
+    });
+    const unionResult = unionSchema['~run']({ value: {} }, {});
+    expect(unionResult.issues?.[0]?.message).toBe('2 union issues');
   });
 
   describe('should return dataset with nested issues', () => {

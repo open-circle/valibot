@@ -439,6 +439,17 @@ describe('strictObjectAsync', () => {
     });
   });
 
+  test('should preserve custom messages for missing entries', async () => {
+    const schema = strictObjectAsync({ key: string('message') });
+    const result = await schema['~run']({ value: {} }, {});
+    expect(result.issues?.[0]?.message).toBe('message');
+    const dynamicSchema = strictObjectAsync({
+      key: string((issue) => issue.expected),
+    });
+    const dynamicResult = await dynamicSchema['~run']({ value: {} }, {});
+    expect(dynamicResult.issues?.[0]?.message).toBe('string');
+  });
+
   describe('should return dataset with nested issues', () => {
     const schema = strictObjectAsync({
       key1: string(),

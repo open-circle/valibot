@@ -13,6 +13,7 @@ import type {
   BaseValidationAsync,
   Config,
   ErrorMessage,
+  FailureDataset,
   InferInput,
   InferIssue,
   IssuePathItem,
@@ -48,6 +49,110 @@ interface Other<TContext extends Context> {
   issues?:
     | [BaseIssue<InferInput<TContext>>, ...BaseIssue<InferInput<TContext>>[]]
     | undefined;
+}
+
+/**
+ * Schema with a local error message.
+ */
+type SchemaWithMessage =
+  | (BaseSchema<unknown, unknown, BaseIssue<unknown>> & {
+      readonly message?: ErrorMessage<BaseIssue<unknown>> | undefined;
+    })
+  | (BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>> & {
+      readonly message?: ErrorMessage<BaseIssue<unknown>> | undefined;
+    });
+
+const schemaMessages = new WeakMap<
+  object,
+  ErrorMessage<BaseIssue<unknown>>
+>();
+
+/**
+ * Associates a configured local message with a schema wrapper.
+ *
+ * @param schema The schema wrapper.
+ * @param message The configured local message.
+ *
+ * @internal
+ */
+export function _setSchemaMessage<TSchema extends SchemaWithMessage>(
+  schema: TSchema,
+  message: ErrorMessage<InferIssue<TSchema>>
+): void {
+  schemaMessages.set(schema, message as ErrorMessage<BaseIssue<unknown>>);
+}
+
+function _resolveSchemaMessage(
+  schema: SchemaWithMessage
+): ErrorMessage<BaseIssue<unknown>> | undefined {
+  return schemaMessages.get(schema) ?? schema.message;
+}
+
+/**
+ * Resolves a schema's local error message with an issue for that schema.
+ *
+ * @param schema The schema with a local error message.
+ * @param config The configuration.
+ *
+ * @returns The resolved error message.
+ *
+ * @internal
+ */
+export function _getSchemaMessage(
+  schema: BaseSchema<unknown, unknown, BaseIssue<unknown>> & {
+    readonly message?: ErrorMessage<BaseIssue<unknown>> | undefined;
+  },
+  config: Config<BaseIssue<unknown>>
+): string | undefined {
+  const message = _resolveSchemaMessage(schema);
+  if (message === undefined) {
+    return undefined;
+  }
+
+  if (typeof message === 'function') {
+    const dataset: UnknownDataset = { value: undefined };
+    const result = schema['~run'](dataset, config);
+    if (!(result instanceof Promise) && result.issues?.[0]) {
+      return result.issues[0].message;
+    }
+  }
+
+  const dataset: UnknownDataset = { value: undefined };
+  _addIssue(schema, 'type', dataset, config, { message });
+  return (dataset as unknown as FailureDataset<BaseIssue<unknown>>).issues[0]
+    .message;
+}
+
+/**
+ * Resolves a schema's local error message asynchronously.
+ *
+ * @param schema The schema with a local error message.
+ * @param config The configuration.
+ *
+ * @returns The resolved error message.
+ *
+ * @internal
+ */
+export async function _getSchemaMessageAsync(
+  schema: SchemaWithMessage,
+  config: Config<BaseIssue<unknown>>
+): Promise<string | undefined> {
+  const message = _resolveSchemaMessage(schema);
+  if (message === undefined) {
+    return undefined;
+  }
+
+  if (typeof message === 'function') {
+    const result = await schema['~run']({ value: undefined }, config);
+    if (result.issues?.[0]) {
+      return result.issues[0].message;
+    }
+  }
+
+  const dataset: UnknownDataset = { value: undefined };
+  _addIssue(schema, 'type', dataset, config, { message });
+  return (dataset as unknown as FailureDataset<BaseIssue<unknown>>).issues[0]
+    .message;
 }
 
 /**

@@ -12,6 +12,7 @@ import type {
 } from '../../types/index.ts';
 import {
   _addIssue,
+  _getSchemaMessage,
   _isValidObjectKey,
   _standardSchema,
 } from '../../utils/index.ts';
@@ -180,6 +181,7 @@ export function looseObject(
             _addIssue(this, 'key', dataset, config, {
               input: undefined,
               expected: `"${key}"`,
+              message: _getSchemaMessage(valueSchema, config),
               path: [
                 {
                   type: 'object',
