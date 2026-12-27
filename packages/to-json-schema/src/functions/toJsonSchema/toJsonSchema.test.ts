@@ -467,6 +467,52 @@ describe('toJsonSchema', () => {
         ],
       });
     });
+
+    test('for variant with shared discriminator schema DAG in definitions', () => {
+      const definitions: Record<string, v.GenericSchema> = {};
+      let shared: v.GenericSchema = v.literal('a');
+      definitions.D0 = shared;
+      for (let i = 1; i <= 30; i++) {
+        shared = v.union([shared, shared]);
+        definitions[`D${i}`] = shared;
+      }
+      const schema = v.variant('type', [
+        v.object({ type: shared, a: v.string() }),
+        v.object({ type: v.literal('b'), b: v.number() }),
+      ]);
+      const result = toJsonSchema(schema, { definitions });
+      expect(result).toHaveProperty('oneOf');
+
+      // Verify cached discriminator sets are not mutated in place by wrappers
+      const sharedLit = v.literal('x');
+      const wrappedAndUnwrapped = v.variant('type', [
+        v.object({
+          type: v.intersect([v.nullable(sharedLit), v.null()]),
+          a: v.string(),
+        }),
+        v.object({ type: sharedLit, b: v.number() }),
+      ]);
+      expect(toJsonSchema(wrappedAndUnwrapped)).toHaveProperty('oneOf');
+
+      // Verify nested variant option DAGs are memoized
+      const nestedDefs: Record<string, v.GenericSchema> = {};
+      let nestedOpt: v.VariantOptions<'type'>[number] = v.object({
+        type: v.literal('a'),
+        a: v.string(),
+      });
+      nestedDefs.V0 = nestedOpt;
+      for (let i = 1; i <= 30; i++) {
+        nestedOpt = v.variant('type', [nestedOpt, nestedOpt]);
+        nestedDefs[`V${i}`] = nestedOpt;
+      }
+      const nestedDag = v.variant('type', [
+        nestedOpt,
+        v.object({ type: v.literal('b'), b: v.number() }),
+      ]);
+      expect(
+        toJsonSchema(nestedDag, { definitions: nestedDefs })
+      ).toHaveProperty('oneOf');
+    });
   });
 
   describe('should throw error', () => {

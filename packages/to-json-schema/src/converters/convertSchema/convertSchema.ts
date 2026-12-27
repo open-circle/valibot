@@ -238,98 +238,122 @@ function unwrapPipe(
  *
  * @param schema The discriminator entry schema.
  * @param config The conversion configuration.
+ * @param cache Memoization cache keyed by schema identity.
  *
- * @returns A set of possible discriminator values or `null`.
+ * @returns A read-only set of possible discriminator values or `null`.
  */
 function getDiscriminatorValues(
   schema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
-  config: ConversionConfig | undefined
-): Set<unknown> | null {
+  config: ConversionConfig | undefined,
+  cache: Map<unknown, ReadonlySet<unknown> | null>
+): ReadonlySet<unknown> | null {
+  if (cache.has(schema)) {
+    return cache.get(schema)!;
+  }
+  cache.set(schema, null);
   const unwrapped = unwrapPipe(schema, config);
   if (!unwrapped) {
     return null;
   }
+  let result: ReadonlySet<unknown> | null = null;
   switch (unwrapped.type) {
     case 'literal': {
-      return isJsonConstValue(unwrapped.literal)
+      result = isJsonConstValue(unwrapped.literal)
         ? new Set([unwrapped.literal])
         : null;
+      break;
     }
     case 'enum':
     case 'picklist': {
-      return unwrapped.options.every(
+      result = unwrapped.options.every(
         (option) =>
           typeof option === 'string' ||
           (typeof option === 'number' && Number.isFinite(option))
       )
         ? new Set(unwrapped.options)
         : null;
+      break;
     }
     case 'boolean': {
-      return new Set([true, false]);
+      result = new Set([true, false]);
+      break;
     }
     case 'null': {
-      return new Set([null]);
+      result = new Set([null]);
+      break;
     }
     case 'never': {
-      return new Set();
+      result = new Set();
+      break;
     }
     case 'nullable':
     case 'nullish':
     case 'exact_optional':
     case 'optional':
     case 'undefinedable': {
-      const values = getDiscriminatorValues(unwrapped.wrapped, config);
-      if (!values) {
-        return null;
+      const wrappedValues = getDiscriminatorValues(
+        unwrapped.wrapped,
+        config,
+        cache
+      );
+      if (wrappedValues) {
+        if (unwrapped.type === 'undefinedable') {
+          result = wrappedValues;
+        } else {
+          const next = new Set(wrappedValues);
+          if (unwrapped.type === 'nullable' || unwrapped.type === 'nullish') {
+            next.add(null);
+          }
+          if (
+            unwrapped.type === 'exact_optional' ||
+            unwrapped.type === 'optional' ||
+            unwrapped.type === 'nullish'
+          ) {
+            next.add(MISSING);
+          }
+          result = next;
+        }
       }
-      if (unwrapped.type === 'nullable' || unwrapped.type === 'nullish') {
-        values.add(null);
-      }
-      if (
-        unwrapped.type === 'exact_optional' ||
-        unwrapped.type === 'optional' ||
-        unwrapped.type === 'nullish'
-      ) {
-        values.add(MISSING);
-      }
-      return values;
+      break;
     }
     case 'union': {
-      const result = new Set<unknown>();
+      const merged = new Set<unknown>();
+      let valid = true;
       for (const option of unwrapped.options) {
-        const values = getDiscriminatorValues(option, config);
+        const values = getDiscriminatorValues(option, config, cache);
         if (!values) {
-          return null;
+          valid = false;
+          break;
         }
         for (const value of values) {
-          result.add(value);
+          merged.add(value);
         }
       }
-      return result;
+      result = valid ? merged : null;
+      break;
     }
     case 'intersect': {
-      let result: Set<unknown> | null = null;
+      let intersected: Set<unknown> | null = null;
       for (const option of unwrapped.options) {
-        const values = getDiscriminatorValues(option, config);
+        const values = getDiscriminatorValues(option, config, cache);
         if (values) {
-          if (result === null) {
-            result = values;
+          if (intersected === null) {
+            intersected = new Set(values);
           } else {
-            for (const value of result) {
+            for (const value of intersected) {
               if (!values.has(value)) {
-                result.delete(value);
+                intersected.delete(value);
               }
             }
           }
         }
       }
-      return result;
-    }
-    default: {
-      return null;
+      result = intersected;
+      break;
     }
   }
+  cache.set(schema, result);
+  return result;
 }
 
 /**
@@ -339,48 +363,69 @@ function getDiscriminatorValues(
  * @param option The variant option schema.
  * @param key The discriminator key.
  * @param config The conversion configuration.
+ * @param valueCache Memoization cache for discriminator schemas.
+ * @param optionCache Memoization cache for variant option schemas.
  *
- * @returns A set of possible discriminator values or `null`.
+ * @returns A read-only set of possible discriminator values or `null`.
  */
 function getOptionDiscriminatorValues(
   option: v.VariantOptions<string>[number],
   key: string,
-  config: ConversionConfig | undefined
-): Set<unknown> | null {
+  config: ConversionConfig | undefined,
+  valueCache: Map<unknown, ReadonlySet<unknown> | null>,
+  optionCache: Map<unknown, ReadonlySet<unknown> | null>
+): ReadonlySet<unknown> | null {
+  if (optionCache.has(option)) {
+    return optionCache.get(option)!;
+  }
+  optionCache.set(option, null);
   const unwrapped = unwrapPipe(option, config);
   if (!unwrapped) {
     return null;
   }
+  let result: ReadonlySet<unknown> | null = null;
   if (unwrapped.type === 'variant') {
-    const result = new Set<unknown>();
+    const merged = new Set<unknown>();
+    let valid = true;
     for (const nestedOption of unwrapped.options) {
-      const values = getOptionDiscriminatorValues(nestedOption, key, config);
+      const values = getOptionDiscriminatorValues(
+        nestedOption,
+        key,
+        config,
+        valueCache,
+        optionCache
+      );
       if (!values) {
-        return null;
+        valid = false;
+        break;
       }
       for (const value of values) {
-        result.add(value);
+        merged.add(value);
       }
     }
-    return result;
-  }
-  if (
+    result = valid ? merged : null;
+  } else if (
     'entries' in unwrapped &&
     Object.prototype.hasOwnProperty.call(unwrapped.entries, key)
   ) {
     const entry = unwrapped.entries[key];
-    const values = getDiscriminatorValues(entry, config);
+    const values = getDiscriminatorValues(entry, config, valueCache);
     if (
       values &&
+      !values.has(MISSING) &&
       (entry.type === 'exact_optional' ||
         entry.type === 'nullish' ||
         entry.type === 'optional')
     ) {
-      values.add(MISSING);
+      const next = new Set(values);
+      next.add(MISSING);
+      result = next;
+    } else {
+      result = values;
     }
-    return values;
   }
-  return null;
+  optionCache.set(option, result);
+  return result;
 }
 
 /**
@@ -403,9 +448,17 @@ function hasDisjointDiscriminators(
   if (schema.options.length <= 1) {
     return true;
   }
+  const valueCache = new Map<unknown, ReadonlySet<unknown> | null>();
+  const optionCache = new Map<unknown, ReadonlySet<unknown> | null>();
   const seen = new Set<unknown>();
   for (const option of schema.options) {
-    const values = getOptionDiscriminatorValues(option, schema.key, config);
+    const values = getOptionDiscriminatorValues(
+      option,
+      schema.key,
+      config,
+      valueCache,
+      optionCache
+    );
     if (!values) {
       return false;
     }
