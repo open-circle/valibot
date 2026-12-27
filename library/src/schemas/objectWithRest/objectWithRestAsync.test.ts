@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { fallback, fallbackAsync } from '../../methods/index.ts';
+import { minLength, toUpperCase, transform } from '../../actions/index.ts';
+import {
+  fallback,
+  fallbackAsync,
+  pipe,
+  pipeAsync,
+} from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import {
   expectNoSchemaIssueAsync,
@@ -11,6 +17,7 @@ import type { ArrayIssue } from '../array/types.ts';
 import { boolean } from '../boolean/index.ts';
 import { exactOptional, exactOptionalAsync } from '../exactOptional/index.ts';
 import { never } from '../never/index.ts';
+import { nullableAsync } from '../nullable/index.ts';
 import { nullish, nullishAsync } from '../nullish/index.ts';
 import { number } from '../number/index.ts';
 import { object, objectAsync } from '../object/index.ts';
@@ -219,6 +226,50 @@ describe('objectWithRestAsync', () => {
         typed: true,
         value: { key1: 'foo', key2: 123, key3: 'bar', key4: 456, key5: 'baz' },
       });
+    });
+
+    test('for missing entries with fallback in pipe', async () => {
+      expect(
+        await objectWithRestAsync(
+          {
+            key1: pipe(fallback(string(), 'foo'), toUpperCase()),
+            key2: fallback(pipe(string(), toUpperCase()), 'bar'),
+            key3: pipeAsync(
+              fallbackAsync(string(), async () => 'baz'),
+              toUpperCase()
+            ),
+            key4: fallback(
+              pipe(fallback(string(), 'inner'), toUpperCase()),
+              'outer'
+            ),
+            key5: pipe(fallback(number(), NaN), transform(String)),
+          },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: {
+          key1: 'FOO',
+          key2: 'bar',
+          key3: 'BAZ',
+          key4: 'outer',
+          key5: 'NaN',
+        },
+      });
+    });
+
+    test('for missing entries with fallback and unused default in pipe', async () => {
+      expect(
+        await objectWithRestAsync(
+          {
+            key: pipeAsync(
+              fallbackAsync(nullableAsync(string(), 'default'), 'foo'),
+              toUpperCase()
+            ),
+          },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key: 'FOO' } });
     });
 
     test('for exact optional entry', async () => {
@@ -522,6 +573,25 @@ describe('objectWithRestAsync', () => {
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+
+    test('for missing entries with invalid fallback in pipe', async () => {
+      expect(
+        await objectWithRestAsync(
+          { key: pipeAsync(fallback(string(), 'foo'), minLength(5)) },
+          boolean()
+        )['~run']({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
+      });
+    });
 
     test('for missing entries', async () => {
       const input = { key2: 123, other: [true, false] };

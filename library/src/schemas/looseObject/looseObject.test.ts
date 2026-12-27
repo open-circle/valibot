@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { fallback } from '../../methods/index.ts';
+import { minLength, toUpperCase, transform } from '../../actions/index.ts';
+import { fallback, pipe } from '../../methods/index.ts';
 import type { FailureDataset, InferIssue } from '../../types/index.ts';
 import { expectNoSchemaIssue, expectSchemaIssue } from '../../vitest/index.ts';
 import { any } from '../any/index.ts';
 import { exactOptional } from '../exactOptional/index.ts';
+import { nullable } from '../nullable/index.ts';
 import { nullish } from '../nullish/index.ts';
 import { number } from '../number/index.ts';
 import { object } from '../object/index.ts';
@@ -184,6 +186,34 @@ describe('looseObject', () => {
       });
     });
 
+    test('for missing entries with fallback in pipe', () => {
+      expect(
+        looseObject({
+          key1: pipe(fallback(string(), 'foo'), toUpperCase()),
+          key2: fallback(pipe(string(), toUpperCase()), 'bar'),
+          key3: fallback(
+            pipe(fallback(string(), 'inner'), toUpperCase()),
+            'outer'
+          ),
+          key4: pipe(fallback(number(), NaN), transform(String)),
+        })['~run']({ value: {} }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { key1: 'FOO', key2: 'bar', key3: 'outer', key4: 'NaN' },
+      });
+    });
+
+    test('for missing entries with fallback and unused default in pipe', () => {
+      expect(
+        looseObject({
+          key: pipe(
+            fallback(nullable(string(), 'default'), 'foo'),
+            toUpperCase()
+          ),
+        })['~run']({ value: {} }, {})
+      ).toStrictEqual({ typed: true, value: { key: 'FOO' } });
+    });
+
     test('for exact optional entry', () => {
       expectNoSchemaIssue(looseObject({ key: exactOptional(string()) }), [
         {},
@@ -325,6 +355,24 @@ describe('looseObject', () => {
       abortEarly: undefined,
       abortPipeEarly: undefined,
     };
+
+    test('for missing entries with invalid fallback in pipe', () => {
+      expect(
+        looseObject({ key: pipe(fallback(string(), 'foo'), minLength(5)) })[
+          '~run'
+        ]({ value: {} }, {})
+      ).toMatchObject({
+        typed: true,
+        value: { key: 'foo' },
+        issues: [
+          {
+            type: 'min_length',
+            input: 'foo',
+            path: [{ key: 'key', value: undefined }],
+          },
+        ],
+      });
+    });
 
     test('for missing entries', () => {
       const input = { key2: 123 };
