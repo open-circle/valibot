@@ -1537,6 +1537,408 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should convert variant schema with shared literal discriminator to anyOf', () => {
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.literal('dog'), name: v.string() }),
+            v.object({ type: v.literal('dog'), breed: v.string() }),
+            v.object({ type: v.literal('cat'), indoor: v.boolean() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'cat' },
+              indoor: { type: 'boolean' },
+            },
+            required: ['type', 'indoor'],
+          },
+        ],
+      });
+    });
+
+    test('should convert variant schema with overlapping picklist, optional, nullable, or unbounded discriminators to anyOf', () => {
+      enum SharedA {
+        Foo = 'foo',
+        Bar = 'bar',
+      }
+      enum SharedB {
+        Bar = 'bar',
+        Baz = 'baz',
+      }
+
+      // Picklist overlap
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.picklist(['a', 'b']), a: v.string() }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Enum overlap
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.enum(SharedA), a: v.string() }),
+            v.object({ type: v.enum(SharedB), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Optional / exactOptional / nullish overlaps on missing key or null
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.optional(v.literal('a')), a: v.string() }),
+            v.object({ type: v.exactOptional(v.literal('b')), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.nullable(v.literal('a')), a: v.string() }),
+            v.object({ type: v.null(), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.nullish(v.literal('a')), a: v.string() }),
+            v.object({ type: v.nullable(v.literal('b')), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.nullish(v.literal('a')), a: v.string() }),
+            v.object({ type: v.optional(v.literal('b')), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Boolean, union, intersect, -0 vs 0, and unbounded discriminators
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.boolean(), a: v.string() }),
+            v.object({ type: v.literal(true), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({
+              type: v.union([v.literal('a'), v.string()]),
+              a: v.string(),
+            }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.intersect([]), a: v.string() }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.literal(0), a: v.string() }),
+            v.object({ type: v.literal(-0), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.nullable(v.string()), a: v.string() }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Non-JSON-compatible literal/picklist under ignore mode becomes `{}`
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.literal(1n), a: v.string() }),
+            v.object({ type: v.literal('a'), b: v.string() }),
+          ]),
+          { errorMode: 'ignore' },
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.picklist([1n, 'x']), a: v.string() }),
+            v.object({ type: v.literal('a'), b: v.string() }),
+          ]),
+          { errorMode: 'ignore' },
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Piped optional discriminator still omits key from `required` in output mode
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({
+              type: v.pipe(
+                v.optional(v.literal('a')),
+                v.transform((x) => x ?? 'a'),
+                v.literal('a')
+              ),
+              a: v.string(),
+            }),
+            v.object({ type: v.optional(v.literal('b')), b: v.string() }),
+          ]),
+          { typeMode: 'output' },
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Metadata overriding validation keywords, transforms, and non-stopping input transforms
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({
+              type: v.pipe(v.literal('a'), v.metadata({ const: 'b' })),
+              a: v.string(),
+            }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({
+              type: v.pipe(
+                v.literal('a'),
+                v.brand('Tag'),
+                v.metadata({ const: 'b' })
+              ),
+              a: v.string(),
+            }),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          { typeMode: 'input', errorMode: 'ignore' },
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.pipe(
+              v.object({ type: v.literal('a'), a: v.string() }),
+              v.transform((x) => x)
+            ),
+            v.object({ type: v.literal('b'), b: v.number() }),
+          ]),
+          { errorMode: 'ignore' },
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+
+      // Nested variant with unbounded discriminator option
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.literal('a'), a: v.string() }),
+            v.variant('sub', [
+              v.object({ type: v.string(), sub: v.literal('1') }),
+            ]),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('anyOf');
+    });
+
+    test('should keep oneOf for variant schemas with provably disjoint discriminators', () => {
+      // Single-option variant
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [v.object({ type: v.string(), a: v.string() })]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('oneOf');
+
+      // Disjoint picklist, union, intersect, boolean, null, never, undefinedable, and distinct primitive types
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({ type: v.picklist(['a', 'b']), a: v.string() }),
+            v.object({
+              type: v.union([v.literal('c'), v.literal('d')]),
+              c: v.number(),
+            }),
+            v.object({
+              type: v.intersect([
+                v.picklist(['e', 'f']),
+                v.picklist(['f', 'g']),
+              ]),
+              f: v.string(),
+            }),
+            v.object({
+              type: v.intersect([v.string(), v.literal('h')]),
+              h: v.string(),
+            }),
+            v.object({ type: v.boolean(), flag: v.boolean() }),
+            v.object({ type: v.null(), empty: v.string() }),
+            v.object({ type: v.never(), impossible: v.string() }),
+            v.object({ type: v.literal(1), num: v.number() }),
+            v.object({ type: v.literal('1'), str: v.string() }),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('oneOf');
+
+      // Single optional + undefinedable + annotation metadata pipes
+      expect(
+        convertSchema(
+          {},
+          v.variant('type', [
+            v.object({
+              type: v.pipe(
+                v.optional(v.literal('a')),
+                v.metadata({ description: 'Option A' })
+              ),
+              a: v.string(),
+            }),
+            v.pipe(
+              v.object({
+                type: v.undefinedable(v.literal('b')),
+                b: v.number(),
+              }),
+              v.description('Option B')
+            ),
+          ]),
+          undefined,
+          createContext()
+        )
+      ).toHaveProperty('oneOf');
+
+      // Nested variants: disjoint outer stays oneOf, overlapping outer becomes anyOf
+      const nestedDisjoint = convertSchema(
+        {},
+        v.variant('type', [
+          v.object({ type: v.literal('a'), a: v.string() }),
+          v.variant('sub', [
+            v.object({ type: v.literal('b'), sub: v.literal('1') }),
+            v.object({ type: v.literal('b'), sub: v.literal('2') }),
+          ]),
+        ]),
+        undefined,
+        createContext()
+      );
+      expect(nestedDisjoint).toHaveProperty('oneOf');
+      expect(nestedDisjoint.oneOf?.[1]).toHaveProperty('oneOf');
+
+      const nestedOverlapping = convertSchema(
+        {},
+        v.variant('type', [
+          v.object({ type: v.literal('b'), extra: v.string() }),
+          v.variant('sub', [
+            v.object({ type: v.literal('b'), sub: v.literal('1') }),
+            v.object({ type: v.literal('c'), sub: v.literal('2') }),
+          ]),
+        ]),
+        undefined,
+        createContext()
+      );
+      expect(nestedOverlapping).toHaveProperty('anyOf');
+      expect(nestedOverlapping.anyOf?.[1]).toHaveProperty('oneOf');
+    });
+
     test('should convert intersect schema', () => {
       expect(
         convertSchema(

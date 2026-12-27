@@ -386,6 +386,87 @@ describe('toJsonSchema', () => {
         },
       });
     });
+
+    test('for variant with shared discriminator in definitions and openapi-3.0', () => {
+      const DogByName = v.object({ type: v.literal('dog'), name: v.string() });
+      const DogByBreed = v.object({
+        type: v.literal('dog'),
+        breed: v.string(),
+      });
+      const Cat = v.object({ type: v.literal('cat'), indoor: v.boolean() });
+      const Pet = v.variant('type', [DogByName, DogByBreed, Cat]);
+
+      expect(
+        toJsonSchema(Pet, {
+          definitions: { Pet, DogByName, DogByBreed, Cat },
+        })
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        $ref: '#/$defs/Pet',
+        $defs: {
+          Pet: {
+            anyOf: [
+              { $ref: '#/$defs/DogByName' },
+              { $ref: '#/$defs/DogByBreed' },
+              { $ref: '#/$defs/Cat' },
+            ],
+          },
+          DogByName: {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          DogByBreed: {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
+          },
+          Cat: {
+            type: 'object',
+            properties: {
+              type: { const: 'cat' },
+              indoor: { type: 'boolean' },
+            },
+            required: ['type', 'indoor'],
+          },
+        },
+      });
+
+      expect(toJsonSchema(Pet, { target: 'openapi-3.0' })).toStrictEqual({
+        anyOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['dog'] },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['dog'] },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['cat'] },
+              indoor: { type: 'boolean' },
+            },
+            required: ['type', 'indoor'],
+          },
+        ],
+      });
+    });
   });
 
   describe('should throw error', () => {
