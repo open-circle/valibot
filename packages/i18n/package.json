@@ -24,7 +24,7 @@
   },
   "scripts": {
     "lint": "tsc --noEmit",
-    "build.npm": "tsm ./scripts/build-npm.ts",
+    "build.npm": "tsm ./scripts/build-npm.ts && node --check index.cjs",
     "build.jsr": "tsm ./scripts/build-jsr.ts"
   },
   "devDependencies": {
