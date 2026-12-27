@@ -124,6 +124,355 @@ function flattenPipe(pipe: Pipe): Pipe {
 }
 
 /**
+ * Sentinel representing an omitted discriminator property.
+ */
+const MISSING = Symbol('missing');
+
+/**
+ * Metadata keys that are pure annotations and cannot override JSON Schema
+ * validation keywords.
+ */
+const ANNOTATION_METADATA_KEYS = new Set([
+  'title',
+  'description',
+  'examples',
+  '__proto__',
+]);
+
+/**
+ * Returns the active `[startIndex, stopIndex]` range of a flattened pipeline
+ * for the given `typeMode`.
+ *
+ * @param flatPipe The flattened pipeline.
+ * @param config The conversion configuration.
+ *
+ * @returns The inclusive start and stop indices.
+ */
+function getPipeRange(
+  flatPipe: Pipe,
+  config: ConversionConfig | undefined
+): [number, number] {
+  let startIndex = 0;
+  let stopIndex = flatPipe.length - 1;
+
+  // If type mode is set to input, update stop index
+  if (config?.typeMode === 'input') {
+    const inputStopIndex = flatPipe
+      .slice(1)
+      .findIndex(
+        (item) =>
+          item.kind === 'schema' ||
+          (item.kind === 'transformation' &&
+            (item.type === 'find_item' ||
+              item.type === 'map_items' ||
+              item.type === 'parse_boolean' ||
+              item.type === 'parse_json' ||
+              item.type === 'raw_transform' ||
+              item.type === 'reduce_items' ||
+              item.type === 'stringify_json' ||
+              item.type === 'to_bigint' ||
+              item.type === 'to_boolean' ||
+              item.type === 'to_date' ||
+              item.type === 'to_number' ||
+              item.type === 'to_string' ||
+              item.type === 'transform'))
+      );
+    if (inputStopIndex !== -1) {
+      stopIndex = inputStopIndex;
+    }
+
+    // Otherwise, if type mode is set to output, update start index
+  } else if (config?.typeMode === 'output') {
+    const outputStartIndex = flatPipe.findLastIndex(
+      (item) => item.kind === 'schema'
+    );
+    if (outputStartIndex !== -1) {
+      startIndex = outputStartIndex;
+    }
+  }
+
+  return [startIndex, stopIndex];
+}
+
+/**
+ * Unwraps a schema pipeline to its effective root schema for the active
+ * `typeMode`, or returns `null` when an action could alter the accepted values.
+ *
+ * @param schema The schema to unwrap.
+ * @param config The conversion configuration.
+ *
+ * @returns The unwrapped schema or `null`.
+ */
+function unwrapPipe(
+  schema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+  config: ConversionConfig | undefined
+): Schema | null {
+  if (!('pipe' in schema)) {
+    return schema as Schema;
+  }
+  const flatPipe = flattenPipe(schema.pipe as Pipe);
+  const [startIndex, stopIndex] = getPipeRange(flatPipe, config);
+  for (let index = startIndex + 1; index <= stopIndex; index++) {
+    const item = flatPipe[index];
+    if (item.kind === 'schema' || item.kind === 'transformation') {
+      return null;
+    }
+    if (
+      item.kind === 'metadata' &&
+      item.type === 'metadata' &&
+      !config?.ignoreActions?.includes('metadata') &&
+      Object.keys(
+        (item as v.MetadataAction<unknown, Record<string, unknown>>).metadata
+      ).some((key) => !ANNOTATION_METADATA_KEYS.has(key))
+    ) {
+      return null;
+    }
+  }
+  return flatPipe[startIndex] as Schema;
+}
+
+/**
+ * Collects the finite set of discriminator values a schema may match
+ * (including `MISSING` when the property is optional), or returns `null`
+ * if the value set is unbounded or cannot be determined statically.
+ *
+ * @param schema The discriminator entry schema.
+ * @param config The conversion configuration.
+ * @param cache Memoization cache keyed by schema identity.
+ *
+ * @returns A read-only set of possible discriminator values or `null`.
+ */
+function getDiscriminatorValues(
+  schema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+  config: ConversionConfig | undefined,
+  cache: Map<unknown, ReadonlySet<unknown> | null>
+): ReadonlySet<unknown> | null {
+  if (cache.has(schema)) {
+    return cache.get(schema)!;
+  }
+  cache.set(schema, null);
+  const unwrapped = unwrapPipe(schema, config);
+  if (!unwrapped) {
+    return null;
+  }
+  let result: ReadonlySet<unknown> | null = null;
+  switch (unwrapped.type) {
+    case 'literal': {
+      result = isJsonConstValue(unwrapped.literal)
+        ? new Set([unwrapped.literal])
+        : null;
+      break;
+    }
+    case 'enum':
+    case 'picklist': {
+      result = unwrapped.options.every(
+        (option) =>
+          typeof option === 'string' ||
+          (typeof option === 'number' && Number.isFinite(option))
+      )
+        ? new Set(unwrapped.options)
+        : null;
+      break;
+    }
+    case 'boolean': {
+      result = new Set([true, false]);
+      break;
+    }
+    case 'null': {
+      result = new Set([null]);
+      break;
+    }
+    case 'never': {
+      result = new Set();
+      break;
+    }
+    case 'nullable':
+    case 'nullish':
+    case 'exact_optional':
+    case 'optional':
+    case 'undefinedable': {
+      const wrappedValues = getDiscriminatorValues(
+        unwrapped.wrapped,
+        config,
+        cache
+      );
+      if (wrappedValues) {
+        if (unwrapped.type === 'undefinedable') {
+          result = wrappedValues;
+        } else {
+          const next = new Set(wrappedValues);
+          if (unwrapped.type === 'nullable' || unwrapped.type === 'nullish') {
+            next.add(null);
+          }
+          if (
+            unwrapped.type === 'exact_optional' ||
+            unwrapped.type === 'optional' ||
+            unwrapped.type === 'nullish'
+          ) {
+            next.add(MISSING);
+          }
+          result = next;
+        }
+      }
+      break;
+    }
+    case 'union': {
+      const merged = new Set<unknown>();
+      let valid = true;
+      for (const option of unwrapped.options) {
+        const values = getDiscriminatorValues(option, config, cache);
+        if (!values) {
+          valid = false;
+          break;
+        }
+        for (const value of values) {
+          merged.add(value);
+        }
+      }
+      result = valid ? merged : null;
+      break;
+    }
+    case 'intersect': {
+      let intersected: Set<unknown> | null = null;
+      for (const option of unwrapped.options) {
+        const values = getDiscriminatorValues(option, config, cache);
+        if (values) {
+          if (intersected === null) {
+            intersected = new Set(values);
+          } else {
+            for (const value of intersected) {
+              if (!values.has(value)) {
+                intersected.delete(value);
+              }
+            }
+          }
+        }
+      }
+      result = intersected;
+      break;
+    }
+  }
+  cache.set(schema, result);
+  return result;
+}
+
+/**
+ * Collects the finite set of discriminator values for a single variant option
+ * (an object schema or nested variant), or returns `null` if unknown.
+ *
+ * @param option The variant option schema.
+ * @param key The discriminator key.
+ * @param config The conversion configuration.
+ * @param valueCache Memoization cache for discriminator schemas.
+ * @param optionCache Memoization cache for variant option schemas.
+ *
+ * @returns A read-only set of possible discriminator values or `null`.
+ */
+function getOptionDiscriminatorValues(
+  option: v.VariantOptions<string>[number],
+  key: string,
+  config: ConversionConfig | undefined,
+  valueCache: Map<unknown, ReadonlySet<unknown> | null>,
+  optionCache: Map<unknown, ReadonlySet<unknown> | null>
+): ReadonlySet<unknown> | null {
+  if (optionCache.has(option)) {
+    return optionCache.get(option)!;
+  }
+  optionCache.set(option, null);
+  const unwrapped = unwrapPipe(option, config);
+  if (!unwrapped) {
+    return null;
+  }
+  let result: ReadonlySet<unknown> | null = null;
+  if (unwrapped.type === 'variant') {
+    const merged = new Set<unknown>();
+    let valid = true;
+    for (const nestedOption of unwrapped.options) {
+      const values = getOptionDiscriminatorValues(
+        nestedOption,
+        key,
+        config,
+        valueCache,
+        optionCache
+      );
+      if (!values) {
+        valid = false;
+        break;
+      }
+      for (const value of values) {
+        merged.add(value);
+      }
+    }
+    result = valid ? merged : null;
+  } else if (
+    'entries' in unwrapped &&
+    Object.prototype.hasOwnProperty.call(unwrapped.entries, key)
+  ) {
+    const entry = unwrapped.entries[key];
+    const values = getDiscriminatorValues(entry, config, valueCache);
+    if (
+      values &&
+      !values.has(MISSING) &&
+      (entry.type === 'exact_optional' ||
+        entry.type === 'nullish' ||
+        entry.type === 'optional')
+    ) {
+      const next = new Set(values);
+      next.add(MISSING);
+      result = next;
+    } else {
+      result = values;
+    }
+  }
+  optionCache.set(option, result);
+  return result;
+}
+
+/**
+ * Checks whether every option in a variant schema has a provably disjoint set
+ * of discriminator values, making `oneOf` equivalent to `variant` semantics.
+ *
+ * @param schema The variant schema.
+ * @param config The conversion configuration.
+ *
+ * @returns `true` if all options have pairwise disjoint discriminator values.
+ */
+function hasDisjointDiscriminators(
+  schema: v.VariantSchema<
+    string,
+    v.VariantOptions<string>,
+    v.ErrorMessage<v.VariantIssue> | undefined
+  >,
+  config: ConversionConfig | undefined
+): boolean {
+  if (schema.options.length <= 1) {
+    return true;
+  }
+  const valueCache = new Map<unknown, ReadonlySet<unknown> | null>();
+  const optionCache = new Map<unknown, ReadonlySet<unknown> | null>();
+  const seen = new Set<unknown>();
+  for (const option of schema.options) {
+    const values = getOptionDiscriminatorValues(
+      option,
+      schema.key,
+      config,
+      valueCache,
+      optionCache
+    );
+    if (!values) {
+      return false;
+    }
+    for (const value of values) {
+      if (seen.has(value)) {
+        return false;
+      }
+      seen.add(value);
+    }
+  }
+  return true;
+}
+
+/**
  * Returns the JSON Pointer reference for a definition key.
  *
  * @param referenceId The unescaped definition key.
@@ -177,45 +526,8 @@ export function convertSchema(
     // Flatten pipe by expanding nested pipes
     const flatPipe = flattenPipe(valibotSchema.pipe);
 
-    // Create start and stop index variables
-    let startIndex = 0;
-    let stopIndex = flatPipe.length - 1;
-
-    // If type mode is set to input, update stop index
-    if (config?.typeMode === 'input') {
-      const inputStopIndex = flatPipe
-        .slice(1)
-        .findIndex(
-          (item) =>
-            item.kind === 'schema' ||
-            (item.kind === 'transformation' &&
-              (item.type === 'find_item' ||
-                item.type === 'map_items' ||
-                item.type === 'parse_boolean' ||
-                item.type === 'parse_json' ||
-                item.type === 'raw_transform' ||
-                item.type === 'reduce_items' ||
-                item.type === 'stringify_json' ||
-                item.type === 'to_bigint' ||
-                item.type === 'to_boolean' ||
-                item.type === 'to_date' ||
-                item.type === 'to_number' ||
-                item.type === 'to_string' ||
-                item.type === 'transform'))
-        );
-      if (inputStopIndex !== -1) {
-        stopIndex = inputStopIndex;
-      }
-
-      // Otherwise, if type mode is set to output, update start index
-    } else if (config?.typeMode === 'output') {
-      const outputStartIndex = flatPipe.findLastIndex(
-        (item) => item.kind === 'schema'
-      );
-      if (outputStartIndex !== -1) {
-        startIndex = outputStartIndex;
-      }
-    }
+    // Get active pipe range for current typeMode
+    const [startIndex, stopIndex] = getPipeRange(flatPipe, config);
 
     // Convert each item of pipe in specified range
     for (let index = startIndex; index <= stopIndex; index++) {
@@ -584,9 +896,14 @@ export function convertSchema(
     }
 
     case 'variant': {
-      jsonSchema.oneOf = valibotSchema.options.map((option) =>
+      const options = valibotSchema.options.map((option) =>
         convertSchema({}, option as SchemaOrPipe, config, context)
       );
+      if (hasDisjointDiscriminators(valibotSchema, config)) {
+        jsonSchema.oneOf = options;
+      } else {
+        jsonSchema.anyOf = options;
+      }
       break;
     }
 

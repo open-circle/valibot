@@ -386,6 +386,133 @@ describe('toJsonSchema', () => {
         },
       });
     });
+
+    test('for variant with shared discriminator in definitions and openapi-3.0', () => {
+      const DogByName = v.object({ type: v.literal('dog'), name: v.string() });
+      const DogByBreed = v.object({
+        type: v.literal('dog'),
+        breed: v.string(),
+      });
+      const Cat = v.object({ type: v.literal('cat'), indoor: v.boolean() });
+      const Pet = v.variant('type', [DogByName, DogByBreed, Cat]);
+
+      expect(
+        toJsonSchema(Pet, {
+          definitions: { Pet, DogByName, DogByBreed, Cat },
+        })
+      ).toStrictEqual({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        $ref: '#/$defs/Pet',
+        $defs: {
+          Pet: {
+            anyOf: [
+              { $ref: '#/$defs/DogByName' },
+              { $ref: '#/$defs/DogByBreed' },
+              { $ref: '#/$defs/Cat' },
+            ],
+          },
+          DogByName: {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          DogByBreed: {
+            type: 'object',
+            properties: {
+              type: { const: 'dog' },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
+          },
+          Cat: {
+            type: 'object',
+            properties: {
+              type: { const: 'cat' },
+              indoor: { type: 'boolean' },
+            },
+            required: ['type', 'indoor'],
+          },
+        },
+      });
+
+      expect(toJsonSchema(Pet, { target: 'openapi-3.0' })).toStrictEqual({
+        anyOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['dog'] },
+              name: { type: 'string' },
+            },
+            required: ['type', 'name'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['dog'] },
+              breed: { type: 'string' },
+            },
+            required: ['type', 'breed'],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { enum: ['cat'] },
+              indoor: { type: 'boolean' },
+            },
+            required: ['type', 'indoor'],
+          },
+        ],
+      });
+    });
+
+    test('for variant with shared discriminator schema DAG in definitions', () => {
+      const definitions: Record<string, v.GenericSchema> = {};
+      let shared: v.GenericSchema = v.literal('a');
+      definitions.D0 = shared;
+      for (let i = 1; i <= 30; i++) {
+        shared = v.union([shared, shared]);
+        definitions[`D${i}`] = shared;
+      }
+      const schema = v.variant('type', [
+        v.object({ type: shared, a: v.string() }),
+        v.object({ type: v.literal('b'), b: v.number() }),
+      ]);
+      const result = toJsonSchema(schema, { definitions });
+      expect(result).toHaveProperty('oneOf');
+
+      // Verify cached discriminator sets are not mutated in place by wrappers
+      const sharedLit = v.literal('x');
+      const wrappedAndUnwrapped = v.variant('type', [
+        v.object({
+          type: v.intersect([v.nullable(sharedLit), v.null()]),
+          a: v.string(),
+        }),
+        v.object({ type: sharedLit, b: v.number() }),
+      ]);
+      expect(toJsonSchema(wrappedAndUnwrapped)).toHaveProperty('oneOf');
+
+      // Verify nested variant option DAGs are memoized
+      const nestedDefs: Record<string, v.GenericSchema> = {};
+      let nestedOpt: v.VariantOptions<'type'>[number] = v.object({
+        type: v.literal('a'),
+        a: v.string(),
+      });
+      nestedDefs.V0 = nestedOpt;
+      for (let i = 1; i <= 30; i++) {
+        nestedOpt = v.variant('type', [nestedOpt, nestedOpt]);
+        nestedDefs[`V${i}`] = nestedOpt;
+      }
+      const nestedDag = v.variant('type', [
+        nestedOpt,
+        v.object({ type: v.literal('b'), b: v.number() }),
+      ]);
+      expect(
+        toJsonSchema(nestedDag, { definitions: nestedDefs })
+      ).toHaveProperty('oneOf');
+    });
   });
 
   describe('should throw error', () => {
