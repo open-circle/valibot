@@ -1,4 +1,13 @@
 import { describe, expect, test } from 'vitest';
+import { pipeAsync, safeParseAsync } from '../../methods/index.ts';
+import {
+  array,
+  date,
+  literal,
+  number,
+  object,
+  variant,
+} from '../../schemas/index.ts';
 import type {
   NumberIssue,
   ObjectIssue,
@@ -231,6 +240,28 @@ describe('partialCheckAsync', () => {
       };
       expect(await action['~run'](dataset, {})).toStrictEqual(dataset);
     });
+
+    test('if discriminator of variant is invalid', async () => {
+      const schema = pipeAsync(
+        object({
+          event: variant('type', [
+            object({ type: literal('a'), dates: array(date()) }),
+            object({ type: literal('b'), dates: array(date()) }),
+          ]),
+          max: number(),
+        }),
+        partialCheckAsync(
+          [['event', 'dates'], ['max']],
+          (input) => input.event.dates.length <= input.max
+        )
+      );
+      for (const event of [{}, { type: 'c' }, null]) {
+        const result = await safeParseAsync(schema, { event, max: 1 });
+        expect(result.issues?.map((issue) => issue.type)).toStrictEqual([
+          'variant',
+        ]);
+      }
+    });
   });
 
   describe('should add issue to dataset', () => {
@@ -390,6 +421,24 @@ describe('partialCheckAsync', () => {
       } satisfies FailureDataset<
         NumberIssue | StringIssue | PartialCheckIssue<Selection>
       >);
+    });
+
+    test('if only the discriminator of an unrelated variant is invalid', async () => {
+      const schema = pipeAsync(
+        object({
+          event: variant('type', [object({ type: literal('a') })]),
+          min: number(),
+          max: number(),
+        }),
+        partialCheckAsync([['min'], ['max']], (input) => input.min <= input.max)
+      );
+      for (const event of [{ type: 'b' }, null]) {
+        const result = await safeParseAsync(schema, { event, min: 2, max: 1 });
+        expect(result.issues?.map((issue) => issue.type)).toStrictEqual([
+          'variant',
+          'partial_check',
+        ]);
+      }
     });
   });
 });
