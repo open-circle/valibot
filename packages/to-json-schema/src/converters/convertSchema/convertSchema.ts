@@ -124,6 +124,16 @@ function flattenPipe(pipe: Pipe): Pipe {
 }
 
 /**
+ * Checks whether a schema has a value-changing transformation.
+ */
+function hasTransformation(schema: SchemaOrPipe): boolean {
+  return (
+    'pipe' in schema &&
+    flattenPipe(schema.pipe).some((item) => item.kind === 'transformation')
+  );
+}
+
+/**
  * Returns the JSON Pointer reference for a definition key.
  *
  * @param referenceId The unescaped definition key.
@@ -499,7 +509,13 @@ export function convertSchema(
       }
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
+      if (
+        valibotSchema.default !== undefined &&
+        !(
+          config?.typeMode === 'output' &&
+          hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
+        )
+      ) {
         jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
@@ -521,7 +537,13 @@ export function convertSchema(
       );
 
       // Add default value to JSON Schema, if available
-      if (valibotSchema.default !== undefined) {
+      if (
+        valibotSchema.default !== undefined &&
+        !(
+          config?.typeMode === 'output' &&
+          hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
+        )
+      ) {
         jsonSchema.default =
           typeof valibotSchema.default === 'function'
             ? valibotSchema.default()
