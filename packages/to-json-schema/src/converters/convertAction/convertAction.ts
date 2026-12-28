@@ -413,16 +413,21 @@ export function convertAction(
         break;
       }
       if (config?.target === 'openapi-3.0') {
-        errors = addError(
-          errors,
-          'The "gt_value" action is not supported for OpenAPI 3.0.'
+        if (
+          jsonSchema.minimum === undefined ||
+          jsonSchema.minimum <= (valibotAction.requirement as number)
+        ) {
+          jsonSchema.minimum = valibotAction.requirement as number;
+          jsonSchema.exclusiveMinimum = true;
+        }
+      } else {
+        jsonSchema.exclusiveMinimum = getLowerBound(
+          typeof jsonSchema.exclusiveMinimum === 'number'
+            ? jsonSchema.exclusiveMinimum
+            : undefined,
+          valibotAction.requirement as number
         );
-        break;
       }
-      jsonSchema.exclusiveMinimum = getLowerBound(
-        jsonSchema.exclusiveMinimum,
-        valibotAction.requirement as number
-      );
       break;
     }
 
@@ -530,16 +535,21 @@ export function convertAction(
         break;
       }
       if (config?.target === 'openapi-3.0') {
-        errors = addError(
-          errors,
-          'The "lt_value" action is not supported for OpenAPI 3.0.'
+        if (
+          jsonSchema.maximum === undefined ||
+          jsonSchema.maximum >= (valibotAction.requirement as number)
+        ) {
+          jsonSchema.maximum = valibotAction.requirement as number;
+          jsonSchema.exclusiveMaximum = true;
+        }
+      } else {
+        jsonSchema.exclusiveMaximum = getUpperBound(
+          typeof jsonSchema.exclusiveMaximum === 'number'
+            ? jsonSchema.exclusiveMaximum
+            : undefined,
+          valibotAction.requirement as number
         );
-        break;
       }
-      jsonSchema.exclusiveMaximum = getUpperBound(
-        jsonSchema.exclusiveMaximum,
-        valibotAction.requirement as number
-      );
       break;
     }
 

@@ -562,13 +562,16 @@ describe('convertAction', () => {
     ).toStrictEqual({ type: 'string' });
   });
 
-  test('should throw error for gt value action with openapi-3.0', () => {
-    const error = 'The "gt_value" action is not supported for OpenAPI 3.0.';
-    expect(() =>
+  test('should convert gt value action for openapi-3.0', () => {
+    expect(
       convertAction({ type: 'number' }, v.gtValue<v.ValueInput, 3>(3), {
         target: 'openapi-3.0',
       })
-    ).toThrowError(error);
+    ).toStrictEqual({
+      type: 'number',
+      minimum: 3,
+      exclusiveMinimum: true,
+    });
   });
 
   test('should convert includes action', () => {
@@ -813,13 +816,16 @@ describe('convertAction', () => {
     ).toStrictEqual({ type: 'string' });
   });
 
-  test('should throw error for lt value action with openapi-3.0', () => {
-    const error = 'The "lt_value" action is not supported for OpenAPI 3.0.';
-    expect(() =>
+  test('should convert lt value action for openapi-3.0', () => {
+    expect(
       convertAction({ type: 'number' }, v.ltValue<v.ValueInput, 10>(10), {
         target: 'openapi-3.0',
       })
-    ).toThrowError(error);
+    ).toStrictEqual({
+      type: 'number',
+      maximum: 10,
+      exclusiveMaximum: true,
+    });
   });
 
   test('should convert max entries action', () => {
