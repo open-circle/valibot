@@ -840,6 +840,13 @@ describe('convertAction', () => {
         { target: 'openapi-3.0' }
       )
     ).toStrictEqual({ type: 'number', maximum: 5 });
+    expect(
+      convertAction(
+        { type: 'number', maximum: 20 },
+        v.ltValue<v.ValueInput, 10>(10),
+        { target: 'openapi-3.0' }
+      )
+    ).toStrictEqual({ type: 'number', maximum: 10, exclusiveMaximum: true });
   });
 
   test('should convert max entries action', () => {
