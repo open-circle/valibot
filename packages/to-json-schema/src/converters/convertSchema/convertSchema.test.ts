@@ -821,7 +821,7 @@ describe('convertSchema', () => {
       });
     });
 
-    test('should wrap $ref in allOf for nullable openapi-3.0', () => {
+    test('should union $ref with null for nullable openapi-3.0', () => {
       expect(
         convertSchema(
           {},
@@ -830,8 +830,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        allOf: [{ $ref: '#/$defs/0' }],
-        nullable: true,
+        anyOf: [{ $ref: '#/$defs/0' }, { enum: [null] }],
       });
     });
 

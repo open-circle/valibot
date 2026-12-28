@@ -483,7 +483,9 @@ export function convertSchema(
           context
         );
         if (innerSchema.$ref) {
-          jsonSchema.allOf = [innerSchema];
+          // `nullable` does not reach through a $ref in OpenAPI 3.0, so
+          // express nullability as a union with the null schema instead.
+          jsonSchema.anyOf = [innerSchema, { enum: [null] }];
         } else {
           Object.assign(jsonSchema, innerSchema);
           if (
@@ -492,8 +494,8 @@ export function convertSchema(
           ) {
             jsonSchema.enum = [...jsonSchema.enum, null];
           }
+          jsonSchema.nullable = true;
         }
-        jsonSchema.nullable = true;
 
         // Otherwise, use union of wrapped schema and null
       } else {
