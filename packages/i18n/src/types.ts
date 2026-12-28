@@ -22,6 +22,7 @@ export interface Language {
     | 'ja'
     | 'ko'
     | 'kr'
+    | 'ky'
     | 'mn'
     | 'nb'
     | 'nl'

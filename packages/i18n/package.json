@@ -58,6 +58,7 @@
     "ja",
     "ko",
     "kr",
+    "ky",
     "mn",
     "nb",
     "nl",
@@ -406,6 +407,26 @@
       "require": {
         "types": "./kr/*.d.cts",
         "default": "./kr/*.cjs"
+      }
+    },
+    "./ky": {
+      "import": {
+        "types": "./ky/index.d.mts",
+        "default": "./ky/index.mjs"
+      },
+      "require": {
+        "types": "./ky/index.d.cts",
+        "default": "./ky/index.cjs"
+      }
+    },
+    "./ky/*": {
+      "import": {
+        "types": "./ky/*.d.mts",
+        "default": "./ky/*.mjs"
+      },
+      "require": {
+        "types": "./ky/*.d.cts",
+        "default": "./ky/*.cjs"
       }
     },
     "./mn": {

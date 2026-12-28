@@ -27,6 +27,7 @@ Valibot ships English messages by default, so this package publishes translated 
 | Japanese (ja)          | [#431][pr-431-url]   | ✅     |
 | Kinyarwanda (rw)       | [#1489][pr-1489-url] | ✅     |
 | Korean (ko)            | [#1306][pr-1306-url] | ✅     |
+| Kyrgyz (ky)            | [#1907][pr-1907-url] | ✅     |
 | Mongolian (mn)         | [#1224][pr-1224-url] | ✅     |
 | Norwegian (nb)         | [#439][pr-439-url]   | ✅     |
 | Norwegian Nynorsk (nn) | [#1512][pr-1512-url] | ✅     |
@@ -78,6 +79,7 @@ The deprecated `kr` submodule remains available as an alias of `ko` for compatib
 [pr-1452-url]: https://github.com/open-circle/valibot/pull/1452
 [pr-1489-url]: https://github.com/open-circle/valibot/pull/1489
 [pr-1512-url]: https://github.com/open-circle/valibot/pull/1512
+[pr-1907-url]: https://github.com/open-circle/valibot/pull/1907
 
 ## Getting started
 
