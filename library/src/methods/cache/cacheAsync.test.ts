@@ -512,6 +512,7 @@ describe('cacheAsync', () => {
 
   test('should keep reference of derived schema for specific messages', async () => {
     setSpecificMessage(object, 'object specific message');
+    setSpecificMessage(objectAsync, 'objectAsync specific message');
     try {
       const dataset = await partialAsync(
         cacheAsync(object({ name: string() }))
@@ -519,6 +520,24 @@ describe('cacheAsync', () => {
       expect(dataset.issues?.[0].message).toBe('object specific message');
     } finally {
       deleteSpecificMessage(object);
+      deleteSpecificMessage(objectAsync);
+    }
+  });
+
+  test('should not use async variant reference if derived schema has none', async () => {
+    setSpecificMessage(objectAsync, 'objectAsync specific message');
+    try {
+      const dataset = await partialAsync(
+        cacheAsync({
+          ...object({ name: string() }),
+          reference: undefined,
+        } as unknown as ReturnType<typeof object>)
+      )['~run']({ value: 123 }, {});
+      expect(dataset.issues?.[0].message).toBe(
+        'Invalid type: Expected Object but received 123'
+      );
+    } finally {
+      deleteSpecificMessage(objectAsync);
     }
   });
 });

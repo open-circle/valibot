@@ -136,10 +136,10 @@ export function _getAsyncObjectSchema(
           : objectAsync(derived.entries!, derived.message);
   // Hint: Keep the derived schema's reference so specific messages registered
   // for the sync schema (e.g. `object`) are used instead of the async
-  // variant's reference (e.g. `objectAsync`). The only consumer of
-  // `reference` in a run is the specific-message lookup in `_addIssue`.
-  if (derived.reference) {
-    (asyncSchema as { reference: unknown }).reference = derived.reference;
-  }
+  // variant's reference (e.g. `objectAsync`). Assign it unconditionally so a
+  // derived schema without a reference does not pick up the async variant's
+  // specific message either. The only consumer of `reference` in a run is
+  // the specific-message lookup in `_addIssue`.
+  (asyncSchema as { reference: unknown }).reference = derived.reference;
   return asyncSchema;
 }
