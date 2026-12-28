@@ -24,7 +24,7 @@ export function message<
   return _standardSchema({
     ...schema,
     '~run'(dataset, config) {
-      return schema['~run'](dataset, { ...config, message: message_ });
+      return schema['~run'].call(this, dataset, { ...config, message: message_ });
     },
   });
 }

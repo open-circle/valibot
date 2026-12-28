@@ -153,7 +153,7 @@ export function cacheAsync(
       let promise = activeRuns?.get(key);
       if (!promise) {
         activeRuns ??= new Map();
-        promise = Promise.resolve(schema['~run'](dataset, runConfig));
+        promise = Promise.resolve(schema['~run'].call(this, dataset, runConfig));
         activeRuns.set(key, promise);
       }
 

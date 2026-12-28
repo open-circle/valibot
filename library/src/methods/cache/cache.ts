@@ -93,7 +93,7 @@ export function cache(
       if (!outputDataset) {
         this.cache.set(
           key,
-          (outputDataset = schema['~run'](dataset, runConfig))
+          (outputDataset = schema['~run'].call(this, dataset, runConfig))
         );
       }
       // Hint: We clone the dataset before returning it so downstream pipe items

@@ -24,7 +24,7 @@ export function config<
   return _standardSchema({
     ...schema,
     '~run'(dataset, config_) {
-      return schema['~run'](dataset, { ...config_, ...config });
+      return schema['~run'].call(this, dataset, { ...config_, ...config });
     },
   });
 }
