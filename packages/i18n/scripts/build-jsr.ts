@@ -38,6 +38,9 @@ import vi from '../src/vi';
 import zhCN from '../src/zh-CN';
 import zhTW from '../src/zh-TW';
 
+// Pin all generated modules to the same Valibot release.
+const valibotVersion: string = '1.6.0';
+
 // Create languages array
 // Note: The language file `en` does not need to be added as the default
 // messages of Valibot are already in English
@@ -129,7 +132,7 @@ for (const language of languages) {
   fs.writeFileSync(
     path.join(language.code, 'schema.ts'),
     `
-import { setSchemaMessage } from "jsr:@valibot/valibot@1.6.0";
+import { setSchemaMessage } from "jsr:@valibot/valibot@${valibotVersion}";
 
 setSchemaMessage(
   ${language.schema.toString()},
@@ -140,6 +143,11 @@ setSchemaMessage(
 
   // Create submodules for specific messages
   for (const [reference, message] of Object.entries(language.specific)) {
+    // The pinned release does not export rfcTime yet.
+    if (reference === 'rfcTime' && valibotVersion === '1.6.0') {
+      continue;
+    }
+
     // Add file to exports
     exports[`./${language.code}/${reference}`] =
       `./${language.code}/${reference}.ts`;
@@ -151,7 +159,7 @@ setSchemaMessage(
     fs.writeFileSync(
       path.join(language.code, `${reference}.ts`),
       `
-import { setSpecificMessage, ${reference} } from "jsr:@valibot/valibot@1.6.0";
+import { setSpecificMessage, ${reference} } from "jsr:@valibot/valibot@${valibotVersion}";
 
 setSpecificMessage(
   ${reference},

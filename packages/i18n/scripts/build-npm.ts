@@ -218,12 +218,20 @@ var import_valibot = require("valibot");
       `var import_${reference} = require("@valibot/i18n/${language.code}/${reference}");`
     );
 
+    // Valibot 1.6.0 satisfies the peer dependency but lacks rfcTime.
+    // A named import would prevent the whole language from loading.
+    const optional = reference === 'rfcTime';
+    const moduleImport = optional
+      ? `import * as v from "valibot";
+const { setSpecificMessage, rfcTime } = v;`
+      : `import { setSpecificMessage, ${reference} } from "valibot";`;
+
     // Write ${reference}.mjs file
     fs.writeFileSync(
       path.join(language.code, `${reference}.mjs`),
       `
-import { setSpecificMessage, ${reference} } from "valibot";
-setSpecificMessage(
+${moduleImport}
+${optional ? 'if (rfcTime) ' : ''}setSpecificMessage(
   ${reference},
   ${message.toString()},
   "${language.code}"
@@ -237,7 +245,7 @@ setSpecificMessage(
       `
 "use strict";
 var import_valibot = require("valibot");
-(0, import_valibot.setSpecificMessage)(
+${optional ? 'if (import_valibot.rfcTime) ' : ''}(0, import_valibot.setSpecificMessage)(
   import_valibot.${reference},
   ${message.toString()},
   "${language.code}"
