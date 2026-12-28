@@ -123,14 +123,66 @@ function flattenPipe(pipe: Pipe): Pipe {
   );
 }
 
+const IDENTITY_TRANSFORMATIONS = new Set([
+  'brand',
+  'flavor',
+  'guard',
+  'readonly',
+]);
+
 /**
  * Checks whether a schema has a value-changing transformation.
  */
 function hasTransformation(schema: SchemaOrPipe): boolean {
-  return (
-    'pipe' in schema &&
-    flattenPipe(schema.pipe).some((item) => item.kind === 'transformation')
-  );
+  if ('pipe' in schema) {
+    return flattenPipe(schema.pipe).some((item) =>
+      item.kind === 'schema'
+        ? hasTransformation(item)
+        : item.kind === 'transformation' &&
+          !IDENTITY_TRANSFORMATIONS.has(item.type)
+    );
+  }
+  switch (schema.type) {
+    case 'array':
+      return hasTransformation(schema.item as SchemaOrPipe);
+    case 'object':
+    case 'loose_object':
+    case 'strict_object':
+    case 'object_with_rest':
+      return (
+        Object.values(schema.entries).some((entry) =>
+          hasTransformation(entry as SchemaOrPipe)
+        ) ||
+        ('rest' in schema && hasTransformation(schema.rest as SchemaOrPipe))
+      );
+    case 'tuple':
+    case 'loose_tuple':
+    case 'strict_tuple':
+    case 'tuple_with_rest':
+      return (
+        schema.items.some((item) => hasTransformation(item as SchemaOrPipe)) ||
+        ('rest' in schema && hasTransformation(schema.rest as SchemaOrPipe))
+      );
+    case 'record':
+      return (
+        hasTransformation(schema.key as SchemaOrPipe) ||
+        hasTransformation(schema.value as SchemaOrPipe)
+      );
+    case 'nullable':
+    case 'nullish':
+    case 'exact_optional':
+    case 'optional':
+    case 'undefinedable':
+      return hasTransformation(schema.wrapped as SchemaOrPipe);
+    case 'intersect':
+    case 'union':
+    case 'variant':
+      return schema.options.some((option) =>
+        hasTransformation(option as SchemaOrPipe)
+      );
+    default:
+      return false;
+  }
 }
 
 /**
@@ -509,17 +561,19 @@ export function convertSchema(
       }
 
       // Add default value to JSON Schema, if available
+      const defaultValue =
+        typeof valibotSchema.default === 'function'
+          ? valibotSchema.default()
+          : valibotSchema.default;
       if (
-        valibotSchema.default !== undefined &&
+        defaultValue !== undefined &&
         !(
           config?.typeMode === 'output' &&
+          defaultValue !== null &&
           hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
         )
       ) {
-        jsonSchema.default =
-          typeof valibotSchema.default === 'function'
-            ? valibotSchema.default()
-            : valibotSchema.default;
+        jsonSchema.default = defaultValue;
       }
 
       break;
@@ -537,17 +591,19 @@ export function convertSchema(
       );
 
       // Add default value to JSON Schema, if available
+      const defaultValue =
+        typeof valibotSchema.default === 'function'
+          ? valibotSchema.default()
+          : valibotSchema.default;
       if (
-        valibotSchema.default !== undefined &&
+        defaultValue !== undefined &&
         !(
           config?.typeMode === 'output' &&
+          defaultValue !== null &&
           hasTransformation(valibotSchema.wrapped as SchemaOrPipe)
         )
       ) {
-        jsonSchema.default =
-          typeof valibotSchema.default === 'function'
-            ? valibotSchema.default()
-            : valibotSchema.default;
+        jsonSchema.default = defaultValue;
       }
 
       break;
