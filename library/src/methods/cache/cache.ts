@@ -93,12 +93,16 @@ export function cache(
     }
     return `${id}|`;
   };
-  return _standardSchema({
+  let wrapper: SchemaWithCache<
+    BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+    CacheConfig | undefined
+  >;
+  wrapper = _standardSchema({
     ...schema,
     cacheConfig: config,
     cache: new _LruCache(config),
     '~run'(dataset, runConfig) {
-      const key = `${getViewKey(this)}${this.cache.key(dataset.value, runConfig)}`;
+      const key = `${this === wrapper ? '' : `${getViewKey(this)}|`}${this.cache.key(dataset.value, runConfig)}`;
       let outputDataset = this.cache.get(key);
       if (!outputDataset) {
         this.cache.set(
@@ -111,4 +115,5 @@ export function cache(
       return _cloneDataset(outputDataset);
     },
   });
+  return wrapper;
 }

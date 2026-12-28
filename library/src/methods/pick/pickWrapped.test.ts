@@ -83,3 +83,15 @@ describe('wrapper regressions', () => {
     expect(asyncResult.success && asyncResult.output).toBe('inner');
   });
 });
+
+describe('public cache key compatibility', () => {
+  test('keeps cache.key usable with cache.get on the base schema', () => {
+    const Cached = v.cache(v.object({ name: v.string() }));
+    const input = { name: 'user1' };
+    const key = Cached.cache.key(input);
+
+    expect(Cached.cache.get(key)).toBeUndefined();
+    v.safeParse(Cached, input);
+    expect(Cached.cache.get(key)).toBeDefined();
+  });
+});

@@ -142,14 +142,19 @@ export function cacheAsync(
     }
     return `${id}|`;
   };
-  return _standardSchema({
+  let wrapper: SchemaWithCacheAsync<
+    | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+    | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
+    CacheConfig | undefined
+  >;
+  wrapper = _standardSchema({
     ...schema,
     async: true,
     cacheConfig: config,
     cache: new _LruCache(config),
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
-      const key = `${getViewKey(this)}${this.cache.key(dataset.value, runConfig)}`;
+      const key = `${this === wrapper ? '' : `${getViewKey(this)}|`}${this.cache.key(dataset.value, runConfig)}`;
 
       // Check and return cached output if exists
       const cached = this.cache.get(key);
@@ -181,4 +186,5 @@ export function cacheAsync(
       }
     },
   });
+  return wrapper;
 }
