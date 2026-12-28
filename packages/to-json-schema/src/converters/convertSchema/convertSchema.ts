@@ -566,9 +566,9 @@ export function convertSchema(
       }
       if (options.length === 0) {
         jsonSchema.not = {};
-        break;
+      } else {
+        jsonSchema.enum = options as (number | string)[];
       }
-      jsonSchema.enum = options as (number | string)[];
       if (options.every((option) => typeof option === 'string')) {
         jsonSchema.type = 'string';
       } else if (options.every((option) => typeof option === 'number')) {

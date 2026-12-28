@@ -14,7 +14,17 @@ describe('empty picklist', () => {
           target ? { target } : undefined,
           createContext()
         )
-      ).toStrictEqual({ not: {} });
+      ).toStrictEqual({ type: 'string', not: {} });
     }
   );
+
+  test('keeps supported pipeline actions convertible', () => {
+    const result = convertSchema(
+      {},
+      v.pipe(v.picklist([]), v.minLength(1)),
+      undefined,
+      createContext()
+    );
+    expect(result).toMatchObject({ type: 'string', not: {}, minLength: 1 });
+  });
 });
