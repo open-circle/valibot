@@ -13,6 +13,10 @@ import type {
   UnknownDataset,
 } from '../../types/index.ts';
 import { _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+} from '../_asyncDerived/index.ts';
 import { getFallback } from '../getFallback/index.ts';
 
 /**
@@ -105,11 +109,43 @@ export function fallbackAsync(
     fallback,
     async: true,
     async '~run'(dataset, config) {
-      const outputDataset = await schema['~run'](dataset, config);
+      // Hint: Derived schemas (e.g. via partialAsync or requiredAsync) can
+      // contain async entries even if the wrapped schema is sync. In this
+      // case, we run the async variant of the object schema with the derived
+      // entries so that entry values are not lost.
+      const asyncSchema =
+        !schema.async && !_handlesAsyncDerived(schema)
+          ? _getAsyncObjectSchema(this)
+          : undefined;
+      let outputDataset = await (asyncSchema
+        ? asyncSchema['~run'](dataset, config)
+        : (
+            schema['~run'] as (
+              ...args: Parameters<(typeof schema)['~run']>
+            ) => ReturnType<(typeof schema)['~run']>
+          ).call(this, dataset, config));
+      // Hint: If the wrapped sync schema has a fallback, we return it
+      // instead of the issues of the async object schema.
+      if (
+        asyncSchema &&
+        outputDataset.issues &&
+        (schema as { fallback?: unknown }).fallback !== undefined
+      ) {
+        outputDataset = {
+          typed: true,
+          value: await getFallback(schema, outputDataset, config),
+        };
+      }
       return outputDataset.issues
         ? {
             typed: true,
-            value: await getFallback(this, outputDataset, config),
+            // Hint: Use the fallback of this layer instead of `this.fallback`
+            // so nested fallback schemas return the inner fallback value.
+            value: await getFallback(
+              { ...this, fallback },
+              outputDataset,
+              config
+            ),
           }
         : outputDataset;
     },

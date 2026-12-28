@@ -8,6 +8,11 @@ import type {
   OutputDataset,
 } from '../../types/index.ts';
 import { _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+  _registerAsyncDerived,
+} from '../_asyncDerived/index.ts';
 import { getFallback } from '../getFallback/index.ts';
 
 /**
@@ -51,14 +56,45 @@ export function fallback<
   schema: TSchema,
   fallback: TFallback
 ): SchemaWithFallback<TSchema, TFallback> {
-  return _standardSchema({
-    ...schema,
-    fallback,
-    '~run'(dataset, config) {
-      const outputDataset = schema['~run'](dataset, config);
-      return outputDataset.issues
-        ? { typed: true, value: getFallback(this, outputDataset, config) }
-        : outputDataset;
-    },
-  });
+  return _registerAsyncDerived(
+    _standardSchema({
+      ...schema,
+      fallback,
+      '~run'(dataset, config) {
+        // Hint: Derived schemas (e.g. via partialAsync) can contain async
+        // entries even if the wrapped schema is sync. Delegate to wrappers
+        // that handle this themselves, or run the async variant of the
+        // object schema, so nested fallbacks return the inner value.
+        const asyncSchema = _getAsyncObjectSchema(this);
+        if (asyncSchema) {
+          return Promise.resolve(
+            _handlesAsyncDerived(schema)
+              ? schema['~run'].call(this, dataset, config)
+              : asyncSchema['~run'](dataset, config)
+          ).then((outputDataset) =>
+            outputDataset.issues
+              ? {
+                  typed: true as const,
+                  value: getFallback(
+                    { ...this, fallback },
+                    outputDataset,
+                    config
+                  ),
+                }
+              : outputDataset
+          ) as ReturnType<(typeof schema)['~run']>;
+        }
+        const outputDataset = schema['~run'].call(this, dataset, config);
+        return outputDataset.issues
+          ? {
+              typed: true,
+              // Hint: Use the fallback of this layer instead of
+              // `this.fallback` so nested fallback schemas return the inner
+              // fallback value.
+              value: getFallback({ ...this, fallback }, outputDataset, config),
+            }
+          : outputDataset;
+      },
+    })
+  );
 }

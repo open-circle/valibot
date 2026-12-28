@@ -14,6 +14,11 @@ import type {
   UnknownDataset,
 } from '../../types/index.ts';
 import { _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+  _registerAsyncDerived,
+} from '../_asyncDerived/index.ts';
 
 /**
  * Schema with pipe type.
@@ -2487,38 +2492,82 @@ export function pipe<
 >(
   ...pipe: [TSchema, ...TItems]
 ): SchemaWithPipe<readonly [TSchema, ...TItems]> {
-  return _standardSchema({
-    ...pipe[0],
-    pipe,
-    '~run'(dataset, config) {
-      // Execute pipeline items in sequence
-      for (const item of pipe) {
-        // Exclude metadata items from execution
-        if (item.kind !== 'metadata') {
-          // Mark dataset as untyped and break pipe if there are issues and pipe
-          // item is schema or transformation
-          if (
-            dataset.issues &&
-            (item.kind === 'schema' || item.kind === 'transformation')
-          ) {
-            dataset.typed = false;
-            break;
-          }
-
-          // Continue pipe execution if there is no reason to abort early
-          if (
-            !dataset.issues ||
-            (!config.abortEarly && !config.abortPipeEarly)
-          ) {
-            // @ts-expect-error
-            dataset = item['~run'](dataset, config);
-          }
+  return _registerAsyncDerived(
+    _standardSchema({
+      ...pipe[0],
+      pipe,
+      '~run'(dataset, config) {
+        // Hint: Derived schemas (e.g. via partialAsync) can contain async
+        // entries even if the first pipe item is sync. Run the async variant
+        // of the object schema, or delegate to a first item that handles
+        // this itself, and then continue with the remaining pipe items so
+        // pipe actions are not skipped.
+        const asyncSchema = dataset.issues
+          ? undefined
+          : _getAsyncObjectSchema(this);
+        if (asyncSchema) {
+          return Promise.resolve(
+            _handlesAsyncDerived(pipe[0])
+              ? pipe[0]['~run'].call(this, dataset, config)
+              : asyncSchema['~run'](dataset, config)
+          ).then((outputDataset) =>
+            _runPipeItems(pipe, 1, outputDataset, config)
+          ) as ReturnType<(typeof pipe)[0]['~run']>;
         }
+        return _runPipeItems(pipe, 0, dataset, config, this);
+      },
+    })
+  );
+}
+
+/**
+ * Executes pipe items in sequence starting at the given index.
+ *
+ * @param pipe The pipe items.
+ * @param startIndex The index to start at.
+ * @param dataset The input dataset.
+ * @param config The configuration.
+ * @param receiver The derived schema to bind the first item to, so derived
+ * entries are respected.
+ *
+ * @returns The output dataset.
+ *
+ * @internal
+ */
+function _runPipeItems(
+  pipe: readonly PipeItem<unknown, unknown, BaseIssue<unknown>>[],
+  startIndex: number,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dataset: any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  config: any,
+  receiver?: unknown
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
+  for (let index = startIndex; index < pipe.length; index++) {
+    const item = pipe[index];
+    // Exclude metadata items from execution
+    if (item.kind !== 'metadata') {
+      // Mark dataset as untyped and break pipe if there are issues and pipe
+      // item is schema or transformation
+      if (
+        dataset.issues &&
+        (item.kind === 'schema' || item.kind === 'transformation')
+      ) {
+        dataset.typed = false;
+        break;
       }
 
-      // Return output dataset
-      // @ts-expect-error
-      return dataset as OutputDataset<unknown, BaseIssue<unknown>>;
-    },
-  });
+      // Continue pipe execution if there is no reason to abort early
+      if (!dataset.issues || (!config.abortEarly && !config.abortPipeEarly)) {
+        dataset =
+          index === 0 && receiver
+            ? item['~run'].call(receiver, dataset, config)
+            : item['~run'](dataset, config);
+      }
+    }
+  }
+
+  // Return output dataset
+  return dataset;
 }

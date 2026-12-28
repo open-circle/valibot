@@ -17,6 +17,11 @@ import type {
   UnknownDataset,
 } from '../../types/index.ts';
 import { _standardSchema } from '../../utils/index.ts';
+import {
+  _getAsyncObjectSchema,
+  _handlesAsyncDerived,
+  _registerAsyncDerived,
+} from '../_asyncDerived/index.ts';
 
 /**
  * Schema with pipe async type.
@@ -3079,43 +3084,65 @@ export function pipeAsync<
     | PipeItemAsync<unknown, unknown, BaseIssue<unknown>>
   )[],
 >(...pipe: [TSchema, ...TItems]): unknown {
-  return _standardSchema<
-    BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>> & {
-      readonly pipe: Readonly<typeof pipe>;
-    }
-  >({
-    ...pipe[0],
-    pipe,
-    async: true,
-    async '~run'(dataset, config) {
-      // Execute pipeline items in sequence
-      for (const item of pipe) {
-        // Exclude metadata items from execution
-        if (item.kind !== 'metadata') {
-          // Mark dataset as untyped and break pipe if there are issues and pipe
-          // item is schema or transformation
-          if (
-            dataset.issues &&
-            (item.kind === 'schema' || item.kind === 'transformation')
-          ) {
-            dataset.typed = false;
-            break;
-          }
+  return _registerAsyncDerived(
+    _standardSchema<
+      BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>> & {
+        readonly pipe: Readonly<typeof pipe>;
+      }
+    >({
+      ...pipe[0],
+      pipe,
+      async: true,
+      async '~run'(dataset, config) {
+        // Hint: Derived schemas (e.g. via partialAsync) can contain async
+        // entries even if the first pipe item is sync. Run the async variant
+        // of the object schema, or delegate to a first item that handles
+        // this itself, and then continue with the remaining pipe items so
+        // pipe actions are not skipped.
+        const asyncSchema = dataset.issues
+          ? undefined
+          : _getAsyncObjectSchema(this);
+        let startIndex = 0;
+        if (asyncSchema) {
+          // @ts-expect-error
+          dataset = await (_handlesAsyncDerived(pipe[0]) || pipe[0].async
+            ? // @ts-expect-error
+              pipe[0]['~run'].call(this, dataset, config)
+            : asyncSchema['~run'](dataset, config));
+          startIndex = 1;
+        }
+        // Execute pipeline items in sequence
+        for (let index = startIndex; index < pipe.length; index++) {
+          const item = pipe[index];
+          // Exclude metadata items from execution
+          if (item.kind !== 'metadata') {
+            // Mark dataset as untyped and break pipe if there are issues and
+            // pipe item is schema or transformation
+            if (
+              dataset.issues &&
+              (item.kind === 'schema' || item.kind === 'transformation')
+            ) {
+              dataset.typed = false;
+              break;
+            }
 
-          // Continue pipe execution if there is no reason to abort early
-          if (
-            !dataset.issues ||
-            (!config.abortEarly && !config.abortPipeEarly)
-          ) {
-            // @ts-expect-error
-            dataset = await item['~run'](dataset, config);
+            // Continue pipe execution if there is no reason to abort early
+            if (
+              !dataset.issues ||
+              (!config.abortEarly && !config.abortPipeEarly)
+            ) {
+              dataset = await (index === 0
+                ? Reflect.apply(item['~run'], this, [dataset, config])
+                : // @ts-expect-error
+                  item['~run'](dataset, config));
+            }
           }
         }
-      }
 
-      // Return output dataset
-      // @ts-expect-error
-      return dataset as OutputDataset<unknown, BaseIssue<unknown>>;
-    },
-  });
+        // Return output dataset
+        // @ts-expect-error
+        return dataset as OutputDataset<unknown, BaseIssue<unknown>>;
+      },
+    })
+  );
 }
