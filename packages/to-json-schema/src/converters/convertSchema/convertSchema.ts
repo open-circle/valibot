@@ -410,6 +410,13 @@ export function convertSchema(
         }
       }
 
+      if (
+        config?.target === 'openapi-3.0' &&
+        jsonSchema.required.length === 0
+      ) {
+        delete jsonSchema.required;
+      }
+
       // Add additional properties depending on schema type
       if (valibotSchema.type === 'object_with_rest') {
         jsonSchema.additionalProperties = convertSchema(
