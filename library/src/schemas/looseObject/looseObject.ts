@@ -119,7 +119,9 @@ export function looseObject(
             const value: unknown = isKeyPresent
               ? // @ts-expect-error
                 input[key]
-              : getDefault(valueSchema);
+              : valueSchema.type === 'exact_optional'
+                ? getDefault(valueSchema, undefined, config)
+                : undefined;
             const valueDataset = valueSchema['~run']({ value }, config);
 
             // If there are issues, capture them
@@ -169,7 +171,7 @@ export function looseObject(
             // @ts-expect-error
           } else if (valueSchema.fallback !== undefined) {
             // @ts-expect-error
-            dataset.value[key] = getFallback(valueSchema);
+            dataset.value[key] = getFallback(valueSchema, undefined, config);
 
             // Otherwise, if key is missing and required, add issue
           } else if (
