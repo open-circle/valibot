@@ -28,14 +28,40 @@ describe('object defaults and fallbacks on omitted keys', () => {
     const DefaultObj = v.object({
       note: v.optional(v.string(), (_dataset, config) => String(config?.lang)),
     });
-    expect(v.parse(DefaultObj, {}, { lang: 'de' } as never)).toEqual({ note: 'de' });
+    expect(v.parse(DefaultObj, {}, { lang: 'de' } as never)).toEqual({
+      note: 'de',
+    });
 
     const FallbackObj = v.object({
-      note: v.fallback(
-        v.string(),
-        (_dataset, config) => String(config?.lang)
+      note: v.fallback(v.string(), (_dataset, config) => String(config?.lang)),
+    });
+    expect(v.parse(FallbackObj, {}, { lang: 'de' } as never)).toEqual({
+      note: 'de',
+    });
+  });
+});
+
+describe('async and exactOptional omitted-key defaults', () => {
+  test('calls async optional default once', async () => {
+    let calls = 0;
+    const AsyncObj = v.objectAsync({
+      note: v.optionalAsync(v.string(), async () => {
+        calls++;
+        return undefined;
+      }),
+    });
+    expect(await v.parseAsync(AsyncObj, {})).toEqual({ note: undefined });
+    expect(calls).toBe(1);
+  });
+
+  test('passes parse config to exactOptional omitted default', () => {
+    const ExactObj = v.object({
+      note: v.exactOptional(v.string(), (_dataset, config) =>
+        String(config?.lang)
       ),
     });
-    expect(v.parse(FallbackObj, {}, { lang: 'de' } as never)).toEqual({ note: 'de' });
+    expect(v.parse(ExactObj, {}, { lang: 'de' } as never)).toEqual({
+      note: 'de',
+    });
   });
 });
