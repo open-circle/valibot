@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Entrada inválida: Recebido ${issue.received}`,
     regex:             (issue) => `Formato inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
     rfcEmail:          (issue) => `Email inválido: Recebido ${issue.received}`,
+    rfcTime:           (issue) => `Hora inválida: Recebido ${issue.received}`,
     safeInteger:       (issue) => `Inteiro seguro inválido: Recebido ${issue.received}`,
     size:              (issue) => `Tamanho inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
     slug:              (issue) => `Slug inválido: Recebido ${issue.received}`,
@@ -111,7 +112,7 @@ const language: Language = {
     uuid:              (issue) => `UUID inválido: Recebido ${issue.received}`,
     value:             (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
     values:            (issue) => `Valor inválido: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
-    words:             (issue) => `Palavras inválidas: Recebido ${issue.received}`,
+    words:             (issue) => `Palavras inválidas: Esperado ${issue.expected}, porém foi recebido ${issue.received}`,
   },
 };
 

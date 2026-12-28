@@ -4,6 +4,7 @@ import {
   expectNoSchemaIssueAsync,
   expectSchemaIssueAsync,
 } from '../../vitest/index.ts';
+import { optional } from '../optional/index.ts';
 import { string, type StringIssue } from '../string/index.ts';
 import { arrayAsync, type ArraySchemaAsync } from './arrayAsync.ts';
 import type { ArrayIssue } from './types.ts';
@@ -57,6 +58,16 @@ describe('array', () => {
 
     test('for empty array', async () => {
       await expectNoSchemaIssueAsync(schema, [[]]);
+    });
+
+    test('for sparse array with item default', async () => {
+      const schema = arrayAsync(optional(string(), 'default'));
+      const input: string[] = [];
+      input[1] = 'foo';
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: true,
+        value: ['default', 'foo'],
+      });
     });
 
     test('for simple array', async () => {
@@ -165,6 +176,31 @@ describe('array', () => {
         },
       ],
     };
+
+    test('for sparse array with missing item', async () => {
+      const input: string[] = [];
+      input[1] = 'foo';
+      expect(await schema['~run']({ value: input }, {})).toStrictEqual({
+        typed: false,
+        value: [undefined, 'foo'],
+        issues: [
+          {
+            ...stringIssue,
+            input: undefined,
+            received: 'undefined',
+            path: [
+              {
+                type: 'array',
+                origin: 'value',
+                input,
+                key: 0,
+                value: undefined,
+              },
+            ],
+          },
+        ],
+      } satisfies FailureDataset<InferIssue<typeof schema>>);
+    });
 
     test('for wrong items', async () => {
       expect(

@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `إدخال غير صالح: القيمة المُدخلة ${issue.received}`,
     regex:             (issue) => `صيغة غير صالحة: القيمة المتوقّعة ${issue.expected} لكن القيمة المُدخلة ${issue.received}`,
     rfcEmail:          (issue) => `بريد إلكتروني غير صالح: القيمة المُدخلة ${issue.received}`,
+    rfcTime:           (issue) => `صيغة وقت غير صالحة: القيمة المُدخلة ${issue.received}`,
     safeInteger:       (issue) => `رقم كامل آمن غير صالح: القيمة المُدخلة ${issue.received}`,
     size:              (issue) => `حجم غير صالح: القيمة المتوقّعة ${issue.expected} لكن القيمة المُدخلة ${issue.received}`,
     slug:              (issue) => `معرّف slug غير صالح: القيمة المُدخلة ${issue.received}`,

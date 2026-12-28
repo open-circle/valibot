@@ -32,6 +32,8 @@ const Action = v.email<TInput, TMessage>(message);
 With `email` you can validate the formatting of a string. If the input is not an email, you can use `message` to customize the error message.
 
 > This validation action intentionally only validates common email addresses. If you are interested in an action that covers a broader subset of RFC 5322 addresses, please use the <Link href="../rfcEmail/">`rfcEmail`</Link> action instead.
+>
+> For example, both actions accept `jane.doe@example.com` and `jane+news@example.com`. Only `rfcEmail` accepts `o'connor@example.com`, `support#123@example.com`, and `bounce+jane=example.org@example.com`.
 
 ## Returns
 

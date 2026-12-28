@@ -66,6 +66,9 @@ export interface IsoTimeAction<
  *
  * Format: hh:mm
  *
+ * Hint: If you are interested in an action that validates a time with a UTC
+ * offset, please use the `rfcTime` action instead.
+ *
  * @returns An ISO time action.
  */
 export function isoTime<TInput extends string>(): IsoTimeAction<
@@ -77,6 +80,9 @@ export function isoTime<TInput extends string>(): IsoTimeAction<
  * Creates an [ISO time](https://en.wikipedia.org/wiki/ISO_8601) validation action.
  *
  * Format: hh:mm
+ *
+ * Hint: If you are interested in an action that validates a time with a UTC
+ * offset, please use the `rfcTime` action instead.
  *
  * @param message The error message.
  *

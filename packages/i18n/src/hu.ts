@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Érvénytelen bemenet: ${issue.received} kapott`,
     regex:             (issue) => `Érvénytelen formátum: ${issue.expected} várt, de ${issue.received} kapott`,
     rfcEmail:          (issue) => `Érvénytelen email: ${issue.received} kapott`,
+    rfcTime:           (issue) => `Érvénytelen idő: ${issue.received} kapott`,
     safeInteger:       (issue) => `Érvénytelen biztonságos egész szám: ${issue.received} kapott`,
     size:              (issue) => `Érvénytelen méret: ${issue.expected} várt, de ${issue.received} kapott`,
     slug:              (issue) => `Érvénytelen slug: ${issue.received} kapott`,

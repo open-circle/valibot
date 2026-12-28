@@ -7,7 +7,13 @@ import type {
   TransformAction,
 } from '../../actions/index.ts';
 import type { SchemaWithPipe } from '../../methods/index.ts';
-import type { InferInput, InferIssue, InferOutput } from '../../types/index.ts';
+import type {
+  ErrorMessage,
+  InferInput,
+  InferIssue,
+  InferOutput,
+  ObjectEntries,
+} from '../../types/index.ts';
 import type { AnySchema } from '../any/index.ts';
 import type { CustomIssue, CustomSchema } from '../custom/index.ts';
 import type { ExactOptionalSchema } from '../exactOptional/index.ts';
@@ -45,6 +51,30 @@ describe('object', () => {
       expectTypeOf(object(entries, () => 'message')).toEqualTypeOf<
         ObjectSchema<Entries, () => string>
       >();
+    });
+  });
+
+  // Hint: These tests fail if the generics of the schema interface are
+  // annotated as invariant with `in out` (see issue #1663)
+  describe('should be assignable to generic object schema', () => {
+    type GenericObjectSchema = ObjectSchema<
+      ObjectEntries,
+      ErrorMessage<ObjectIssue> | undefined
+    >;
+
+    test('with required entries', () => {
+      expectTypeOf<
+        ObjectSchema<{ key: StringSchema<undefined> }, undefined>
+      >().toExtend<GenericObjectSchema>();
+    });
+
+    test('with optional entries', () => {
+      expectTypeOf<
+        ObjectSchema<
+          { key: OptionalSchema<StringSchema<undefined>, undefined> },
+          undefined
+        >
+      >().toExtend<GenericObjectSchema>();
     });
   });
 

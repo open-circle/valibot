@@ -155,8 +155,13 @@ export function multipleOf(
     requirement,
     message,
     '~run'(dataset, config) {
-      // @ts-expect-error
-      if (dataset.typed && dataset.value % this.requirement != 0) {
+      // Hint: BigInt remainder throws a RangeError for a zero divisor
+      if (
+        dataset.typed &&
+        (this.requirement == 0 ||
+          // @ts-expect-error
+          dataset.value % this.requirement != 0)
+      ) {
         _addIssue(this, 'multiple', dataset, config);
       }
       return dataset;

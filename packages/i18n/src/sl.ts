@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Neveljaven vnos: Prejet ${issue.received}`,
     regex:             (issue) => `Neveljaven format: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`,
     rfcEmail:          (issue) => `Neveljaven e-poštni naslov: Prejet ${issue.received}`,
+    rfcTime:           (issue) => `Neveljaven čas: Prejet ${issue.received}`,
     safeInteger:       (issue) => `Neveljavno varno celo število: Prejeto ${issue.received}`,
     size:              (issue) => `Neveljaven velikost: Pričakovan ${issue.expected}, vendar prejet ${issue.received}`,
     slug:              (issue) => `Neveljaven slug: Prejet ${issue.received}`,

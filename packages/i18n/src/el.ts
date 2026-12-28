@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Λάθος είσοδος: Ήρθε ${issue.received}`,
     regex:             (issue) => `Λάθος μορφή: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
     rfcEmail:          (issue) => `Λάθος email: Ήρθε ${issue.received}`,
+    rfcTime:           (issue) => `Λάθος ώρα: Ήρθε ${issue.received}`,
     safeInteger:       (issue) => `Λάθος ασφαλής ακέραιος: Ήρθε ${issue.received}`,
     size:              (issue) => `Λάθος μέγεθος: Αναμενόταν ${issue.expected} αλλά ήρθε ${issue.received}`,
     slug:              (issue) => `Λάθος αναγνωριστικό: Ήρθε ${issue.received}`,

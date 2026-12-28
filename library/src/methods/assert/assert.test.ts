@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { transform } from '../../actions/index.ts';
 import { number, object, string } from '../../schemas/index.ts';
+import {
+  deleteGlobalConfig,
+  deleteGlobalMessage,
+  setGlobalConfig,
+  setGlobalMessage,
+} from '../../storages/index.ts';
 import { pipe } from '../pipe/index.ts';
 import { assert } from './assert.ts';
 
@@ -22,5 +28,13 @@ describe('assert', () => {
     expect(() => assert(string(), 123)).toThrowError();
     expect(() => assert(number(), 'foo')).toThrowError();
     expect(() => assert(object(entries), null)).toThrowError();
+  });
+
+  test('should respect global lang config', () => {
+    setGlobalConfig({ lang: 'de' });
+    setGlobalMessage('Custom message', 'de');
+    expect(() => assert(string(), 123)).toThrowError('Custom message');
+    deleteGlobalMessage('de');
+    deleteGlobalConfig();
   });
 });

@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Input tidak valid: Menerima ${issue.received}`,
     regex:             (issue) => `Format tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
     rfcEmail:          (issue) => `Email tidak valid: Menerima ${issue.received}`,
+    rfcTime:           (issue) => `Waktu tidak valid: Menerima ${issue.received}`,
     safeInteger:       (issue) => `Safe integer tidak valid: Menerima ${issue.received}`,
     size:              (issue) => `Ukuran tidak valid: Seharusnya ${issue.expected} tetapi menerima ${issue.received}`,
     slug:              (issue) => `Slug tidak valid: Menerima ${issue.received}`,

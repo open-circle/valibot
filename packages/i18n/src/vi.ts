@@ -95,6 +95,7 @@ const language: Language = {
     rawTransformAsync: (issue) => `Đầu vào không hợp lệ: Nhận được ${issue.received}`,
     regex:             (issue) => `Định dạng không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
     rfcEmail:          (issue) => `Email không hợp lệ: Nhận được ${issue.received}`,
+    rfcTime:           (issue) => `Giờ không hợp lệ: Nhận được ${issue.received}`,
     safeInteger:       (issue) => `Số nguyên an toàn không hợp lệ: Nhận được ${issue.received}`,
     size:              (issue) => `Kích cỡ không hợp lệ: Mong muốn ${issue.expected} nhưng nhận được ${issue.received}`,
     slug:              (issue) => `Slug không hợp lệ: Nhận được ${issue.received}`,
