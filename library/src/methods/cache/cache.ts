@@ -83,12 +83,22 @@ export function cache(
   BaseSchema<unknown, unknown, BaseIssue<unknown>>,
   CacheConfig | undefined
 > {
+  const viewIds = new WeakMap<object, number>();
+  let nextViewId = 0;
+  const getViewKey = (view: object): string => {
+    let id = viewIds.get(view);
+    if (!id) {
+      id = ++nextViewId;
+      viewIds.set(view, id);
+    }
+    return `${id}|`;
+  };
   return _standardSchema({
     ...schema,
     cacheConfig: config,
     cache: new _LruCache(config),
     '~run'(dataset, runConfig) {
-      const key = this.cache.key(dataset.value, runConfig);
+      const key = `${getViewKey(this)}${this.cache.key(dataset.value, runConfig)}`;
       let outputDataset = this.cache.get(key);
       if (!outputDataset) {
         this.cache.set(

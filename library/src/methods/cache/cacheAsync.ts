@@ -132,6 +132,16 @@ export function cacheAsync(
   let activeRuns:
     | Map<string, Promise<OutputDataset<unknown, BaseIssue<unknown>>>>
     | undefined;
+  const viewIds = new WeakMap<object, number>();
+  let nextViewId = 0;
+  const getViewKey = (view: object): string => {
+    let id = viewIds.get(view);
+    if (!id) {
+      id = ++nextViewId;
+      viewIds.set(view, id);
+    }
+    return `${id}|`;
+  };
   return _standardSchema({
     ...schema,
     async: true,
@@ -139,7 +149,7 @@ export function cacheAsync(
     cache: new _LruCache(config),
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
-      const key = this.cache.key(dataset.value, runConfig);
+      const key = `${getViewKey(this)}${this.cache.key(dataset.value, runConfig)}`;
 
       // Check and return cached output if exists
       const cached = this.cache.get(key);

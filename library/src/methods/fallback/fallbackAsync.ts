@@ -109,7 +109,11 @@ export function fallbackAsync(
       return outputDataset.issues
         ? {
             typed: true,
-            value: await getFallback(this, outputDataset, config),
+            value: await getFallback(
+              { ...this, fallback },
+              outputDataset,
+              config
+            ),
           }
         : outputDataset;
     },

@@ -43,3 +43,43 @@ describe('object schema derivation on wrapped schemas', () => {
     ).toBe(true);
   });
 });
+
+describe('wrapper regressions', () => {
+  test('keeps sync cache entries isolated per derived schema', () => {
+    const Cached = v.cache(v.object({ name: v.string(), age: v.number() }));
+    const Picked = v.pick(Cached, ['name']);
+    const input = { name: 'user1', age: 7 };
+
+    expect(v.safeParse(Picked, input).success).toBe(true);
+    const result = v.safeParse(Cached, input);
+    expect(result.success && result.output).toEqual({ name: 'user1', age: 7 });
+  });
+
+  test('keeps async cache pending runs isolated per derived schema', async () => {
+    const Cached = v.cacheAsync(v.object({ name: v.string(), age: v.number() }), {
+      maxSize: 0,
+    });
+    const Partial = v.partial(Cached);
+
+    const [partialResult, baseResult] = await Promise.all([
+      v.safeParseAsync(Partial, {}),
+      v.safeParseAsync(Cached, {}),
+    ]);
+
+    expect(partialResult.success).toBe(true);
+    expect(baseResult.success).toBe(false);
+  });
+
+  test('keeps the inner fallback value for nested wrappers', async () => {
+    const Nested = v.fallback(v.fallback(v.string(), 'inner'), 'outer');
+    const result = v.safeParse(Nested, 123);
+    expect(result.success && result.output).toBe('inner');
+
+    const NestedAsync = v.fallbackAsync(
+      v.fallbackAsync(v.string(), 'inner'),
+      async () => 'outer'
+    );
+    const asyncResult = await v.safeParseAsync(NestedAsync, 123);
+    expect(asyncResult.success && asyncResult.output).toBe('inner');
+  });
+});

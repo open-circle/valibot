@@ -57,7 +57,10 @@ export function fallback<
     '~run'(dataset, config) {
       const outputDataset = schema['~run'].call(this, dataset, config);
       return outputDataset.issues
-        ? { typed: true, value: getFallback(this, outputDataset, config) }
+        ? {
+            typed: true,
+            value: getFallback({ ...this, fallback }, outputDataset, config),
+          }
         : outputDataset;
     },
   });
