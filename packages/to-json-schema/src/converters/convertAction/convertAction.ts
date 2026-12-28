@@ -617,10 +617,17 @@ export function convertAction(
         );
         break;
       }
+      const previousMaximum = jsonSchema.maximum;
       jsonSchema.maximum = getUpperBound(
         jsonSchema.maximum,
         valibotAction.requirement as number
       );
+      if (
+        config?.target === 'openapi-3.0' &&
+        jsonSchema.maximum !== previousMaximum
+      ) {
+        delete jsonSchema.exclusiveMaximum;
+      }
       break;
     }
 
@@ -724,10 +731,17 @@ export function convertAction(
         );
         break;
       }
+      const previousMinimum = jsonSchema.minimum;
       jsonSchema.minimum = getLowerBound(
         jsonSchema.minimum,
         valibotAction.requirement as number
       );
+      if (
+        config?.target === 'openapi-3.0' &&
+        jsonSchema.minimum !== previousMinimum
+      ) {
+        delete jsonSchema.exclusiveMinimum;
+      }
       break;
     }
 
@@ -809,6 +823,8 @@ export function convertAction(
 
     case 'safe_integer': {
       jsonSchema.type = 'integer';
+      const previousMinimum = jsonSchema.minimum;
+      const previousMaximum = jsonSchema.maximum;
       jsonSchema.minimum = getLowerBound(
         jsonSchema.minimum,
         Number.MIN_SAFE_INTEGER
@@ -817,6 +833,14 @@ export function convertAction(
         jsonSchema.maximum,
         Number.MAX_SAFE_INTEGER
       );
+      if (config?.target === 'openapi-3.0') {
+        if (jsonSchema.minimum !== previousMinimum) {
+          delete jsonSchema.exclusiveMinimum;
+        }
+        if (jsonSchema.maximum !== previousMaximum) {
+          delete jsonSchema.exclusiveMaximum;
+        }
+      }
       break;
     }
 
