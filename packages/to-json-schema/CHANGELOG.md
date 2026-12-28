@@ -7,6 +7,7 @@ All notable changes to the library will be documented in this file.
 - Add support for `isoDateTimeSecond` action (pull request #1792)
 - Fix `isoDateTime` and `isoTime` actions to convert to a `pattern` instead of the `date-time` and `time` formats, which require seconds and a time zone (pull request #1792)
 - Add support for `rfcTime` action (pull request #1832)
+- Fix empty `enum` and `picklist` schemas to convert to an impossible schema instead of an empty enum (pull request #1772)
 
 ## v1.8.1 (December 04, 2026)
 
