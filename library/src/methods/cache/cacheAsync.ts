@@ -118,6 +118,8 @@ export function cacheAsync<
   config: TCacheConfig
 ): SchemaWithCacheAsync<TSchema, TCacheConfig>;
 
+let nextCacheAsyncId = 0;
+
 // @__NO_SIDE_EFFECTS__
 export function cacheAsync(
   schema:
@@ -132,6 +134,7 @@ export function cacheAsync(
   let activeRuns:
     | Map<string, Promise<OutputDataset<unknown, BaseIssue<unknown>>>>
     | undefined;
+  const cacheId = `a${++nextCacheAsyncId}`;
   const viewIds = new WeakMap<object, number>();
   let nextViewId = 0;
   const getViewKey = (view: object): string => {
@@ -154,7 +157,9 @@ export function cacheAsync(
     cache: new _LruCache(config),
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
-      const key = `${this === wrapper ? '' : `${getViewKey(this)}|`}${this.cache.key(dataset.value, runConfig)}`;
+      const baseKey = this.cache.key(dataset.value, runConfig);
+      const key =
+        this === wrapper ? baseKey : `${cacheId}:${getViewKey(this)}${baseKey}`;
 
       // Check and return cached output if exists
       const cached = this.cache.get(key);
@@ -168,7 +173,9 @@ export function cacheAsync(
       let promise = activeRuns?.get(key);
       if (!promise) {
         activeRuns ??= new Map();
-        promise = Promise.resolve(schema['~run'].call(this, dataset, runConfig));
+        promise = Promise.resolve(
+          schema['~run'].call(this, dataset, runConfig)
+        );
         activeRuns.set(key, promise);
       }
 

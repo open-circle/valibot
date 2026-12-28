@@ -75,6 +75,8 @@ export function cache<
   config: TCacheConfig
 ): SchemaWithCache<TSchema, TCacheConfig>;
 
+let nextCacheId = 0;
+
 // @__NO_SIDE_EFFECTS__
 export function cache(
   schema: BaseSchema<unknown, unknown, BaseIssue<unknown>>,
@@ -83,6 +85,7 @@ export function cache(
   BaseSchema<unknown, unknown, BaseIssue<unknown>>,
   CacheConfig | undefined
 > {
+  const cacheId = `s${++nextCacheId}`;
   const viewIds = new WeakMap<object, number>();
   let nextViewId = 0;
   const getViewKey = (view: object): string => {
@@ -102,7 +105,9 @@ export function cache(
     cacheConfig: config,
     cache: new _LruCache(config),
     '~run'(dataset, runConfig) {
-      const key = `${this === wrapper ? '' : `${getViewKey(this)}|`}${this.cache.key(dataset.value, runConfig)}`;
+      const baseKey = this.cache.key(dataset.value, runConfig);
+      const key =
+        this === wrapper ? baseKey : `${cacheId}:${getViewKey(this)}${baseKey}`;
       let outputDataset = this.cache.get(key);
       if (!outputDataset) {
         this.cache.set(

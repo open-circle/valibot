@@ -56,9 +56,12 @@ describe('wrapper regressions', () => {
   });
 
   test('keeps async cache pending runs isolated per derived schema', async () => {
-    const Cached = v.cacheAsync(v.object({ name: v.string(), age: v.number() }), {
-      maxSize: 0,
-    });
+    const Cached = v.cacheAsync(
+      v.object({ name: v.string(), age: v.number() }),
+      {
+        maxSize: 0,
+      }
+    );
     const Partial = v.partial(Cached);
 
     const [partialResult, baseResult] = await Promise.all([
@@ -93,5 +96,35 @@ describe('public cache key compatibility', () => {
     expect(Cached.cache.get(key)).toBeUndefined();
     v.safeParse(Cached, input);
     expect(Cached.cache.get(key)).toBeDefined();
+  });
+});
+
+describe('nested cache wrapper isolation', () => {
+  test('keeps sync nested cache layers isolated', () => {
+    const Inner = v.cache(v.string());
+    const C = v.cache(v.fallback(Inner, 'default'));
+    const W = v.config(C, {});
+
+    expect(v.safeParse(C, 123 as never)).toMatchObject({
+      success: true,
+      output: 'default',
+    });
+    expect(v.safeParse(W, 123 as never)).toMatchObject({
+      success: true,
+      output: 'default',
+    });
+  });
+
+  test('keeps async nested cache layers isolated', async () => {
+    const Inner = v.cacheAsync(v.string());
+    const C = v.cacheAsync(v.fallbackAsync(Inner, 'default'));
+    const W = v.config(C, {});
+    const [resultC, resultW] = await Promise.all([
+      v.safeParseAsync(C, 123 as never),
+      v.safeParseAsync(W, 123 as never),
+    ]);
+
+    expect(resultC).toMatchObject({ success: true, output: 'default' });
+    expect(resultW).toMatchObject({ success: true, output: 'default' });
   });
 });
