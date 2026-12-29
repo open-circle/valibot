@@ -882,4 +882,22 @@ describe('toJsonSchema', () => {
       toJsonSchema(v.pipe(v.literal('foo'), v.includes('foo')))
     ).toMatchObject({ const: 'foo', pattern: 'foo' });
   });
+
+  test('should convert includes action on string schemas without type', () => {
+    const literal = v.pipe(v.literal('foo'), v.includes('foo'));
+    expect(toJsonSchema(literal, { target: 'openapi-3.0' })).toMatchObject({
+      enum: ['foo'],
+      pattern: 'foo',
+    });
+    const union = v.pipe(
+      v.union([v.string(), v.literal('foo')]),
+      v.includes('foo')
+    );
+    expect(toJsonSchema(union)).toMatchObject({ pattern: 'foo' });
+    const lazy = v.pipe(
+      v.lazy(() => v.string()),
+      v.includes('foo')
+    );
+    expect(toJsonSchema(lazy)).toMatchObject({ pattern: 'foo' });
+  });
 });

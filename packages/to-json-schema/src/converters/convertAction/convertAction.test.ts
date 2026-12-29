@@ -615,11 +615,12 @@ describe('convertAction', () => {
 
   test('should throw error for includes action with invalid type', () => {
     const action = v.includes<string, 'foo'>('foo');
-    const error1 =
-      'The "includes" action is not supported on type "undefined".';
-    expect(() => convertAction({}, action, undefined)).toThrowError(error1);
+    const error1 = 'The "includes" action is not supported on type "number".';
     expect(() =>
-      convertAction({}, action, { errorMode: 'throw' })
+      convertAction({ type: 'number' }, action, undefined)
+    ).toThrowError(error1);
+    expect(() =>
+      convertAction({ type: 'number' }, action, { errorMode: 'throw' })
     ).toThrowError(error1);
     const error2 = 'The "includes" action is not supported on type "array".';
     expect(() =>
@@ -632,10 +633,12 @@ describe('convertAction', () => {
 
   test('should warn error for includes action with invalid type', () => {
     expect(
-      convertAction({}, v.includes<string, 'foo'>('foo'), { errorMode: 'warn' })
-    ).toStrictEqual({});
+      convertAction({ type: 'number' }, v.includes<string, 'foo'>('foo'), {
+        errorMode: 'warn',
+      })
+    ).toStrictEqual({ type: 'number' });
     expect(console.warn).toHaveBeenLastCalledWith(
-      'The "includes" action is not supported on type "undefined".'
+      'The "includes" action is not supported on type "number".'
     );
     expect(
       convertAction({ type: 'array' }, v.includes<string, 'foo'>('foo'), {
@@ -649,10 +652,10 @@ describe('convertAction', () => {
 
   test('should ignore error for includes action with invalid type', () => {
     expect(
-      convertAction({}, v.includes<string, 'foo'>('foo'), {
+      convertAction({ type: 'number' }, v.includes<string, 'foo'>('foo'), {
         errorMode: 'ignore',
       })
-    ).toStrictEqual({});
+    ).toStrictEqual({ type: 'number' });
     expect(
       convertAction({ type: 'array' }, v.includes<string, 'foo'>('foo'), {
         errorMode: 'ignore',

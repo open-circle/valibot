@@ -427,10 +427,11 @@ export function convertAction(
     }
 
     case 'includes': {
-      // Hint: Some string schemas, like string literals, have no `type`.
+      // Hint: Some string schemas, like literals, unions and references, have
+      // no `type`. So we only reject a known non-string type or requirement.
       if (
-        jsonSchema.type !== 'string' &&
-        (jsonSchema.type || typeof jsonSchema.const !== 'string')
+        (jsonSchema.type && jsonSchema.type !== 'string') ||
+        typeof valibotAction.requirement !== 'string'
       ) {
         errors = addError(
           errors,
