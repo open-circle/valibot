@@ -34,6 +34,18 @@ describe('required', () => {
     const schema1 = required(wrapped);
     const schema2 = required(wrapped, ['key1', 'key3']);
 
+    test('should match numeric keys without coercing other string keys', () => {
+      const schema = required(
+        object({ 1: optional(string()), '01': optional(string()) }),
+        [1]
+      );
+
+      const result = schema['~run']({ value: {} }, {});
+      expect(result.issues?.[0].path?.[0].key).toBe('1');
+      const other = schema['~run']({ value: { 1: 'value' } }, {});
+      expect(other.issues).toBeUndefined();
+    });
+
     describe('should return schema object', () => {
       const baseObjectSchema = {
         kind: 'schema',

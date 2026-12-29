@@ -33,6 +33,15 @@ describe('partial', () => {
     const schema1 = partial(wrapped);
     const schema2 = partial(wrapped, ['key1', 'key3']);
 
+    test('should match numeric keys without coercing other string keys', () => {
+      const schema = partial(object({ 1: string(), '01': string() }), [1]);
+
+      const result = schema['~run']({ value: { '01': 'value' } }, {});
+      expect(result.issues).toBeUndefined();
+      const other = schema['~run']({ value: {} }, {});
+      expect(other.issues?.[0].path?.[0].key).toBe('01');
+    });
+
     describe('should return schema object', () => {
       test('with undefined keys', () => {
         expect(schema1).toStrictEqual({

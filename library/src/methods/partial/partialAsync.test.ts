@@ -33,6 +33,18 @@ describe('partialAsync', () => {
     const schema1 = partialAsync(wrapped);
     const schema2 = partialAsync(wrapped, ['key1', 'key3']);
 
+    test('should match numeric keys without coercing other string keys', async () => {
+      const schema = partialAsync(
+        objectAsync({ 1: string(), '01': string() }),
+        [1]
+      );
+
+      const result = await schema['~run']({ value: { '01': 'value' } }, {});
+      expect(result.issues).toBeUndefined();
+      const other = await schema['~run']({ value: {} }, {});
+      expect(other.issues?.[0].path?.[0].key).toBe('01');
+    });
+
     describe('should return schema objectAsync', () => {
       test('with undefined keys', () => {
         expect(schema1).toStrictEqual({
