@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import type {
-  NumberIssue,
-  ObjectIssue,
-  StringIssue,
+import { pipeAsync, safeParseAsync } from '../../methods/index.ts';
+import {
+  array,
+  type NumberIssue,
+  object,
+  type ObjectIssue,
+  string,
+  type StringIssue,
 } from '../../schemas/index.ts';
 import type {
   FailureDataset,
@@ -17,6 +21,18 @@ import {
 import type { DeepPickN, PartialCheckIssue } from './types.ts';
 
 describe('partialCheckAsync', () => {
+  test('should skip a missing numeric object key in an array', async () => {
+    const schema = pipeAsync(
+      array(object({ 1: string() })),
+      partialCheckAsync([['$', 1]], async (input) =>
+        input.every((item) => item[1].trim() !== '')
+      )
+    );
+
+    const result = await safeParseAsync(schema, [{ 1: 'foo' }, {}]);
+    expect(result.issues).toMatchObject([{ type: 'object' }]);
+  });
+
   describe('should return action object', () => {
     // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
     type Input = { nested: { key1: number; key2: string; key3: boolean } };

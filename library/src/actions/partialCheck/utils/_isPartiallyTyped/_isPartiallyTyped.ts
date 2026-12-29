@@ -32,12 +32,11 @@ export function _isPartiallyTyped(
 
         // Mark data as typed if any path items of same index do not match
         for (let index = 0; index < bound; index++) {
-          if (
-            // @ts-expect-error
-            path[index] !== issue.path[index].key &&
-            // @ts-expect-error
-            (path[index] !== '$' || issue.path[index].type !== 'array')
-          ) {
+          const item = issue.path![index];
+          // Object schemas report numeric keys as strings in issue paths.
+          const key =
+            item.type === 'object' ? String(path[index]) : path[index];
+          if (key !== item.key && (key !== '$' || item.type !== 'array')) {
             typed = true;
             break;
           }

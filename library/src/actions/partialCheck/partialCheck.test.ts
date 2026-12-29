@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import type {
-  NumberIssue,
-  ObjectIssue,
-  StringIssue,
+import { pipe, safeParse } from '../../methods/index.ts';
+import {
+  type NumberIssue,
+  object,
+  type ObjectIssue,
+  string,
+  type StringIssue,
 } from '../../schemas/index.ts';
 import type {
   FailureDataset,
@@ -14,6 +17,21 @@ import { partialCheck, type PartialCheckAction } from './partialCheck.ts';
 import type { DeepPickN, PartialCheckIssue } from './types.ts';
 
 describe('partialCheck', () => {
+  test('should distinguish numeric object keys from similar string keys', () => {
+    const schema = pipe(
+      object({ 1: string(), '01': string() }),
+      partialCheck([[1]], (input) => input[1].trim() !== '')
+    );
+
+    expect(safeParse(schema, { 1: null, '01': 'foo' }).issues).toMatchObject([
+      { type: 'string' },
+    ]);
+    expect(safeParse(schema, { 1: '', '01': null }).issues).toMatchObject([
+      { type: 'string' },
+      { type: 'partial_check' },
+    ]);
+  });
+
   describe('should return action object', () => {
     // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
     type Input = { nested: { key1: number; key2: string; key3: boolean } };
