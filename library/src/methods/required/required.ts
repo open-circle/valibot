@@ -343,10 +343,14 @@ export function required(
     ObjectKeys<Schema>,
     ErrorMessage<NonOptionalIssue> | undefined
   > = {};
+  // Object enumeration returns string keys, including for numeric entries.
+  const selected =
+    keys &&
+    new Set(keys.map((key) => (typeof key === 'number' ? String(key) : key)));
   for (const key in schema.entries) {
     // @ts-expect-error
     entries[key] =
-      !keys || keys.includes(key)
+      !selected || selected.has(key)
         ? nonOptional(schema.entries[key], message)
         : schema.entries[key];
   }

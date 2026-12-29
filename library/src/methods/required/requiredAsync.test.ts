@@ -35,6 +35,29 @@ describe('requiredAsync', () => {
     const schema1 = requiredAsync(wrapped);
     const schema2 = requiredAsync(wrapped, ['key1', 'key3']);
 
+    test('should not match a symbol selector to a string key', () => {
+      const key = Symbol('x');
+      const entry = optional(string());
+      const schema = requiredAsync(
+        objectAsync({ [key]: entry, 'Symbol(x)': entry }),
+        [key]
+      );
+
+      expect(schema.entries['Symbol(x)']).toBe(entry);
+    });
+
+    test('should match numeric keys without coercing other string keys', async () => {
+      const schema = requiredAsync(
+        objectAsync({ 1: optional(string()), '01': optional(string()) }),
+        [1]
+      );
+
+      const result = await schema['~run']({ value: {} }, {});
+      expect(result.issues?.[0].path?.[0].key).toBe('1');
+      const other = await schema['~run']({ value: { 1: 'value' } }, {});
+      expect(other.issues).toBeUndefined();
+    });
+
     describe('should return schema object', () => {
       const baseObjectAsync = {
         kind: 'schema',
