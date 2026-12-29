@@ -33,6 +33,17 @@ describe('partialAsync', () => {
     const schema1 = partialAsync(wrapped);
     const schema2 = partialAsync(wrapped, ['key1', 'key3']);
 
+    test('should not match a symbol selector to a string key', () => {
+      const key = Symbol('x');
+      const entry = string();
+      const schema = partialAsync(
+        objectAsync({ [key]: entry, 'Symbol(x)': entry }),
+        [key]
+      );
+
+      expect(schema.entries['Symbol(x)']).toBe(entry);
+    });
+
     test('should match numeric keys without coercing other string keys', async () => {
       const schema = partialAsync(
         objectAsync({ 1: string(), '01': string() }),

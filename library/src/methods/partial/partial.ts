@@ -284,7 +284,9 @@ export function partial(
   // Create modified object entries
   const entries: PartialEntries<ObjectEntries, ObjectKeys<Schema>> = {};
   // Object enumeration returns string keys, including for numeric entries.
-  const selected = keys && new Set(keys.map(String));
+  const selected =
+    keys &&
+    new Set(keys.map((key) => (typeof key === 'number' ? String(key) : key)));
   for (const key in schema.entries) {
     // @ts-expect-error
     entries[key] =
