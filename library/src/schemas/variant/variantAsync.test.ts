@@ -963,5 +963,51 @@ describe('variantAsync', () => {
         ],
       } satisfies PartialDataset<InferOutput<Schema>, InferIssue<Schema>>);
     });
+
+    test('should accept later valid option after earlier typed failure with shared discriminator', async () => {
+      const schema = variantAsync('type', [
+        object({ type: literal('foo'), other: number() }),
+        object({ type: literal('foo'), other: pipe(string(), email()) }),
+        objectAsync({ type: literal('foo'), other: pipe(string(), url()) }),
+        object({ type: literal('foo'), other: pipe(string(), decimal()) }),
+      ]);
+      expect(
+        await schema['~run'](
+          { value: { type: 'foo', other: 'https://valibot.dev' } },
+          {}
+        )
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', other: 'https://valibot.dev' },
+      });
+      expect(
+        await schema['~run']({ value: { type: 'foo', other: '123' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', other: '123' },
+      });
+    });
+
+    test('should accept later valid option in nested variantAsync after earlier typed failure', async () => {
+      const schema = variantAsync('type', [
+        object({ type: literal('foo'), other: pipe(string(), email()) }),
+        variantAsync('sub', [
+          objectAsync({
+            type: literal('foo'),
+            sub: literal('a'),
+            other: pipe(string(), url()),
+          }),
+        ]),
+      ]);
+      expect(
+        await schema['~run'](
+          { value: { type: 'foo', sub: 'a', other: 'https://valibot.dev' } },
+          {}
+        )
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', sub: 'a', other: 'https://valibot.dev' },
+      });
+    });
   });
 });

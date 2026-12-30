@@ -201,8 +201,10 @@ export function variantAsync(
 
                 // Store output dataset if necessary
                 // Hint: Only the first untyped or typed dataset is returned, and
-                // typed datasets take precedence over untyped ones.
+                // valid datasets take precedence over typed failures, which take
+                // precedence over untyped ones.
                 if (
+                  !optionDataset.issues ||
                   !outputDataset ||
                   (!outputDataset.typed && optionDataset.typed)
                 ) {

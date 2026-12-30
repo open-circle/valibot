@@ -936,5 +936,48 @@ describe('variant', () => {
         ],
       } satisfies PartialDataset<InferOutput<Schema>, InferIssue<Schema>>);
     });
+
+    test('should accept later valid option after earlier typed failure with shared discriminator', () => {
+      const schema = variant('type', [
+        object({ type: literal('foo'), other: number() }),
+        object({ type: literal('foo'), other: pipe(string(), email()) }),
+        object({ type: literal('foo'), other: pipe(string(), url()) }),
+        object({ type: literal('foo'), other: pipe(string(), decimal()) }),
+      ]);
+      expect(
+        schema['~run']({ value: { type: 'foo', other: 'https://valibot.dev' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', other: 'https://valibot.dev' },
+      });
+      expect(
+        schema['~run']({ value: { type: 'foo', other: '123' } }, {})
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', other: '123' },
+      });
+    });
+
+    test('should accept later valid option in nested variant after earlier typed failure', () => {
+      const schema = variant('type', [
+        object({ type: literal('foo'), other: pipe(string(), email()) }),
+        variant('sub', [
+          object({
+            type: literal('foo'),
+            sub: literal('a'),
+            other: pipe(string(), url()),
+          }),
+        ]),
+      ]);
+      expect(
+        schema['~run'](
+          { value: { type: 'foo', sub: 'a', other: 'https://valibot.dev' } },
+          {}
+        )
+      ).toStrictEqual({
+        typed: true,
+        value: { type: 'foo', sub: 'a', other: 'https://valibot.dev' },
+      });
+    });
   });
 });
