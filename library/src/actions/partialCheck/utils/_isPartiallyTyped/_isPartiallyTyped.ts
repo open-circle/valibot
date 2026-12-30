@@ -27,8 +27,17 @@ export function _isPartiallyTyped(
         // Create typed variable
         let typed = false;
 
+        // Get length of path to untyped data
+        // Hint: If the discriminator of a variant schema is invalid, the issue
+        // path ends with the discriminator key, but the entire object is
+        // untyped because no option was parsed.
+        let issueLength = issue.path?.length ?? 0;
+        if (issue.type === 'variant' && issue.expected !== 'Object') {
+          issueLength--;
+        }
+
         // Calculate bound of match check
-        const bound = Math.min(path.length, issue.path?.length ?? 0);
+        const bound = Math.min(path.length, issueLength);
 
         // Mark data as typed if any path items of same index do not match
         for (let index = 0; index < bound; index++) {
