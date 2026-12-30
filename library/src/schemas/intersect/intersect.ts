@@ -124,18 +124,18 @@ export function intersect(
             dataset.typed = false;
           }
 
-          // Add output of option if necessary
-          if (dataset.typed) {
-            if (outputs) {
-              outputs.push(optionDataset.value);
-            } else {
-              outputs = [optionDataset.value];
-            }
+          // Add output of option
+          if (outputs) {
+            outputs.push(optionDataset.value);
+          } else {
+            outputs = [optionDataset.value];
           }
         }
 
-        // If outputs are typed, merge them
-        if (dataset.typed) {
+        // If not aborted early, merge outputs
+        // Hint: Untyped outputs are merged as well, since actions such as
+        // `partialCheck` read the typed parts of a partially typed output.
+        if (dataset.typed || !config.abortEarly) {
           // Set first output as initial output
           dataset.value = outputs![0];
 
@@ -143,11 +143,16 @@ export function intersect(
           for (let index = 1; index < outputs!.length; index++) {
             const mergeDataset = _merge(dataset.value, outputs![index]);
 
-            // If outputs can't be merged, add issue and break loop
+            // If outputs can't be merged, add issue or, if already untyped,
+            // reset output to input and break loop
             if (mergeDataset.issue) {
-              _addIssue(this, 'type', dataset, config, {
-                received: 'unknown',
-              });
+              if (dataset.typed) {
+                _addIssue(this, 'type', dataset, config, {
+                  received: 'unknown',
+                });
+              } else {
+                dataset.value = input;
+              }
               break;
             }
 
