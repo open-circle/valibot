@@ -153,7 +153,13 @@ export function objectWithRestAsync(
                 const value: unknown = isKeyPresent
                   ? // @ts-expect-error
                     input[key]
-                  : await getDefault(valueSchema);
+                  : valueSchema.type === 'exact_optional'
+                    ? await getDefault(
+                        valueSchema,
+                        { value: undefined },
+                        config
+                      )
+                    : undefined;
                 return [
                   key,
                   value,
@@ -243,7 +249,11 @@ export function objectWithRestAsync(
             // @ts-expect-error
           } else if (valueSchema.fallback !== undefined) {
             // @ts-expect-error
-            dataset.value[key] = await getFallback(valueSchema);
+            dataset.value[key] = await getFallback(
+              valueSchema,
+              undefined,
+              config
+            );
 
             // Otherwise, if key is missing and required, add issue
           } else if (
