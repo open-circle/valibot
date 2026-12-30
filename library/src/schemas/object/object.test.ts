@@ -194,6 +194,65 @@ describe('object', () => {
       ]);
     });
 
+    test('for omitted default and fallback functions called once with config', () => {
+      let optionalCalls = 0;
+      let nullishCalls = 0;
+      let optionalDataset: unknown;
+      let nullishDataset: unknown;
+      let exactOptionalDataset: unknown;
+      let fallbackDataset: unknown = null;
+      let exactOptionalConfig: unknown;
+      let optionalConfig: unknown;
+      let nullishConfig: unknown;
+      let fallbackConfig: unknown;
+
+      const schema = object({
+        optUndef: optional(string(), (dataset, config) => {
+          optionalCalls++;
+          optionalDataset = { ...dataset };
+          optionalConfig = config;
+          return undefined;
+        }),
+        nullishNull: nullish(string(), (dataset, config) => {
+          nullishCalls++;
+          nullishDataset = { ...dataset };
+          nullishConfig = config;
+          return null;
+        }),
+        exactOpt: exactOptional(string(), (dataset, config) => {
+          exactOptionalDataset = { ...dataset };
+          exactOptionalConfig = config;
+          return config?.lang ?? 'missing';
+        }),
+        fb: fallback(string(), (dataset, config) => {
+          fallbackDataset = dataset;
+          fallbackConfig = config;
+          return config?.lang ?? 'missing';
+        }),
+      });
+
+      const config = { lang: 'de' };
+      expect(schema['~run']({ value: {} }, config)).toStrictEqual({
+        typed: true,
+        value: {
+          optUndef: undefined,
+          nullishNull: null,
+          exactOpt: 'de',
+          fb: 'de',
+        },
+      });
+      expect(optionalCalls).toBe(1);
+      expect(nullishCalls).toBe(1);
+      expect(optionalDataset).toStrictEqual({ value: undefined });
+      expect(nullishDataset).toStrictEqual({ value: undefined });
+      expect(exactOptionalDataset).toStrictEqual({ value: undefined });
+      expect(fallbackDataset).toBeUndefined();
+      expect(optionalConfig).toBe(config);
+      expect(nullishConfig).toBe(config);
+      expect(exactOptionalConfig).toBe(config);
+      expect(fallbackConfig).toBe(config);
+    });
+
     test('for optional entry with default', () => {
       expect(
         object({ key: optional(string(), 'foo') })['~run']({ value: {} }, {})
