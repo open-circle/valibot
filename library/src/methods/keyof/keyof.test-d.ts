@@ -1,14 +1,22 @@
 import { describe, expectTypeOf, test } from 'vitest';
 import {
   null_,
+  nullableAsync,
   number,
   object,
+  objectWithRestAsync,
   type PicklistIssue,
   type PicklistSchema,
   string,
+  type StringSchema,
   unknown,
 } from '../../schemas/index.ts';
-import type { InferInput, InferIssue, InferOutput } from '../../types/index.ts';
+import type {
+  InferInput,
+  InferIssue,
+  InferOutput,
+  ObjectEntries,
+} from '../../types/index.ts';
 import { keyof } from './keyof.ts';
 
 describe('keyof', () => {
@@ -51,6 +59,123 @@ describe('keyof', () => {
     test('of issue', () => {
       expectTypeOf<InferIssue<Schema>>().toEqualTypeOf<PicklistIssue>();
     });
+  });
+
+  test('should accept objectWithRestAsync with async rest schema', () => {
+    const schema = objectWithRestAsync(
+      { foo: string(), bar: number() },
+      nullableAsync(string())
+    );
+    expectTypeOf(keyof(schema)).toEqualTypeOf<
+      PicklistSchema<['foo', 'bar'], undefined>
+    >();
+  });
+
+  test('should stringify numeric entry keys', () => {
+    const numericOnly = keyof(object({ 0: string(), 1: number() }));
+    expectTypeOf(numericOnly).toEqualTypeOf<
+      PicklistSchema<['0', '1'], undefined>
+    >();
+
+    const mixed = keyof(object({ 0: string(), 1: number(), foo: null_() }));
+    expectTypeOf(mixed.options).items.toEqualTypeOf<'0' | '1' | 'foo'>();
+    expectTypeOf<InferInput<typeof mixed>>().toEqualTypeOf<'0' | '1' | 'foo'>();
+    expectTypeOf<InferOutput<typeof mixed>>().toEqualTypeOf<
+      '0' | '1' | 'foo'
+    >();
+  });
+
+  test('should stringify literal numeric enum keys', () => {
+    enum Status {
+      Idle = 0,
+      Running = 1,
+    }
+
+    const enumOnly = keyof(
+      object({ [Status.Idle]: string(), [Status.Running]: number() })
+    );
+    expectTypeOf(enumOnly).toEqualTypeOf<
+      PicklistSchema<['0', '1'], undefined>
+    >();
+
+    const enumMixed = keyof(object({ [Status.Idle]: string(), foo: number() }));
+    expectTypeOf(enumMixed.options).items.toEqualTypeOf<'0' | 'foo'>();
+    expectTypeOf<InferInput<typeof enumMixed>>().toEqualTypeOf<'0' | 'foo'>();
+    expectTypeOf<InferOutput<typeof enumMixed>>().toEqualTypeOf<'0' | 'foo'>();
+  });
+
+  test('should preserve string enum and branded string keys', () => {
+    enum Color {
+      Red = 'red',
+      Blue = 'blue',
+    }
+
+    const enumSchema = keyof(
+      object({ [Color.Red]: string(), [Color.Blue]: number() })
+    );
+    expectTypeOf(enumSchema.options).items.toEqualTypeOf<Color>();
+    expectTypeOf<InferInput<typeof enumSchema>>().toEqualTypeOf<Color>();
+    expectTypeOf<InferOutput<typeof enumSchema>>().toEqualTypeOf<Color>();
+
+    type BrandedKey = ('alpha' | 'beta') & { readonly __brand: 'Key' };
+    const brandedEntries = {} as Record<BrandedKey, StringSchema<undefined>>;
+    const brandedSchema = keyof(object(brandedEntries));
+    expectTypeOf(brandedSchema.options).items.toEqualTypeOf<BrandedKey>();
+    expectTypeOf<
+      InferInput<typeof brandedSchema>
+    >().toEqualTypeOf<BrandedKey>();
+    expectTypeOf<
+      InferOutput<typeof brandedSchema>
+    >().toEqualTypeOf<BrandedKey>();
+  });
+
+  test('should preserve string index signature record keys', () => {
+    const stringRecord = {} as Record<string, StringSchema<undefined>>;
+    const schema = keyof(object(stringRecord));
+    expectTypeOf(schema).toEqualTypeOf<PicklistSchema<[string], undefined>>();
+    expectTypeOf<InferOutput<typeof schema>>().toEqualTypeOf<string>();
+  });
+
+  test('should ignore symbol entry keys', () => {
+    const sym = Symbol('sym');
+    const schema = keyof(object({ [sym]: string(), foo: number() }));
+    expectTypeOf(schema).toEqualTypeOf<PicklistSchema<['foo'], undefined>>();
+  });
+
+  test('should return empty picklist for non-literal number or never keys', () => {
+    const objectEntries = {} as ObjectEntries;
+    expectTypeOf(keyof(object(objectEntries))).toEqualTypeOf<
+      PicklistSchema<[], undefined>
+    >();
+
+    const numberRecord = {} as Record<number, StringSchema<undefined>>;
+    expectTypeOf(keyof(object(numberRecord))).toEqualTypeOf<
+      PicklistSchema<[], undefined>
+    >();
+
+    type UserId = number & { readonly __brand: 'UserId' };
+    const brandedNumberRecord = {} as Record<UserId, StringSchema<undefined>>;
+    expectTypeOf(keyof(object(brandedNumberRecord))).toEqualTypeOf<
+      PicklistSchema<[], undefined>
+    >();
+
+    type BrandedZero = 0 & { readonly __brand: 'Zero' };
+    const brandedLiteralRecord = {} as Record<
+      BrandedZero,
+      StringSchema<undefined>
+    >;
+    expectTypeOf(keyof(object(brandedLiteralRecord))).toEqualTypeOf<
+      PicklistSchema<[], undefined>
+    >();
+
+    expectTypeOf(
+      keyof(object({ [NaN]: string(), [Infinity]: number() }))
+    ).toEqualTypeOf<PicklistSchema<[], undefined>>();
+
+    const neverSchema = {} as never;
+    expectTypeOf(keyof(neverSchema)).toEqualTypeOf<
+      PicklistSchema<[], undefined>
+    >();
   });
 
   test('should not trigger TS error for many keys', () => {
