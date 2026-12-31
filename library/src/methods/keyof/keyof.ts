@@ -18,6 +18,7 @@ import {
 import type {
   BaseIssue,
   BaseSchema,
+  BaseSchemaAsync,
   ErrorMessage,
   ObjectEntries,
   ObjectEntriesAsync,
@@ -42,7 +43,8 @@ type Schema =
     >
   | ObjectWithRestSchemaAsync<
       ObjectEntriesAsync,
-      BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+      | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+      | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
       ErrorMessage<ObjectWithRestIssue> | undefined
     >
   | StrictObjectSchema<
@@ -60,11 +62,30 @@ type Schema =
 type ForceTuple<T> = T extends [string, ...string[]] ? T : [];
 
 /**
+ * Checks if a key type is a non-literal number type.
+ */
+type IsNonLiteralNumber<TKey> = TKey extends number
+  ? Record<never, never> extends Record<`${TKey}`, 1>
+    ? true
+    : false
+  : false;
+
+/**
+ * Stringifies numeric keys while preserving string keys.
+ */
+type StringifyKeys<TKey> = TKey extends string
+  ? TKey
+  : TKey extends number
+    ? `${TKey}`
+    : never;
+
+/**
  * Object keys type.
  */
-type ObjectKeys<TSchema extends Schema> = ForceTuple<
-  UnionToTuple<keyof TSchema['entries']>
->;
+type ObjectKeys<TSchema extends Schema> =
+  true extends IsNonLiteralNumber<keyof TSchema['entries']>
+    ? []
+    : ForceTuple<UnionToTuple<StringifyKeys<keyof TSchema['entries']>>>;
 
 /**
  * Creates a picklist schema of object keys.

@@ -53,5 +53,44 @@ describe('keyof', () => {
         message,
       } satisfies PicklistSchema<Options, typeof message>);
     });
+
+    test('with numeric entry keys', () => {
+      expect(
+        keyof(object({ 0: string(), 1: number(), foo: null_() }))
+      ).toStrictEqual({
+        kind: 'schema',
+        type: 'picklist',
+        reference: picklist,
+        expects: '("0" | "1" | "foo")',
+        options: ['0', '1', 'foo'],
+        message: undefined,
+        async: false,
+        '~standard': {
+          version: 1,
+          vendor: 'valibot',
+          validate: expect.any(Function),
+        },
+        '~run': expect.any(Function),
+      } satisfies PicklistSchema<['0', '1', 'foo'], undefined>);
+    });
+
+    test('with symbol entry keys', () => {
+      const sym = Symbol('sym');
+      expect(keyof(object({ [sym]: string(), foo: number() }))).toStrictEqual({
+        kind: 'schema',
+        type: 'picklist',
+        reference: picklist,
+        expects: '"foo"',
+        options: ['foo'],
+        message: undefined,
+        async: false,
+        '~standard': {
+          version: 1,
+          vendor: 'valibot',
+          validate: expect.any(Function),
+        },
+        '~run': expect.any(Function),
+      } satisfies PicklistSchema<['foo'], undefined>);
+    });
   });
 });
