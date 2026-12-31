@@ -5,8 +5,6 @@ import type {
   Config,
   InferIssue,
   InferOutput,
-  MaybeDeepReadonly,
-  MaybePromise,
   OutputDataset,
 } from '../../types/index.ts';
 import type {
@@ -31,13 +29,9 @@ export type InferFallback<
       | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
       infer TFallback
     >
-  ? TFallback extends MaybeDeepReadonly<InferOutput<TSchema>>
-    ? TFallback
-    : TFallback extends () => MaybePromise<
-          MaybeDeepReadonly<InferOutput<TSchema>>
-        >
-      ? ReturnType<TFallback>
-      : never
+  ? TFallback extends (...args: never) => infer TReturn
+    ? TReturn
+    : TFallback
   : undefined;
 
 /**
