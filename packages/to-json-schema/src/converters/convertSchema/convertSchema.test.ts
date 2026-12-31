@@ -1229,6 +1229,21 @@ describe('convertSchema', () => {
       }
     });
 
+    test('should remove duplicate enum and picklist options', () => {
+      for (const schema of [
+        v.enum<v.Enum>({ ONE: 1, TEXT: '1', ALIAS: 1 }),
+        v.picklist([1, '1', 1]),
+      ]) {
+        expect(
+          convertSchema({}, schema, undefined, createContext())
+        ).toStrictEqual({
+          type: ['string', 'number'],
+          enum: [1, '1'],
+        });
+        expect(schema.options).toStrictEqual([1, '1', 1]);
+      }
+    });
+
     test('should convert enum schema for openapi-3.0', () => {
       enum TestEnum {
         KEY1,
