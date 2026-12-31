@@ -136,7 +136,10 @@ export function cacheAsync(
     ...schema,
     async: true,
     cacheConfig: config,
-    cache: new _LruCache(config),
+    cache: new _LruCache(config, () => {
+      // Detach pending runs without interrupting their existing callers.
+      activeRuns = undefined;
+    }),
     async '~run'(dataset, runConfig) {
       // Create cache key based on input and config
       const key = this.cache.key(dataset.value, runConfig);
@@ -149,25 +152,28 @@ export function cacheAsync(
         return _cloneDataset(cached);
       }
 
-      // If not cached, check if a matching run is already in progress
-      let promise = activeRuns?.get(key);
-      if (!promise) {
-        activeRuns ??= new Map();
-        promise = Promise.resolve(schema['~run'](dataset, runConfig));
-        activeRuns.set(key, promise);
+      // Share a pending run only with callers since the last clear.
+      const runs = (activeRuns ??= new Map());
+      const pending = runs.get(key);
+      if (pending) {
+        return _cloneDataset(await pending);
       }
 
-      // Await pending promise, cache output and return
+      const promise = Promise.resolve(schema['~run'](dataset, runConfig));
+      runs.set(key, promise);
       try {
         const outputDataset = await promise;
-        this.cache.set(key, outputDataset);
+        // A clear during the run must also prevent stale cache writes.
+        if (runs === activeRuns) {
+          this.cache.set(key, outputDataset);
+        }
         // Hint: We clone the dataset before returning it so downstream pipe
         // items do not mutate the cached dataset wrapper or issues array.
         return _cloneDataset(outputDataset);
 
         // Cleanup active runs map
       } finally {
-        activeRuns?.delete(key);
+        runs.delete(key);
       }
     },
   });
