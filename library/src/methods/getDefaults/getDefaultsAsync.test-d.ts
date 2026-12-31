@@ -6,12 +6,14 @@ import {
   number,
   object,
   objectAsync,
+  objectWithRestAsync,
   optional,
   strictObjectAsync,
   strictTupleAsync,
   string,
   tuple,
   tupleAsync,
+  tupleWithRestAsync,
 } from '../../schemas/index.ts';
 import { getDefaultsAsync } from './getDefaultsAsync.ts';
 
@@ -89,6 +91,25 @@ describe('getDefaultsAsync', () => {
         }>
       >();
     });
+
+    test('for object with async rest', () => {
+      expectTypeOf(
+        getDefaultsAsync(
+          objectWithRestAsync(
+            {
+              key1: optional(string(), 'foo'),
+              key2: string(),
+            },
+            nullableAsync(number(), 123)
+          )
+        )
+      ).toEqualTypeOf<
+        Promise<{
+          key1: 'foo';
+          key2: undefined;
+        }>
+      >();
+    });
   });
 
   describe('should return tuple defaults', () => {
@@ -122,6 +143,17 @@ describe('getDefaultsAsync', () => {
           ])
         )
       ).toEqualTypeOf<Promise<[['foo', 123, false], undefined]>>();
+    });
+
+    test('for tuple with async rest', () => {
+      expectTypeOf(
+        getDefaultsAsync(
+          tupleWithRestAsync(
+            [optional(string(), 'foo'), string()],
+            nullableAsync(number(), 123)
+          )
+        )
+      ).toEqualTypeOf<Promise<['foo', undefined]>>();
     });
   });
 });
