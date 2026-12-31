@@ -66,7 +66,8 @@ export type InferFallbacks<
           >
         | ObjectWithRestSchemaAsync<
             infer TEntries,
-            BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+            | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+            | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
             ErrorMessage<ObjectWithRestIssue> | undefined
           >
         | StrictObjectSchemaAsync<
@@ -105,7 +106,8 @@ export type InferFallbacks<
               >
             | TupleWithRestSchemaAsync<
                 infer TItems,
-                BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+                | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+                | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
                 ErrorMessage<TupleWithRestIssue> | undefined
               >
         ? { -readonly [TKey in keyof TItems]: InferFallbacks<TItems[TKey]> }

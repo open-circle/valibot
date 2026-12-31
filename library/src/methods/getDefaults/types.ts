@@ -66,7 +66,8 @@ export type InferDefaults<
           >
         | ObjectWithRestSchemaAsync<
             infer TEntries,
-            BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+            | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+            | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
             ErrorMessage<ObjectWithRestIssue> | undefined
           >
         | StrictObjectSchemaAsync<
@@ -105,7 +106,8 @@ export type InferDefaults<
               >
             | TupleWithRestSchemaAsync<
                 infer TItems,
-                BaseSchema<unknown, unknown, BaseIssue<unknown>>,
+                | BaseSchema<unknown, unknown, BaseIssue<unknown>>
+                | BaseSchemaAsync<unknown, unknown, BaseIssue<unknown>>,
                 ErrorMessage<TupleWithRestIssue> | undefined
               >
         ? { -readonly [TKey in keyof TItems]: InferDefaults<TItems[TKey]> }

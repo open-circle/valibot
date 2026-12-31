@@ -4,11 +4,13 @@ import {
   number,
   object,
   objectAsync,
+  objectWithRestAsync,
   strictObjectAsync,
   strictTupleAsync,
   string,
   tuple,
   tupleAsync,
+  tupleWithRestAsync,
 } from '../../schemas/index.ts';
 import { fallback, fallbackAsync } from '../fallback/index.ts';
 import { getFallbacksAsync } from './getFallbacksAsync.ts';
@@ -87,6 +89,25 @@ describe('getFallbacksAsync', () => {
         }>
       >();
     });
+
+    test('for object with async rest', () => {
+      expectTypeOf(
+        getFallbacksAsync(
+          objectWithRestAsync(
+            {
+              key1: fallback(string(), 'foo' as const),
+              key2: string(),
+            },
+            fallbackAsync(number(), 123 as const)
+          )
+        )
+      ).toEqualTypeOf<
+        Promise<{
+          key1: 'foo';
+          key2: undefined;
+        }>
+      >();
+    });
   });
 
   describe('should return tuple defaults', () => {
@@ -120,6 +141,17 @@ describe('getFallbacksAsync', () => {
           ])
         )
       ).toEqualTypeOf<Promise<[['foo', 123, false], undefined]>>();
+    });
+
+    test('for tuple with async rest', () => {
+      expectTypeOf(
+        getFallbacksAsync(
+          tupleWithRestAsync(
+            [fallback(string(), 'foo' as const), string()],
+            fallbackAsync(number(), 123 as const)
+          )
+        )
+      ).toEqualTypeOf<Promise<['foo', undefined]>>();
     });
   });
 });
