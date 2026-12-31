@@ -18,8 +18,10 @@ class _LruCache<TValue> implements Cache<TValue> {
   private readonly maxSize: number;
   private readonly maxAge: number;
   private readonly hasMaxAge: boolean;
+  private readonly onClear: (() => void) | undefined;
 
-  constructor(config?: CacheConfig) {
+  constructor(config?: CacheConfig, onClear?: () => void) {
+    this.onClear = onClear;
     this.maxSize = config?.maxSize ?? 1000;
     this.maxAge = config?.maxAge ?? Infinity;
     this.hasMaxAge = Number.isFinite(this.maxAge);
@@ -132,6 +134,7 @@ class _LruCache<TValue> implements Cache<TValue> {
    */
   clear(): void {
     this.store?.clear();
+    this.onClear?.();
   }
 }
 

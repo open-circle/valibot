@@ -193,6 +193,32 @@ describe('cacheAsync', () => {
   });
 
   describe('should expose cache for manual clearing', () => {
+    test('without reusing pending runs after clearing', async () => {
+      const first = Promise.withResolvers<string>();
+      const second = Promise.withResolvers<string>();
+      const transform = vi
+        .fn<() => Promise<string>>()
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      const schema = cacheAsync(pipeAsync(string(), transformAsync(transform)));
+      const run = () => schema['~run']({ value: 'foo' }, {});
+
+      const before = run();
+      schema.cache.clear();
+      const after = run();
+
+      // The old result still belongs to its caller, but must not become a
+      // cache hit or remove the pending run started after clearing.
+      first.resolve('old');
+      expect((await before).value).toBe('old');
+      const concurrent = run();
+      second.resolve('new');
+      expect((await after).value).toBe('new');
+      expect((await concurrent).value).toBe('new');
+      expect((await run()).value).toBe('new');
+      expect(transform).toHaveBeenCalledTimes(2);
+    });
+
     test('to invalidate cached output', async () => {
       const baseSchema = string();
       const runSpy = vi.spyOn(baseSchema, '~run');
