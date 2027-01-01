@@ -186,12 +186,12 @@ export function convertSchema(
       const inputStopIndex = flatPipe.slice(1).findIndex(
         (item) =>
           item.kind === 'schema' ||
-          // Hint: These transformation actions only change the type and never
-          // the value. That's why the actions after them still apply to the
-          // input.
+          // Hint: These transformation actions never change the value. That's
+          // why the actions after them still apply to the input.
           (item.kind === 'transformation' &&
             item.type !== 'brand' &&
             item.type !== 'flavor' &&
+            item.type !== 'guard' &&
             item.type !== 'readonly')
       );
       if (inputStopIndex !== -1) {

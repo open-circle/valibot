@@ -322,10 +322,11 @@ describe('convertSchema', () => {
       });
     });
 
-    test('should not stop input conversion before type-only actions', () => {
+    test('should not stop input conversion before actions that keep the value', () => {
       for (const action of [
         v.brand('foo'),
         v.flavor('foo'),
+        v.guard((input): input is string => typeof input === 'string'),
         v.readonly(),
       ] as const) {
         expect(
