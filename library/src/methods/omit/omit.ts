@@ -202,7 +202,7 @@ export type SchemaWithOmit<
             InferObjectInput<Omit<TEntries, TKeys[number]>> & {
               [key: string]: unknown;
             },
-            InferObjectInput<Omit<TEntries, TKeys[number]>> & {
+            InferObjectOutput<Omit<TEntries, TKeys[number]>> & {
               [key: string]: unknown;
             }
           >;
@@ -268,7 +268,7 @@ export type SchemaWithOmit<
               InferObjectInput<Omit<TEntries, TKeys[number]>> & {
                 [key: string]: unknown;
               },
-              InferObjectInput<Omit<TEntries, TKeys[number]>> & {
+              InferObjectOutput<Omit<TEntries, TKeys[number]>> & {
                 [key: string]: unknown;
               }
             >;

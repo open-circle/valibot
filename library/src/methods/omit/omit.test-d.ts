@@ -1,4 +1,5 @@
 import { describe, expectTypeOf, test } from 'vitest';
+import { transform } from '../../actions/index.ts';
 import {
   boolean,
   type BooleanIssue,
@@ -30,7 +31,13 @@ import {
   type StringIssue,
   type StringSchema,
 } from '../../schemas/index.ts';
-import type { InferInput, InferIssue, InferOutput } from '../../types/index.ts';
+import type {
+  InferInput,
+  InferIssue,
+  InferOutput,
+  StandardProps,
+} from '../../types/index.ts';
+import { pipe } from '../pipe/index.ts';
 import { omit, type SchemaWithOmit } from './omit.ts';
 
 describe('omit', () => {
@@ -131,6 +138,25 @@ describe('omit', () => {
           LooseObjectIssue | NumberIssue
         >();
       });
+    });
+
+    test('should infer correct standard schema types', () => {
+      const schema = omit(
+        looseObject({
+          key1: string(),
+          key2: pipe(
+            string(),
+            transform((input) => input.length)
+          ),
+        }),
+        ['key1']
+      );
+      expectTypeOf(schema['~standard']).toEqualTypeOf<
+        StandardProps<
+          { key2: string } & { [key: string]: unknown },
+          { key2: number } & { [key: string]: unknown }
+        >
+      >();
     });
   });
 
@@ -330,6 +356,25 @@ describe('omit', () => {
           LooseObjectIssue | NumberIssue
         >();
       });
+    });
+
+    test('should infer correct standard schema types', () => {
+      const schema = omit(
+        looseObjectAsync({
+          key1: string(),
+          key2: pipe(
+            string(),
+            transform((input) => input.length)
+          ),
+        }),
+        ['key1']
+      );
+      expectTypeOf(schema['~standard']).toEqualTypeOf<
+        StandardProps<
+          { key2: string } & { [key: string]: unknown },
+          { key2: number } & { [key: string]: unknown }
+        >
+      >();
     });
   });
 
