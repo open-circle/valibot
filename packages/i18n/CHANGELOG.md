@@ -8,6 +8,7 @@ All notable changes to the library will be documented in this file.
 - Fix Portuguese (pt) and French (fr) `words` messages to include the expected word count (pull request #1806)
 - Fix French (fr) `words`, `minWords`, `maxWords` and `notWords` messages to use the plural "Mots invalides" (pull request #1823)
 - Improve Korean (ko) error messages and align the expected and received values with the English messages (pull request #1802)
+- Fix Czech (cs) `graphemes`, `words` and `not*` messages that reported an exceeded maximum or insufficient minimum (pull request #1933)
 
 ## v1.4.0 (December 04, 2026)
 
