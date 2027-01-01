@@ -67,6 +67,12 @@ export interface IsbnAction<
 const ISBN_SEPARATOR_REGEX = /[- ]/gu;
 
 /**
+ * ISBN format regex. Separators may only appear singly between digit groups,
+ * so leading, trailing and consecutive separators are not valid ISBNs.
+ */
+const ISBN_FORMAT_REGEX = /^[\dX]+(?:[- ][\dX]+)*$/u;
+
+/**
  * ISBN-10 detection regex.
  */
 const ISBN_10_DETECTION_REGEX = /^\d{9}[\dX]$/u;
@@ -110,6 +116,9 @@ export function isbn(
     async: false,
     expects: null,
     requirement(input) {
+      if (!ISBN_FORMAT_REGEX.test(input)) {
+        return false;
+      }
       const replacedInput = input.replace(ISBN_SEPARATOR_REGEX, '');
       if (ISBN_10_DETECTION_REGEX.test(replacedInput)) {
         return _isIsbn10(replacedInput);

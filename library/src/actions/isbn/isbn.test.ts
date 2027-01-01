@@ -137,6 +137,11 @@ describe('ISBN', () => {
         '978abc0000000', // letters in ISBN-13
         '12345', // too short for both
         '97804739123456', // too long (14 digits)
+        '-978-3-16-148410-0', // leading separator
+        '978-3-16-148410-0-', // trailing separator
+        '978--3-16-148410-0', // consecutive separators
+        ' 9783161484100 ', // surrounding spaces
+        '-0-306-40615-2', // ISBN-10 with leading separator
       ]);
     });
   });
