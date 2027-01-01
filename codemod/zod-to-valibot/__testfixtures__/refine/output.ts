@@ -25,3 +25,17 @@ const Schema5 = v.pipe(
 // Refine on linked schema
 const BaseSchema = v.string();
 const RefinedSchema = v.pipe(BaseSchema, v.check((val) => val.trim().length > 0));
+
+// Refine with path
+const Schema6 = v.pipe(v.object({ password: v.string(), confirm: v.string() }), v.forward(
+  v.check((data) => data.password === data.confirm, "Passwords do not match"),
+  ["confirm"]
+));
+const Schema7 = v.pipe(
+  v.object({ user: v.object({ name: v.string() }) }),
+  v.forward(v.check((data) => data.user.name !== "admin"), ["user", "name"])
+);
+const Schema8 = v.pipe(
+  v.object({ name: v.string() }),
+  v.check((data) => data.name !== "admin", "Invalid")
+);

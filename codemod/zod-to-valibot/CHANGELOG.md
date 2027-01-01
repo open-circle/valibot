@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix conversion of `.refine()` with a `path` option to use the `forward` method (pull request #1931)
+
 ## v0.2.0 (December 04, 2026)
 
 - Add support for converting the `.brand()` method to the `brand` action (pull request #1560)
