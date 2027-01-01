@@ -277,6 +277,73 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should stop input conversion before trim action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.string(), v.nonEmpty(), v.trim(), v.startsWith('A')),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'string',
+        minLength: 1,
+      });
+    });
+
+    test('should stop input conversion before value transform action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(v.number(), v.toMinValue(10), v.minValue(10)),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'number',
+      });
+    });
+
+    test('should stop input conversion before array transform action', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.array(v.number()),
+            v.filterItems((item) => item > 0),
+            v.maxLength(2)
+          ),
+          { typeMode: 'input' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'array',
+        items: { type: 'number' },
+      });
+    });
+
+    test('should not stop input conversion before actions that keep the value', () => {
+      for (const action of [
+        v.brand('foo'),
+        v.flavor('foo'),
+        v.guard((input): input is string => typeof input === 'string'),
+        v.readonly(),
+      ] as const) {
+        expect(
+          convertSchema(
+            {},
+            // @ts-expect-error
+            v.pipe(v.string(), action, v.minLength(3)),
+            { typeMode: 'input', ignoreActions: [action.type] },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'string',
+          minLength: 3,
+        });
+      }
+    });
+
     test('should stop input conversion before map items action', () => {
       expect(
         convertSchema(

@@ -183,26 +183,17 @@ export function convertSchema(
 
     // If type mode is set to input, update stop index
     if (config?.typeMode === 'input') {
-      const inputStopIndex = flatPipe
-        .slice(1)
-        .findIndex(
-          (item) =>
-            item.kind === 'schema' ||
-            (item.kind === 'transformation' &&
-              (item.type === 'find_item' ||
-                item.type === 'map_items' ||
-                item.type === 'parse_boolean' ||
-                item.type === 'parse_json' ||
-                item.type === 'raw_transform' ||
-                item.type === 'reduce_items' ||
-                item.type === 'stringify_json' ||
-                item.type === 'to_bigint' ||
-                item.type === 'to_boolean' ||
-                item.type === 'to_date' ||
-                item.type === 'to_number' ||
-                item.type === 'to_string' ||
-                item.type === 'transform'))
-        );
+      const inputStopIndex = flatPipe.slice(1).findIndex(
+        (item) =>
+          item.kind === 'schema' ||
+          // Hint: These transformation actions never change the value. That's
+          // why the actions after them still apply to the input.
+          (item.kind === 'transformation' &&
+            item.type !== 'brand' &&
+            item.type !== 'flavor' &&
+            item.type !== 'guard' &&
+            item.type !== 'readonly')
+      );
       if (inputStopIndex !== -1) {
         stopIndex = inputStopIndex;
       }
