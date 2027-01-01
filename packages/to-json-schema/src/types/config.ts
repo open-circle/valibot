@@ -101,8 +101,8 @@ export interface ConversionConfig {
   /**
    * Whether to convert the input or output type of the Valibot schema to JSON Schema.
    *
-   * When set to 'input', conversion stops before the first potential type
-   * transformation action or second schema in any pipeline.
+   * When set to 'input', conversion stops before the first action that can
+   * change the value or second schema in any pipeline.
    *
    * When set to 'output', conversion of any pipelines starts from the last
    * schema in the pipeline. Therefore, the output type must be specified

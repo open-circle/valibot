@@ -322,6 +322,27 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should not stop input conversion before type-only actions', () => {
+      for (const action of [
+        v.brand('foo'),
+        v.flavor('foo'),
+        v.readonly(),
+      ] as const) {
+        expect(
+          convertSchema(
+            {},
+            // @ts-expect-error
+            v.pipe(v.string(), action, v.minLength(3)),
+            { typeMode: 'input', ignoreActions: [action.type] },
+            createContext()
+          )
+        ).toStrictEqual({
+          type: 'string',
+          minLength: 3,
+        });
+      }
+    });
+
     test('should stop input conversion before map items action', () => {
       expect(
         convertSchema(
