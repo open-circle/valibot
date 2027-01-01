@@ -2,6 +2,10 @@
 
 All notable changes to the library will be documented in this file.
 
+## vX.X.X (Month DD, YYYY)
+
+- Fix unsupported methods like `.superRefine()` to be left unchanged instead of losing their name (pull request #1932)
+
 ## v0.2.0 (December 04, 2026)
 
 - Add support for converting the `.brand()` method to the `brand` action (pull request #1560)
