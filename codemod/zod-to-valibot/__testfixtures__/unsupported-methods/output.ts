@@ -17,3 +17,9 @@ const result = v.safeParse(v.string(), "foo");
 if (!result.success) {
   const errors = result.issues.flatten();
 }
+
+// Supported property that is called
+const fnResult = v.safeParse(v.any(), () => 42);
+if (fnResult.success) {
+  fnResult.output();
+}

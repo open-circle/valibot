@@ -17,3 +17,9 @@ const result = z.string().safeParse("foo");
 if (!result.success) {
   const errors = result.error.flatten();
 }
+
+// Supported property that is called
+const fnResult = z.any().safeParse(() => 42);
+if (fnResult.success) {
+  fnResult.data();
+}
