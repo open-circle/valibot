@@ -35,6 +35,11 @@ export function _isPartiallyTyped(
           if (
             // @ts-expect-error
             path[index] !== issue.path[index].key &&
+            // Object schemas report numeric keys as strings.
+            // @ts-expect-error
+            (issue.path[index].type !== 'object' ||
+              // @ts-expect-error
+              `${path[index]}` !== issue.path[index].key) &&
             // @ts-expect-error
             (path[index] !== '$' || issue.path[index].type !== 'array')
           ) {
