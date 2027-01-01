@@ -39,3 +39,11 @@ const Schema8 = v.pipe(
   v.object({ name: v.string() }),
   v.check((data) => data.name !== "admin", "Invalid")
 );
+const Schema9 = v.pipe(
+  v.object({ name: v.string() }),
+  v.check((data) => data.name !== "admin", "Invalid")
+);
+const Schema10 = v.pipe(
+  v.object({ name: v.string() }),
+  v.forward(v.check((data) => data.name !== "admin", "Invalid"), ["name"])
+);

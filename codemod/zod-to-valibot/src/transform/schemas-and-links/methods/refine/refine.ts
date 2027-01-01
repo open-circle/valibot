@@ -19,15 +19,19 @@ function getRefineOptions(
   }
   const options: { message?: Args[number]; path?: Args[number] } = {};
   for (const property of arg.properties) {
-    if (
-      property.type !== 'ObjectProperty' ||
-      property.computed ||
-      property.key.type !== 'Identifier' ||
-      (property.key.name !== 'message' && property.key.name !== 'path')
-    ) {
+    if (property.type !== 'ObjectProperty' || property.computed) {
       return null;
     }
-    options[property.key.name] = property.value as Args[number];
+    const key =
+      property.key.type === 'Identifier'
+        ? property.key.name
+        : property.key.type === 'StringLiteral'
+          ? property.key.value
+          : null;
+    if (key !== 'message' && key !== 'path') {
+      return null;
+    }
+    options[key] = property.value as Args[number];
   }
   return options;
 }
@@ -44,11 +48,13 @@ export function transformRefine(
     options ? [args[0], ...(options.message ? [options.message] : [])] : args
   );
 
-  // Forward the issue if a path is specified. An empty path is the default
-  // and can be ignored.
+  // Forward the issue if a path is specified. An empty or undefined path is the
+  // default and can be ignored.
   const path = options?.path;
   const hasPath =
-    path && !(path.type === 'ArrayExpression' && path.elements.length === 0);
+    path &&
+    !(path.type === 'ArrayExpression' && path.elements.length === 0) &&
+    !(path.type === 'Identifier' && path.name === 'undefined');
 
   return addToPipe(
     valibotIdentifier,

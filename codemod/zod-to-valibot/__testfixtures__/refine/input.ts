@@ -28,3 +28,5 @@ const Schema6 = z.object({ password: z.string(), confirm: z.string() }).refine((
 });
 const Schema7 = z.object({ user: z.object({ name: z.string() }) }).refine((data) => data.user.name !== "admin", { path: ["user", "name"] });
 const Schema8 = z.object({ name: z.string() }).refine((data) => data.name !== "admin", { message: "Invalid", path: [] });
+const Schema9 = z.object({ name: z.string() }).refine((data) => data.name !== "admin", { message: "Invalid", path: undefined });
+const Schema10 = z.object({ name: z.string() }).refine((data) => data.name !== "admin", { "message": "Invalid", "path": ["name"] });
