@@ -570,7 +570,12 @@ function transformSchemasAndLinksHelper(
           transformLinks = false;
           break;
         }
-        knownRootExp = cur;
+        // Hint: The name of a method must not be part of the replaced
+        // expression until we know that the method is supported. Otherwise, the
+        // name of unsupported methods like `superRefine` would get lost.
+        if (!isCallExp(cur.parentPath)) {
+          knownRootExp = cur;
+        }
         cur = cur.parentPath;
         continue;
       }

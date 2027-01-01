@@ -75,6 +75,7 @@ defineTests(transform, [
   'undefined-schema',
   'union-schema',
   'unknown-schema',
+  'unsupported-methods',
   'validation-error-msg',
   'void-schema',
   'zod-enum',
