@@ -681,6 +681,122 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should omit empty required array on object schemas for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.object({}),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {},
+      });
+      expect(
+        convertSchema(
+          {},
+          v.object({
+            key1: v.optional(v.string()),
+            key2: v.exactOptional(v.boolean()),
+            key3: v.nullish(v.number()),
+          }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'boolean' },
+          key3: { type: 'number', nullable: true },
+        },
+      });
+      expect(
+        convertSchema(
+          {},
+          v.strictObject({ key1: v.optional(v.string()) }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { key1: { type: 'string' } },
+        additionalProperties: false,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.looseObject({ key1: v.optional(v.string()) }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { key1: { type: 'string' } },
+      });
+      expect(
+        convertSchema(
+          {},
+          v.objectWithRest({ key1: v.optional(v.string()) }, v.number()),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { key1: { type: 'string' } },
+        additionalProperties: { type: 'number' },
+      });
+    });
+
+    test('should include non-empty required array on object schema for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.object({
+            key1: v.string(),
+            key2: v.optional(v.string()),
+            nested: v.object({ opt: v.optional(v.number()) }),
+          }),
+          { target: 'openapi-3.0' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {
+          key1: { type: 'string' },
+          key2: { type: 'string' },
+          nested: {
+            type: 'object',
+            properties: { opt: { type: 'number' } },
+          },
+        },
+        required: ['key1', 'nested'],
+      });
+    });
+
+    test('should keep empty required array on object schema for draft-07 and draft-2020-12', () => {
+      expect(
+        convertSchema({}, v.object({}), { target: 'draft-07' }, createContext())
+      ).toStrictEqual({
+        type: 'object',
+        properties: {},
+        required: [],
+      });
+      expect(
+        convertSchema(
+          {},
+          v.object({}),
+          { target: 'draft-2020-12' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: {},
+        required: [],
+      });
+    });
+
     test('should convert record schema', () => {
       expect(
         convertSchema(
