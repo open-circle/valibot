@@ -135,6 +135,40 @@ function getDefinitionRef(referenceId: string): string {
 }
 
 /**
+ * Checks whether a converted JSON Schema already accepts `null`. This is a
+ * best-effort check for the shapes this converter produces; it is used to
+ * decide between `oneOf` and `anyOf` for nullable schemas, because `null`
+ * must not match both branches of a `oneOf`.
+ *
+ * @param jsonSchema The converted JSON Schema.
+ *
+ * @returns Whether the schema accepts `null`.
+ */
+function acceptsNull(jsonSchema: JsonSchema | boolean): boolean {
+  if (typeof jsonSchema === 'boolean') {
+    return jsonSchema;
+  }
+  if (Object.keys(jsonSchema).length === 0) {
+    return true;
+  }
+  if (
+    jsonSchema.type === 'null' ||
+    (Array.isArray(jsonSchema.type) && jsonSchema.type.includes('null')) ||
+    jsonSchema.const === null ||
+    jsonSchema.enum?.includes(null)
+  ) {
+    return true;
+  }
+  if (
+    jsonSchema.anyOf?.some(acceptsNull) ||
+    jsonSchema.oneOf?.some(acceptsNull)
+  ) {
+    return true;
+  }
+  return !!jsonSchema.allOf?.length && jsonSchema.allOf.every(acceptsNull);
+}
+
+/**
  * Converts any supported Valibot schema to the JSON Schema format.
  *
  * @param jsonSchema The JSON Schema object.
@@ -487,15 +521,21 @@ export function convertSchema(
 
         // Otherwise, use union of wrapped schema and null
       } else {
-        jsonSchema.anyOf = [
-          convertSchema(
-            {},
-            valibotSchema.wrapped as SchemaOrPipe,
-            config,
-            context
-          ),
-          { type: 'null' },
-        ];
+        const innerSchema = convertSchema(
+          {},
+          valibotSchema.wrapped as SchemaOrPipe,
+          config,
+          context
+        );
+        // Hint: Use "oneOf" because a value is either of the wrapped type or
+        // null, but never both. If the wrapped schema already accepts null,
+        // "oneOf" would reject null for matching both branches, so fall
+        // back to "anyOf" in that case.
+        if (acceptsNull(innerSchema)) {
+          jsonSchema.anyOf = [innerSchema, { type: 'null' }];
+        } else {
+          jsonSchema.oneOf = [innerSchema, { type: 'null' }];
+        }
       }
 
       // Add default value to JSON Schema, if available
