@@ -411,6 +411,8 @@ export function convertSchema(
       }
       if (required.length > 0 || config?.target !== 'openapi-3.0') {
         jsonSchema.required = required;
+      } else {
+        delete jsonSchema.required;
       }
 
       // Add additional properties depending on schema type

@@ -797,6 +797,24 @@ describe('convertSchema', () => {
       });
     });
 
+    test('should delete stale required array in multi-object pipeline for openapi-3.0', () => {
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.object({ a: v.string() }),
+            v.transform(() => ({})),
+            v.object({ b: v.optional(v.string()) })
+          ),
+          { target: 'openapi-3.0', errorMode: 'ignore' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { b: { type: 'string' } },
+      });
+    });
+
     test('should convert record schema', () => {
       expect(
         convertSchema(
