@@ -216,7 +216,7 @@ describe('convertSchema', () => {
       expect(
         convertSchema({}, schema, { errorMode: 'warn' }, createContext())
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         type: 'string',
         description: 'foo',
       });
@@ -229,7 +229,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         type: 'string',
         description: 'foo',
       });
@@ -583,7 +583,7 @@ describe('convertSchema', () => {
           key3: { type: 'boolean' },
           key4: { type: 'boolean' },
           key5: { type: 'number' },
-          key6: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+          key6: { oneOf: [{ type: 'number' }, { type: 'null' }] },
         },
         required: ['key1', 'key3', 'key5'],
       });
@@ -615,7 +615,7 @@ describe('convertSchema', () => {
           key3: { type: 'boolean' },
           key4: { type: 'boolean' },
           key5: { type: 'number' },
-          key6: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+          key6: { oneOf: [{ type: 'number' }, { type: 'null' }] },
         },
         required: ['key1', 'key3', 'key5'],
         additionalProperties: { type: 'number' },
@@ -645,7 +645,7 @@ describe('convertSchema', () => {
           key3: { type: 'boolean' },
           key4: { type: 'boolean' },
           key5: { type: 'number' },
-          key6: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+          key6: { oneOf: [{ type: 'number' }, { type: 'null' }] },
         },
         required: ['key1', 'key3', 'key5'],
       });
@@ -674,7 +674,7 @@ describe('convertSchema', () => {
           key3: { type: 'boolean' },
           key4: { type: 'boolean' },
           key5: { type: 'number' },
-          key6: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+          key6: { oneOf: [{ type: 'number' }, { type: 'null' }] },
         },
         required: ['key1', 'key3', 'key5'],
         additionalProperties: false,
@@ -788,7 +788,29 @@ describe('convertSchema', () => {
       expect(
         convertSchema({}, v.nullable(v.string()), undefined, createContext())
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
+      });
+    });
+
+    test('should keep anyOf if wrapped schema already accepts null', () => {
+      // Hint: With "oneOf", null would match both branches and be rejected.
+      expect(
+        convertSchema(
+          {},
+          v.nullable(v.nullable(v.string())),
+          undefined,
+          createContext()
+        )
+      ).toStrictEqual({
+        anyOf: [
+          { oneOf: [{ type: 'string' }, { type: 'null' }] },
+          { type: 'null' },
+        ],
+      });
+      expect(
+        convertSchema({}, v.nullable(v.unknown()), undefined, createContext())
+      ).toStrictEqual({
+        anyOf: [{}, { type: 'null' }],
       });
     });
 
@@ -830,7 +852,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         default: 'foo',
       });
       expect(
@@ -841,7 +863,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         default: 'foo',
       });
     });
@@ -850,7 +872,7 @@ describe('convertSchema', () => {
       expect(
         convertSchema({}, v.nullish(v.string()), undefined, createContext())
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
       });
     });
 
@@ -892,7 +914,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         default: 'foo',
       });
       expect(
@@ -903,7 +925,7 @@ describe('convertSchema', () => {
           createContext()
         )
       ).toStrictEqual({
-        anyOf: [{ type: 'string' }, { type: 'null' }],
+        oneOf: [{ type: 'string' }, { type: 'null' }],
         default: 'foo',
       });
     });
@@ -1726,7 +1748,7 @@ describe('convertSchema', () => {
       expect(context).toStrictEqual({
         definitions: {
           '0': {
-            anyOf: [
+            oneOf: [
               {
                 type: 'object',
                 properties: { node: { $ref: '#/$defs/0' } },
