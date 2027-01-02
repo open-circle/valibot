@@ -813,6 +813,40 @@ describe('convertSchema', () => {
         type: 'object',
         properties: { b: { type: 'string' } },
       });
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.object({ a: v.string() }),
+            v.transform((): { b?: string | undefined } | null => ({})),
+            v.nullable(v.object({ b: v.optional(v.string()) }))
+          ),
+          { target: 'openapi-3.0', errorMode: 'ignore' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { b: { type: 'string' } },
+        nullable: true,
+      });
+      expect(
+        convertSchema(
+          {},
+          v.pipe(
+            v.object({ a: v.string() }),
+            v.transform(
+              (): { b?: string | undefined } | null | undefined => ({})
+            ),
+            v.nullish(v.object({ b: v.optional(v.string()) }))
+          ),
+          { target: 'openapi-3.0', errorMode: 'ignore' },
+          createContext()
+        )
+      ).toStrictEqual({
+        type: 'object',
+        properties: { b: { type: 'string' } },
+        nullable: true,
+      });
     });
 
     test('should convert record schema', () => {

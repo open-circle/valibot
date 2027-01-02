@@ -487,6 +487,9 @@ export function convertSchema(
           config,
           context
         );
+        if (innerSchema.properties !== undefined && !innerSchema.required) {
+          delete jsonSchema.required;
+        }
         Object.assign(jsonSchema, innerSchema);
         jsonSchema.nullable = true;
 
