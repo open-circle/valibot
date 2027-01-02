@@ -397,7 +397,7 @@ export function convertSchema(
 
       // Add JSON Schema of properties and mark required keys
       jsonSchema.properties = {};
-      jsonSchema.required = [];
+      const required: string[] = [];
       for (const key in valibotSchema.entries) {
         const entry = valibotSchema.entries[key] as SchemaOrPipe;
         jsonSchema.properties[key] = convertSchema({}, entry, config, context);
@@ -406,8 +406,13 @@ export function convertSchema(
           entry.type !== 'nullish' &&
           entry.type !== 'optional'
         ) {
-          jsonSchema.required.push(key);
+          required.push(key);
         }
+      }
+      if (required.length > 0 || config?.target !== 'openapi-3.0') {
+        jsonSchema.required = required;
+      } else {
+        delete jsonSchema.required;
       }
 
       // Add additional properties depending on schema type
@@ -482,6 +487,9 @@ export function convertSchema(
           config,
           context
         );
+        if (innerSchema.properties !== undefined && !innerSchema.required) {
+          delete jsonSchema.required;
+        }
         Object.assign(jsonSchema, innerSchema);
         jsonSchema.nullable = true;
 
